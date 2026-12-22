@@ -3,13 +3,14 @@ import { ArrowDownToLine, ArrowUpToLine, ChevronRight, ChevronUp, LayoutGrid, Pa
 import { DocumentSearch } from './document-search.jsx';
 
 const english = {
-  title: 'Map contents', all: 'Entire map', close: 'Close contents',
+  title: 'Оглавление', all: 'Вся карта', close: 'Закрыть оглавление',
   expand: 'Expand', collapse: 'Collapse',
 };
 
 export function OutlineToggle({ open, onClick, labels = english }) {
   return (
-    <button type="button" className="outlineToggle" aria-label={labels.title}
+    <button type="button" className="outlineToggle" aria-label={open ? labels.close : 'Открыть оглавление'}
+      title={open ? labels.close : 'Открыть оглавление'} aria-controls="mm-left"
       aria-expanded={open} onClick={onClick}>
       <PanelLeft size={17} aria-hidden="true" />
     </button>
@@ -60,6 +61,9 @@ export function LevelTrail({ path, tree, back, move, vertical }) {
 export function MapOutline({ tree, active, open, onSelect, onClose, search, onPick, labels = english }) {
   const [expanded, setExpanded] = useState(new Set());
   const list = useRef(null);
+  const [visited, setVisited] = useState(open);
+  useLayoutEffect(() => { if (open) setVisited(true); }, [open]);
+  const mounted = open || visited;
   const selected = tree.entries.get(active);
 
   useLayoutEffect(() => {
@@ -130,13 +134,13 @@ export function MapOutline({ tree, active, open, onSelect, onClose, search, onPi
             <span>{labels.all}</span><span className="outlineCount">{tree.count}</span>
           </button>
         </div>
-        {open && <ul>{rows(tree.items)}</ul>}
+        {mounted && <ul>{rows(tree.items)}</ul>}
       </div>
     );
   }
 
   return (
-    <aside className="mapOutline" aria-label={labels.title} hidden={!open}
+    <aside className="mapOutline" aria-label={labels.title}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           e.stopPropagation();
@@ -147,7 +151,7 @@ export function MapOutline({ tree, active, open, onSelect, onClose, search, onPi
         <strong>{labels.title}</strong>
         <button type="button" aria-label={labels.close} onClick={onClose}><X size={15} aria-hidden="true" /></button>
       </div>
-      {open && search
+      {mounted && search
         ? <DocumentSearch source={search} active={active} onPick={onPick}>{browse}</DocumentSearch>
         : browse(false)}
     </aside>

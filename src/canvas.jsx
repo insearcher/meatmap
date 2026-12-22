@@ -116,7 +116,7 @@ function Boundary({ ports, vertical }) {
   );
 }
 
-export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, phone = false }) {
+export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, phone = false, desktop = false }) {
   const compact = !!presentation && !!slice.paths.length && !!view.boundary && !view.groups.size && view.ns.length > 5;
   const NH = compact ? 102 : cardSize.height;
   const DY = (NH + 24) / 1.22;
@@ -129,7 +129,7 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
   const [motion, setMotion] = useState(null);
   const moving = motion?.view === view ? motion : null;
   const [size, measure] = useState(700);
-  const edgeToEdge = !!presentation?.full;
+  const edgeToEdge = desktop || !!presentation?.full;
   const full = phone || edgeToEdge;
   const inset = edgeToEdge ? 0 : controls;
   const copy = presentation?.labels;
@@ -281,7 +281,16 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
     previous.current = { view, slice, by, nodes, viewport, width: size, height, vertical };
     if (!old) return;
     const turning = old.vertical !== vertical;
-    if (!turning && old.view === view) return;
+    if (!turning && old.view === view) {
+      if (rf && old.width !== size && cameraChoice.current?.view === view &&
+          cameraChoice.current.fit === false && !anchor.current) {
+        const before = { width: old.width, height: old.height };
+        const camera = rf.getViewport();
+        const hit = zoomHit(old.nodes, camera, before, null, selected);
+        if (hit) anchor.current = { view, id: hit.id, hit, scale: camera.zoom, before };
+      }
+      return;
+    }
     // A project tab can start closer than the fit scale. Only carry an
     // explicit pan or zoom across a turn, not that automatic opening crop.
     const manual = cameraChoice.current?.view === view && !cameraChoice.current.fit;
@@ -326,7 +335,7 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
       // Keep the user's pan and zoom, but still refit a fitted overview.
       const prior = lastFrame.current;
       lastFrame.current = { phone, view, size, vertical, navigation };
-      if (phone && prior?.phone && prior.view === view && prior.size === size &&
+      if (prior?.view === view && prior.size === size &&
           prior.vertical === vertical && prior.navigation === navigation &&
           cameraChoice.current?.view === view && cameraChoice.current.fit === false &&
           !anchor.current) return;
@@ -383,15 +392,27 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
       // On very large maps fitting every card can shrink the text to a few
       // pixels. Keep all nodes on the canvas and the fit button available.
       const focus = !request && (full || (!zoomTopic && zoom < 0.38));
-      const camera = node
+      let camera = node
         ? anchoredViewport(node, target.hit, target.scale, bounds, target.before)
         : focus && !fit
           ? projectViewport(nodes, selected, { width: size, height: height - controls }, viewport, vertical, inset)
           : viewport;
+      if (desktop && vertical && focus && !fit && !node && !cameraChoice.current) {
+        const top = Math.min(...nodes.map(n => n.position.y));
+        const first = nodes.find(n => n.id === selected);
+        if (first?.position.y === top) {
+          const second = Math.min(...nodes.map(n => n.position.y).filter(y => y > top));
+          const opening = nodes.filter(n => n.position.y <= second);
+          const left = Math.min(...opening.map(n => n.position.x));
+          const right = Math.max(...opening.map(n => n.position.x + n.width));
+          const z = Math.min(camera.zoom, (size - 44) / (right - left));
+          if (z >= 0.62) camera = { zoom: z, x: (size - (left + right) * z) / 2, y: 20 - top * z };
+        }
+      }
       rf.setViewport(camera);
       saveScale(camera.zoom);
     }
-  }, [rf, x, y, zoom, view, size, height, vertical, navigation, phone, inset]);
+  }, [rf, x, y, zoom, view, size, height, vertical, navigation, phone, desktop, inset]);
 
   function startMove(event, v) {
     // Fit, resize and layout changes also emit move events without a source.

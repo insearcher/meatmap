@@ -12,6 +12,8 @@ Download the repository ZIP from the Code menu, extract it and open **[viewer.ht
 2. Return to the map and choose **Overview** to fold the two estimates into one card. Choose **Details** to reopen the full map.
 3. Use the map menu to find a topic or the question picker to highlight the cost calculation.
 
+Use the left button in the header to open the contents and the right button to read the selected article. Both panels slide in and make room beside the map. At widths of 1040 pixels or more, you can keep both panels open. In a narrower window, opening one closes the other. Press **Esc** to close a panel.
+
 ## Export a map
 
 From the repository root, use Node.js 22 or later. These commands use only Node and the included template.

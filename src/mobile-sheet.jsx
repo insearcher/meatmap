@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 
 import { Icon } from './document-icon.jsx';
 import { watchSheetDrag } from './sheet-gesture.js';
 
-const phone = globalThis.matchMedia?.('(max-width: 759px), (pointer: coarse) and (max-height: 540px)');
+const phone = globalThis.matchMedia?.('(width < 760px), (pointer: coarse) and (max-height: 540px)');
 function subscribe(notify) {
   phone?.addEventListener?.('change', notify);
   return () => phone?.removeEventListener?.('change', notify);

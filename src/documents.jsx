@@ -1,3 +1,4 @@
+import { useRails, ArticleToggle, Rail } from './rails.jsx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { marked } from 'marked';
 import { sourceLink } from './links.js';
@@ -235,11 +236,10 @@ function expandGroups(slice, groups, initial) {
 export function DocumentReader({ model }) {
   const map = model.frames[0];
   const vertical = useVertical();
-  const [listOpen, showList] = useState(false);
+  const {left:listOpen, right:articleOpen, last:lastSide, setSide} = useRails();
   const [route, navigate] = useState(null);
   const [pathHistory, setPathHistory] = useState([]);
   const pathPicker = useRef(null);
-  const mapArea = useRef(null);
   const readCamera = useRef(null);
   // The reader owns the initial detail level, including for snapshots that
   // carry the old startFolded hint. A new snapshot opens all its documents.
@@ -253,8 +253,9 @@ export function DocumentReader({ model }) {
   const [{ mode, semantic }, setMode] = useState({ mode: 0, semantic: false });
   const [partial, savePartial] = useState(null);
   const [foldError, setFoldError] = useState(false);
-  const [reading, setReading] = useState(false);
   const phone = usePhone();
+  const desktop = !phone;
+  const bottomReader = phone && !articleOpen;
   const [sheet, setSheet] = useState('closed');
   const [destination, setDestination] = useState(null);
   const root = useRef(null),
@@ -262,8 +263,7 @@ export function DocumentReader({ model }) {
     header = useRef(null),
     button = useRef(null);
   const panelRef = useRef(null),
-    graph = useRef(null),
-    progress = useRef(null);
+    graph = useRef(null);
   const by = useMemo(() => new Map(map.nodes.map((d) => [d.id, d])), [map]);
   const slice = useMemo(() => atStep(map, by, step), [map, by, step]);
   const tree = useMemo(() => documentOutline(slice, vertical), [slice, vertical]);
@@ -343,42 +343,37 @@ export function DocumentReader({ model }) {
   }, []);
   useLayoutEffect(() => {
     if (!phone) setSheet('closed');
-    setReading(false);
     root.current.scrollTop = 0;
-  }, [phone]);
-  function sync() {
-    if (phone) return;
-    const target = root.current;
-    if (!target || !main.current || !progress.current) return;
-    const start = main.current.offsetTop - header.current.offsetHeight;
-    const y = target.scrollTop;
-    setReading(y > Math.min(105, start * 0.48));
-    const ratio = (y - start) / Math.max(1, target.scrollHeight - target.clientHeight - start);
-    progress.current.style.transform = 'scaleX(' + Math.min(1, Math.max(0, ratio)) + ')';
-  }
-  function scroll(y, focus) {
-    focus?.focus({ preventScroll: true });
-    root.current.scrollTop = Math.max(0, y);
-    sync();
-  }
+  }, [phone, desktop]);
+  useLayoutEffect(() => {
+    if (!bottomReader && main.current) main.current.scrollTop = 0;
+  }, [bottomReader, n.id, n.revision]);
   function home() {
     close(false);
     if (phone) return changeSheet('closed');
     setDestination(null);
-    scroll(0, graph.current);
+    graph.current?.focus({ preventScroll: true });
   }
-  function closeList() {
-    showList(false);
-    header.current?.querySelector('.outlineToggle')?.focus({ preventScroll: true });
+  function toggle(side, on) {
+    setSheet('closed');
+    setSide(side, on);
   }
-  useLayoutEffect(() => {
-    const area = mapArea.current;
-    const syncList = () => { graph.current.inert = listOpen && area.clientWidth < 760; };
-    const observer = new ResizeObserver(syncList);
-    syncList();
-    observer.observe(area);
-    return () => observer.disconnect();
-  }, [listOpen]);
+  function dismiss(side) {
+    setSide(side, false);
+    const target = side === 'left' ? '.outlineToggle' : '.articleToggle';
+    header.current?.querySelector(target)?.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    if (!lastSide || panel || sheet !== 'closed') return;
+    function handle(e) {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      const side = e.target?.closest?.('#mm-right') ? 'right' : lastSide;
+      e.preventDefault();
+      dismiss(side);
+    }
+    window.addEventListener('keydown', handle);
+    return () => window.removeEventListener('keydown', handle);
+  }, [lastSide, panel, sheet]);
   function visit(key, action, saved, query) {
     const target = outlineTarget(tree, key);
     if (!target) return;
@@ -400,7 +395,7 @@ export function DocumentReader({ model }) {
     if (action === 'read') {
       seek(undefined, query);
     } else home();
-    if (listOpen && mapArea.current.clientWidth < 760) closeList();
+    if (phone && listOpen && action !== 'read') dismiss('left');
   }
   const locate = (key) => visit(key, 'fit');
   // Use the leaf, not the group cover. This keeps the original path, camera
@@ -412,7 +407,10 @@ export function DocumentReader({ model }) {
   }
   function seek(section, query) {
     close(false);
-    if (phone) setSheet('full');
+    if (bottomReader) {
+      if (listOpen) setSide('left', false);
+      setSheet('full');
+    } else setSide('right', true);
     setDestination({ section, query });
   }
   useLayoutEffect(() => {
@@ -429,22 +427,10 @@ export function DocumentReader({ model }) {
     const to = match || (section == null ? article : article.querySelector('[data-section="' + section + '"]'));
     setDestination(null);
     if (!to) return;
-    if (phone) {
-      const area = main.current;
-      area.scrollTop = to === article ? 0 : area.scrollTop + to.getBoundingClientRect().top -
-        area.getBoundingClientRect().top - (match ? area.clientHeight * 0.22 : 16);
-      article.focus({ preventScroll: true });
-      return;
-    }
-    const v = root.current;
-    scroll(
-      to.getBoundingClientRect().top -
-        v.getBoundingClientRect().top +
-        v.scrollTop -
-        header.current.offsetHeight -
-        (match ? Math.round(v.clientHeight * 0.22) : section == null ? 0 : 16),
-      article,
-    );
+    const area = main.current;
+    area.scrollTop = to === article ? 0 : area.scrollTop + to.getBoundingClientRect().top -
+      area.getBoundingClientRect().top - (match ? area.clientHeight * 0.22 : 16);
+    article.focus({ preventScroll: true });
   }, [destination]);
   function jump(id) {
     if (!slice.available(id)) return;
@@ -477,7 +463,8 @@ export function DocumentReader({ model }) {
       const saved = places.get(key)?.resume;
       return visit(saved?.key ?? key, 'fit', saved);
     }
-    if (phone && !view.groups.has(id) && slice.available(id)) {
+    if (bottomReader && !view.groups.has(id) && slice.available(id)) {
+      if (listOpen) setSide('left', false);
       close(false);
       choose(id);
       setSheet('peek');
@@ -552,14 +539,12 @@ export function DocumentReader({ model }) {
   function readPath(id) {
     setPathHistory(ids => ids.at(-1) === id ? [] : [...ids.slice(-39), id]);
     close(true);
-    if (reading) scroll(0, pathPicker.current);
   }
   function leavePath(clear) {
     setPathHistory(ids => clear ? [] : ids.slice(0, -1));
     pathPicker.current?.focus({ preventScroll: true });
   }
 
-  useLayoutEffect(sync, [mode, picked, step, content]);
   useLayoutEffect(() => {
     if (connection && connection.view !== view) close(false);
   }, [connection, view]);
@@ -626,21 +611,12 @@ export function DocumentReader({ model }) {
     </div>
   );
   return (
-    <section className="mmDocuments" data-phone={phone || undefined} data-frame={map.key} data-view={view.id} data-step={step}>
-      <div className="scroll" ref={root} onScroll={sync}>
-        <header className={'mast' + (reading ? ' reading' : '')} ref={header}>
-          {reading ? (
-            <button onClick={home} className="return" data-home="">
-              <Icon name="back" />
-              Back to map
-            </button>
-          ) : (
-            <>
-              <OutlineToggle open={listOpen} onClick={() => { setSheet('closed'); showList(!listOpen); }} />
-              <Wordmark title={map.title} />
-            </>
-          )}
-          {!latest && !reading && (
+    <section className="mmDocuments" data-dock="" data-phone={phone || undefined} data-wide={desktop || undefined} data-frame={map.key} data-view={view.id} data-step={step}>
+      <div className="scroll" ref={root}>
+        <header className="mast" ref={header}>
+          <OutlineToggle open={listOpen} onClick={() => toggle('left', !listOpen)} />
+          <Wordmark title={map.title} />
+          {!latest && (
             <button
               className="past"
               onClick={() => time(map.steps.length)}
@@ -650,23 +626,11 @@ export function DocumentReader({ model }) {
               <Icon name="close" />
             </button>
           )}
-          {reading && <span className="running">{n.short || n.title}</span>}
-          {!reading && canSwitch && (
+          {canSwitch && (
             <button type="button" className="level" data-level={showOverview ? 'overview' : 'details'}
               onClick={() => switchView(showOverview ? grouped : 0)}>
               <Icon name={showOverview ? 'fold' : 'unfold'} />
               {showOverview ? 'Overview' : 'Details'}
-            </button>
-          )}
-          {reading && outline.length > 0 && (
-            <button
-              className="toc"
-              aria-label="Contents"
-              title="Contents"
-              data-outline=""
-              onClick={() => page('contents')}
-            >
-              <Icon name="list" />
             </button>
           )}
           <button
@@ -686,7 +650,7 @@ export function DocumentReader({ model }) {
               <circle cx="19" cy="12" r="1.8" />
             </svg>
           </button>
-          <div className="progress" ref={progress} />
+          <ArticleToggle open={articleOpen} onClick={() => toggle('right', !articleOpen)} />
         </header>
         {!!slice.paths.length && (
           <nav className="questionBar" aria-label="Reading path" data-path-active={readingPath?.id}>
@@ -726,13 +690,15 @@ export function DocumentReader({ model }) {
           <LevelTrail path={navigation.path} tree={tree} back={returnTo} vertical={vertical}
             move={(end) => visit(navigation.path.at(-1), end ? 'exit' : 'entry')} />
         )}
-        <div className="graphArea outlineLayout" ref={mapArea}>
-          <MapOutline open={listOpen} active={currentRow} tree={tree} onSelect={locate} onClose={closeList}
-            search={search} onPick={readResult} />
-          <button type="button" className="outlineShade" aria-label="Close contents" tabIndex={-1} onClick={closeList} />
+        <div className="graphArea outlineLayout" data-side={lastSide}>
+          <Rail side="left" open={listOpen}>
+            <MapOutline open={listOpen} active={currentRow} tree={tree} onSelect={locate}
+              onClose={() => dismiss('left')} search={search} onPick={readResult} />
+          </Rail>
           <div className="outlineCanvas" ref={graph} tabIndex={-1}>
             <Canvas
               phone={phone}
+              desktop={desktop}
               listOpen={listOpen}
               navigation={navigation}
               highlight={highlight?.marked.size ? highlight : null}
@@ -755,10 +721,25 @@ export function DocumentReader({ model }) {
               </button>
             )}
           </div>
+          <Rail side="right" open={articleOpen}>
+            <header className="articleHead">
+              <strong>Статья</strong>
+              {outline.length > 0 && (
+                <button type="button" className="toc" aria-label="Разделы статьи" title="Разделы статьи" data-outline=""
+                  onClick={e => { dialogTrigger.current = e.currentTarget; page('contents'); }}>
+                  <Icon name="list" />
+                </button>
+              )}
+              <button type="button" className="closeArticle" aria-label="Закрыть статью" title="Закрыть статью"
+                onClick={() => dismiss('right')}>
+                <Icon name="close" />
+              </button>
+            </header>
+            {!bottomReader && articleArea}
+          </Rail>
         </div>
-        {!phone && articleArea}
       </div>
-      {phone && (
+      {bottomReader && (
         <ArticleSheet mode={sheet} change={changeSheet} root={root} main={main} title={n.title} panel={panel}
           labels={{ lang: 'ru', read: 'Читать', back: 'К карте', expand: 'Развернуть статью',
             close: 'Закрыть статью', contents: 'Оглавление' }}

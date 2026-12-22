@@ -1,0 +1,95 @@
+/* Each sidebar occupies space in the row. Its fixed-width content slides
+   through the outside edge of its own clipped box as the row changes size. */
+.mmDocuments[data-dock] {
+  --side-time: 210ms;
+  --ease-side: cubic-bezier(.2,.72,.28,1);
+  --nav-w: min(81vw, clamp(244px, 23vw, 304px));
+  --article-w: min(85vw, clamp(clamp(320px,40vw,376px),32vw,560px));
+  --side-height: 42px;
+  max-width:none;
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+}
+.mmDocuments[data-dock] > .scroll {
+  width:100%; height:100%; max-height:none;
+  border:none; border-radius:0; overflow:hidden;
+  display:flex; flex-direction:column;
+}
+.mmDocuments[data-dock] .mast { flex:none; min-width:0; padding-inline:clamp(7px,1vw,15px); }
+.mmDocuments[data-dock] .mast :is(.outlineToggle,.articleToggle) { flex-shrink:0; }
+.mmDocuments[data-dock] .mast :is(.outlineToggle,.articleToggle) svg { width:17px; height:17px; }
+.mmDocuments[data-dock] .mast .outlineToggle { margin-right:4px; }
+.mmDocuments[data-dock] .mast .articleToggle { margin-left:4px; }
+.mmDocuments[data-dock] .mast :is(.outlineToggle,.articleToggle)[aria-expanded=true] {
+  background:var(--pressed);color:var(--ink);
+}
+.mmDocuments[data-dock] :is(.levelTrail,.questionBar) { flex:none; min-width:0; }
+.mmDocuments[data-dock] .graphArea {
+  position:relative;display:flex;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;
+  background:var(--plane);border-top:1px solid var(--line);
+}
+.mmDocuments[data-dock] .outlineLayout > .outlineCanvas {
+  flex:1 1 0;min-height:0;min-width:0;overflow:hidden;margin-left:0;
+}
+.mmDocuments[data-dock] .canvasWrap { height:100%; }
+.mmDocuments[data-dock] .diagram { border:0; border-radius:0; }
+.mmDocuments[data-wide] .canvasWrap .zoomTools { top:auto;bottom:14px;left:14px; }
+.mmDocuments[data-dock] .slideRail {
+  position:relative;flex:0 0 auto;min-width:0;min-height:0;width:0;
+  overflow:hidden;overflow:clip;visibility:hidden;pointer-events:none;
+  background:var(--paper);
+  transition:width var(--side-time) var(--ease-side),visibility 0s linear var(--side-time);
+}
+.mmDocuments[data-dock] .rail-left { --rail:var(--nav-w); }
+.mmDocuments[data-dock] .rail-right { --rail:var(--article-w); }
+.mmDocuments[data-dock] .slideRail[data-open] {
+  width:var(--rail);visibility:visible;pointer-events:auto;
+  transition-delay:0s;
+}
+.mmDocuments[data-dock] .railInner {
+  position:absolute;top:0;bottom:0;width:var(--rail);
+  display:flex;flex-direction:column;min-height:0;
+}
+.mmDocuments[data-dock] .rail-left .railInner { right:0; }
+.mmDocuments[data-dock] .rail-right .railInner { left:0;border-left:1px solid var(--line); }
+.mmDocuments[data-dock] .mapOutline {
+  position:static;inset:auto;width:100%;flex:1;min-height:0;border-block:0;z-index:auto;
+}
+.mmDocuments[data-dock] :is(.outlineHead,.articleHead) {
+  display:flex;align-items:center;justify-content:space-between;
+  flex:none;min-height:var(--side-height);gap:4px;
+  padding:4px 8px 4px 16px;font-size:13px;
+}
+.mmDocuments[data-dock] .articleHead { border-bottom:1px solid var(--line); }
+.mmDocuments[data-dock] .articleHead strong { margin-right:auto;font-weight:580; }
+.mmDocuments[data-dock] :is(.outlineHead,.articleHead) button {
+  width:var(--control-height,28px);height:var(--control-height,28px);
+}
+.mmDocuments[data-dock] .rail-right .articleArea {
+  position:relative; flex:1 1 auto; min-width:0; min-height:0;
+  overflow:auto; overflow-anchor:none; overscroll-behavior:contain; scrollbar-width:thin;
+}
+.mmDocuments[data-dock] .rail-right article.text { padding:clamp(16px,2vw,24px) clamp(16px,1.9vw,34px) 48px; font-size:15px; line-height:1.55; }
+.mmDocuments[data-dock] .rail-right article.text > h1 { font-size:clamp(23px,2.25vw,34px); line-height:1.12; margin-block:10px 18px; }
+.mmDocuments[data-dock] .rail-right .provenance { margin-top:0; }
+.mmDocuments[data-dock] .rail-right img { max-width:100%;height:auto; }
+.mmDocuments[data-dock] .rail-right :where(pre,.tableBox) { max-width:100%;overflow:auto; }
+.mmDocuments[data-dock] .rail-right :where(a,code) { overflow-wrap:anywhere; }
+.mmDocuments[data-dock] .rail-right pre code { white-space:pre-wrap;overflow-wrap:anywhere; }
+.mmDocuments[data-dock] .rail-right .originals > * { min-width:0;max-width:100%; }
+.mmDocuments[data-dock] .rail-right .topicSteps { display:none; }
+@media (width < 620px) {
+  .mmDocuments[data-dock] .outlineCanvas .canvasWrap { position:absolute; top:0; width:100vw; }
+  .mmDocuments[data-dock] .graphArea[data-side=left] .canvasWrap { left:0; }
+  .mmDocuments[data-dock] .graphArea[data-side=right] .canvasWrap { right:0; }
+  .mmDocuments[data-dock] .mast { gap:2px; padding-inline:6px; }
+  .mmDocuments[data-dock] .mast :is(.outlineToggle,.articleToggle) { margin:0; }
+}
+@media (width < 420px) {
+  .mmDocuments[data-dock] .mast .level svg { display:none; }
+  .mmDocuments[data-dock] .identity { gap:4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mmDocuments[data-dock] .slideRail { transition:none; }
+}
