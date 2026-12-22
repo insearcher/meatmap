@@ -1,0 +1,202 @@
+"""Fresh directories only. Synthetic transport is strict, no network in this suite."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+from unittest.mock import patch
+
+BASE = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(BASE))
+import build
+import sources as s
+
+
+def save(path, obj):
+    path.write_text(json.dumps(obj,ensure_ascii=False)+'\n')
+
+
+def tree(folder):
+    return {f.relative_to(folder).as_posix():(f.read_bytes(),f.stat().st_mtime_ns)
+            for f in folder.rglob('*') if f.is_file()}
+
+
+def frame(out):
+    html=(out/'index.html').read_text()
+    data=html.split('<script type="application/json" id="graph-data">')[1].split('</script>')[0]
+    return json.loads(data)['frames'][0]
+
+
+def check_lab(tmp, renderer):
+    out=tmp/'site'
+    src=tmp/'garden'
+    shutil.copytree(BASE/'examples/workshop',src)
+    wiki=src/'wiki'
+    entry=wiki/'check.md'
+    passed=[]
+    def publish(value, keep=True, cache=None, target=out):
+        return build.build(str(value),target,renderer,keep,cache)
+    def denied(name,reason,value,cache=None):
+        old=tree(out)
+        try:
+            publish(value,cache=cache)
+        except s.Error as exc:
+            assert reason in str(exc),(reason,str(exc))
+        else:
+            raise AssertionError(name+' accepted')
+        assert tree(out)==old,name+' changed output'
+        passed.append(name)
+    original=tree(src)
+    m=publish(src)
+    assert (m['documents'],m['links'],m['changed'])==(4,3,True)
+    f=frame(out)
+    assert [n['id'] for n in f['nodes']]==['index','jobs','check','filament']
+    assert {(e['a'],e['b']) for e in f['graph']}=={('index','jobs'),('jobs','check'),('index','filament')}
+    assert str(tmp) not in (out/'index.html').read_text() and original==tree(src)
+    passed.append('local-order-id-parent')
+    first=tree(out)
+    assert not publish(src)['changed'] and first==tree(out)
+    edit=entry.read_text().replace('12 minutes','18 minutes')
+    entry.write_text(edit)
+    assert publish(src)['changed'] and '18 minutes' in (out/'index.html').read_text()
+    assert '12 minutes' not in (out/'index.html').read_text()
+    assert publish(wiki/'index.md',target=tmp/'folder')['documents']==4
+    assert (tmp/'folder'/'project'/'docs'/'index.md').is_file()
+    assert not publish(src)['changed']
+    passed.extend(['repeat-bytes-and-mtime','author-update','index-path'])
+    entry.unlink()
+    denied('missing-listed-document','missing index target',src)
+    entry.write_text(edit.replace('jobs','missing'))
+    denied('orphan','missing or ambiguous parent',src)
+    entry.write_text(edit.replace('jobs','check'))
+    denied('self-parent','unknown parent',src)
+    queue=wiki/'queue.md'
+    saved=queue.read_text()
+    queue.write_text(saved.replace('x-id: jobs','x-id: jobs\nx-nsz-parent: check'))
+    entry.write_text(edit)
+    denied('parent-cycle','cyclic parent',src)
+    queue.write_text(saved)
+    entry.write_text(edit.replace('type: Question','type: Question\nx-id: jobs'))
+    denied('id-collision','duplicate id',src)
+    entry.write_text(edit.replace('type: Question','type: Question\ntype: Topic'))
+    denied('duplicate-header','duplicate YAML',src)
+    entry.write_text(edit)
+    (wiki/'alias.md').symlink_to(entry)
+    denied('symlink','symlinks',src)
+    (wiki/'alias.md').unlink()
+    (wiki/'index.md').rename(wiki/'vanished')
+    denied('missing-index','select one OKF root',src)
+    (wiki/'vanished').rename(wiki/'index.md')
+    # Preserve a manually edited output and refuse to take ownership of an unrelated folder.
+    (out/'project/docs/jobs.md').write_text('local edit')
+    denied('modified-output','modified',src)
+    shutil.rmtree(out)
+    out.mkdir()
+    (out/'unrelated').write_text('other file')
+    denied('foreign-output','new or previously built',src)
+    shutil.rmtree(out)
+
+    catalog=tmp/'catalog/library/map'
+    catalog.mkdir(parents=True)
+    (catalog/'index.md').write_text('---\nokf_version: "0.3"\n---\n# Catalog\n\n* [Manual](manual.md)\n')
+    repo='example-owner/manual'
+    rev,other='a'*40,'b'*40
+    remote={'wiki/index.md':'---\nokf_version: "0.3"\n---\n# Manual\n\n* [Leaf](leaf.md)\n',
+            'wiki/leaf.md':'---\ntype: Guide\n---\n# Leaf\n\nOnly the pinned text.\n'}
+    files={p:[s.git_oid('blob',b.encode()),len(b.encode()),'100644'] for p,b in remote.items()}
+    oid=s.tree_oid(files)
+    row={'sha':rev,'tree':oid,'files':files,'docs':remote}
+    card='''---
+type: Wiki
+title: External manual
+x-nsz-repository: https://github.com/example-owner/manual
+x-nsz-root: wiki/
+---
+# External manual
+
+[Manual](https://github.com/example-owner/manual/blob/main/wiki/index.md)
+[Other](https://github.com/nonselected/ignored/blob/main/wiki/index.md)
+'''
+    pointer=catalog/'manual.md'
+    pointer.write_text(card)
+    settings={'format':1,'sources':[{'name':'shelf','local':'catalog'},
+                                   {'name':'book','github':repo,'commit':rev,'root':'wiki'}]}
+    descriptor,cache=tmp/'example.json',tmp/'input.json'
+    save(descriptor,settings)
+    save(cache,{repo:row})
+    with patch.object(s,'get',side_effect=AssertionError('unexpected network')):
+        single=publish(tmp/'catalog',keep=False)
+        assert single['documents']==2 and single['warnings']==1 and not (out/'project').exists()
+        passed.append('no-crawl')
+        m=publish(descriptor,cache=cache)
+        assert m['documents']==4 and m['links']==3
+        assert [(e['a'],e['b']) for e in frame(out)['graph'] if e['rel']=='refs']==[('shelf-manual','book-index')]
+        assert '/blob/'+rev+'/wiki/index.md' in (out/'project/docs/shelf-manual.md').read_text()
+        assert 'nonselected/ignored/blob/main/' in (out/'project/docs/shelf-manual.md').read_text()
+        passed.append('library-map-wiki-allowlist')
+        pointer.write_text(card.replace('/main/', '/'+other+'/'))
+        denied('wrong-card-pin','pinned Wiki mismatch',descriptor,cache)
+        pointer.write_text(card)
+        save(cache,{repo:{**row,'sha':other}})
+        denied('new-head-instead-of-pin','pinned commit mismatch',descriptor,cache)
+        save(cache,{repo:{**row,'docs':{**remote,'wiki/leaf.md':'edited'}}})
+        denied('corrupt-blob','blob mismatch',descriptor,cache)
+        save(cache,{repo:{**row,'tree':other}})
+        denied('corrupt-tree','tree mismatch',descriptor,cache)
+        save(cache,{repo:{**row,'docs':{}}})
+        denied('missing-file','missing document',descriptor,cache)
+        save(cache,{})
+        denied('missing-repository','missing in offline snapshot',descriptor,cache)
+        save(descriptor,{'format':1,'sources':[settings['sources'][0],{'name':'book','github':repo}]})
+        denied('unversioned-external','full lowercase',descriptor,cache)
+        save(descriptor,settings)
+
+    # A transport double tests the commit and raw URL sequence without a server.
+    base='https://api.github.com/repos/'+repo
+    commit=base+'/commits/'+rev
+    listing=base+'/git/trees/'+oid+'?recursive=1'
+    payload={commit:json.dumps({'sha':rev,'commit':{'tree':{'sha':oid}}}).encode(),
+             listing:json.dumps({'sha':oid,'truncated':False,'tree':[
+                 dict(type='blob',path=p,sha=v[0],size=v[1],mode=v[2]) for p,v in files.items()]}).encode()}
+    payload.update({'https://raw.githubusercontent.com/'+repo+'/'+rev+'/'+p:b.encode() for p,b in remote.items()})
+    calls=[]
+    def get(url,*args):
+        calls.append(url)
+        return payload[url]
+    with patch.object(s,'get',get):
+        assert not publish(descriptor)['changed']
+        assert calls==list(payload),calls
+        passed.append('only-pinned-public-urls')
+        payload[commit]=json.dumps({'sha':other,'commit':{'tree':{'sha':oid}}}).encode()
+        denied('api-wrong-commit','GitHub commit mismatch',descriptor)
+    with patch.object(s,'get',side_effect=s.Error('public source unavailable (404)')) as mock:
+        denied('api-404','unavailable',descriptor)
+        assert mock.call_count==1 and mock.call_args.args==(commit,)
+    build.run_node(BASE/'tests/layout.mjs',renderer)
+    passed.extend(['chain-shortcut-fork-join','reciprocal-context','cycle-on-fold','reopen-group'])
+    # Two distinct top-level sources must not silently collapse records.
+    assert frame(out)['initial']=='shelf-index'
+    catalog=BASE/'examples/multiple'
+    dest=tmp/'catalog-out'
+    remote_build=publish(catalog/'sources.json',cache=catalog/'snapshot.json',target=dest)
+    assert (remote_build['documents'],remote_build['links'],remote_build['warnings'])==(4,3,0)
+    assert [(e['a'],e['b']) for e in frame(dest)['graph'] if e['rel']=='refs']==[('desk-manual','guide-index')]
+    assert not publish(catalog/'sources.json',cache=catalog/'snapshot.json',target=dest)['changed']
+    passed.append('portable-multiple-repositories')
+    return passed
+
+
+if __name__=='__main__':
+    os.umask(0o077)
+    if not __debug__:
+        raise SystemExit('Do not use -O')
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--map',type=Path,required=True)
+    args=ap.parse_args()
+    with tempfile.TemporaryDirectory(dir=BASE.parent,prefix='test-') as name:
+        tmp=Path(name)
+        tests=check_lab(tmp,args.map.resolve())
+        info={'ok':len(tests),'tests':tests}
+        print(json.dumps(info,ensure_ascii=False,indent=2))

@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "workshop",
+  "title": "Workshop catalog",
+  "sources": [
+    {
+      "name": "desk",
+      "github": "example-owner/catalog",
+      "root": "library/map",
+      "commit": "6ceef9d9601b1e6660347109856f10db8f6dd13b",
+      "tree": "9f367fd732b055f81e319f371bb249f1505bb148"
+    },
+    {
+      "name": "guide",
+      "github": "example-owner/manual",
+      "root": "wiki",
+      "commit": "49449edac8c60c3ee61310581db601ea2a3e2523",
+      "tree": "978023d67158abf2e0a003f097f3f18f22ea9234"
+    }
+  ]
+}

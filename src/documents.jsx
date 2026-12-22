@@ -1,0 +1,911 @@
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { marked } from 'marked';
+import { sourceLink } from './links.js';
+import { layoutView } from '../core/overview.mjs';
+import { SemanticZoomSwitch, useVertical } from './direction.jsx';
+import { cardSize } from '../core/card-data.mjs';
+import { documentOutline, outlineTarget } from './map-outline.js';
+import { LevelTrail, MapOutline, OutlineToggle } from './map-outline.jsx';
+import { documentSearch } from '../core/document-search.mjs';
+import { norm } from '../core/model.mjs';
+import { DocumentSearch } from './document-search.jsx';
+import { rememberLevel } from './group-view.js';
+import { markPath } from '../core/highlight.mjs';
+import { Wordmark } from './wordmark.jsx';
+import { roles, relations, states, label, no, provenance, review } from './document-labels.js';
+import { Icon } from './document-icon.jsx';
+import { ArticleSheet, usePhone } from './mobile-sheet.jsx';
+import { Canvas } from './canvas.jsx';
+import { atStep } from './stage.js';
+import { readArticle, Materials } from './article.jsx';
+
+function History({ steps, step, time }) {
+  const [filter, find] = useState(''),
+    [limit, more] = useState(12);
+  const items = useMemo(() => steps.map(({ label }, i) => ({ label, number: i + 1 })).reverse(), [steps]);
+  const result = items.filter((v) =>
+    (v.number + ' ' + v.label).toLowerCase().includes(filter.toLowerCase().trim()),
+  );
+  return (
+    <>
+      <p>
+        These stages were reconstructed from project materials. Each stage shows the latest text of topics
+        introduced by that point.
+      </p>
+      {items.length > 12 && (
+        <input
+          type="search"
+          aria-label="Find stage"
+          placeholder="Search stage titles"
+          value={filter}
+          onChange={(e) => {
+            find(e.target.value);
+            more(12);
+          }}
+        />
+      )}
+      {result.slice(0, limit).map(({ label, number }) => (
+        <button
+          key={number}
+          data-stage={number}
+          className="line"
+          aria-pressed={number === step}
+          onClick={() => time(number)}
+        >
+          <small>{String(number).padStart(2, '0')}</small>
+          <span>{label}</span>
+        </button>
+      ))}
+      {result.length > limit && (
+        <button data-load="" onClick={() => more(limit + 12)}>
+          Show more
+        </button>
+      )}
+      {!result.length && <p>No matching stages.</p>}
+    </>
+  );
+}
+
+function Links({ n, by, view, graph, jump, available, direction }) {
+  const members = view.groups.get(n.id) || [];
+  const scope = new Set([n.id, ...members]);
+  function source(id, edition) {
+    const doc = by.get(id);
+    if (doc && (!edition || doc.revision === edition)) return { doc };
+  }
+  // Use the original records even if a wire is reversed for layout, hidden
+  // inside the group or merged with several other relationships.
+  const links = graph.filter(
+    (e) => (direction === 'incoming' ? e.b === n.id : direction === 'outgoing' ? e.a === n.id
+      : scope.has(e.a) || scope.has(e.b)) && !(e.type === 'uses' && e.b === n.id),
+  );
+  const bases = direction === 'outgoing' ? [] : n.uses.filter((u) => !by.has(u.id) || available(u.id));
+  function open(id, hint, edition) {
+    const target = source(id, edition);
+    if (!target?.doc)
+      return (
+        <p key={id} data-unavailable={id}>
+          <strong>Cited edition unavailable in this snapshot</strong>
+          <br />
+          {hint}
+          {by.has(id) && (
+            <button type="button" className="line" data-current={id} onClick={() => jump(id)}>
+              Open current version of {id}
+            </button>
+          )}
+        </p>
+      );
+    const d = target.doc;
+    return (
+      <button
+        key={id}
+        type="button"
+        className="line"
+        data-target={id}
+        data-edition={d.revision}
+        onClick={() => jump(id)}
+      >
+        <small>{no(d)}</small>
+        <span>
+          <strong>{d.title}</strong>
+          {hint}
+        </span>
+      </button>
+    );
+  }
+  return (
+    <>
+      {!!members.length && <p>In this overview</p>}
+      {members.map((id) => open(id, label(roles, by.get(id).kind)))}
+      {!!bases.length && <p>Pinned inputs</p>}
+      {bases.map((u) => {
+        const doc = by.get(u.id);
+        const status = !doc
+          ? 'Document unavailable'
+          : doc.basis !== u.basis
+            ? 'Content changed'
+            : review(doc) || (doc.revision !== u.edition ? 'New edition, same basis' : 'Same edition');
+        const details = (
+          <span className="edition">
+            {status} · {u.id}@{u.edition.slice(0, 12)}
+          </span>
+        );
+        return by.has(u.id) ? (
+          open(u.id, details, u.edition)
+        ) : (
+          <p key={u.id}>
+            {u.id} · missing
+            <br />
+            {details}
+          </p>
+        );
+      })}
+      {!!links.length && <p>Document links</p>}
+      {links.map((e, i) => {
+        const from = source(e.a, e.edition)?.doc,
+          to = by.get(e.b);
+        const outgoing = e.a === n.id || (e.b !== n.id && scope.has(e.a));
+        const older = e.edition && by.get(e.a)?.revision !== e.edition;
+        const reference = older ? e.a + '@' + e.edition.slice(0, 12) : '';
+        return (
+          <div key={i} data-relation={e.rel}>
+            {open(
+              outgoing ? e.b : e.a,
+              <>
+                {from ? from.short || from.title : reference}
+                {older && from && ' (' + reference + ')'}
+                {' → '}{to.short || to.title}
+                <br />
+                {label(relations, e.rel)}
+                {e.txt && e.txt !== label(relations, e.rel) && ' · ' + e.txt}
+                {outgoing && older && (
+                  <span className="edition">
+                    {from ? 'Refers to an earlier edition of ' + e.a : 'Cited edition unavailable in this snapshot'}
+                  </span>
+                )}
+              </>,
+              outgoing ? undefined : e.edition,
+            )}
+          </div>
+        );
+      })}
+      {!links.length && !bases.length && !members.length && <p>No related topics at this stage.</p>}
+    </>
+  );
+}
+
+// A projected edge can join several different pairs of original documents.
+// Read each link in its recorded direction, including neutral return paths.
+function Connection({ wire, graph, by, view }) {
+  const [limit, more] = useState(12);
+  const captions = new Map(view.ns.map((n) => [n.id, n.short]));
+  function caption(id, edition) {
+    const n = by.get(id);
+    if (edition && edition !== n.revision) return id + '@' + edition.slice(0, 12);
+    return captions.get(id) || n.short || n.title;
+  }
+  const links = wire.raw.map((i) => graph[i]);
+  return (
+    <>
+      {links.slice(0, limit).map((link, i) => (
+        <div className="connection" data-relation={link.rel} key={i}>
+          <strong>{caption(link.a, link.edition)} → {caption(link.b)}</strong>
+          {link.type === 'uses' ? (
+            <small>Pinned input · {link.a}@{link.edition.slice(0, 12)}</small>
+          ) : (
+            <>
+              <span>{link.txt}</span>
+              <small>{label(relations, link.rel)}</small>
+            </>
+          )}
+        </div>
+      ))}
+      {links.every((link) => link.type === 'uses') && <p>No reason was recorded for this connection.</p>}
+      {links.length > limit && <button onClick={() => more(limit + 12)}>Show more connections</button>}
+    </>
+  );
+}
+
+const names = {
+  menu: 'Map',
+  paths: 'Highlight a question',
+  history: 'Reconstructed stages',
+  contents: 'Contents',
+  all: 'Find a topic',
+  links: 'Links',
+  incoming: 'Incoming links',
+  outgoing: 'Outgoing links',
+  connection: 'Connection',
+  sources: 'Sources',
+};
+
+function expandGroups(slice, groups, initial) {
+  if (!groups.length) return slice.views[0];
+  // Always reproject the original links. A partial fold can create a cycle
+  // even when both endpoint views are valid.
+  const order = slice.docs.map((d) => d.id);
+  const next = layoutView({ id: 'expanded', order, groups, initial }, slice.graph, cardSize);
+  return {
+    ...next,
+    ids: new Set(next.ns.map((n) => n.id)),
+    groups: new Map(groups.map((g) => [g.id, g.members])),
+  };
+}
+
+export function DocumentReader({ model }) {
+  const map = model.frames[0];
+  const vertical = useVertical();
+  const [listOpen, showList] = useState(false);
+  const [route, navigate] = useState(null);
+  const [pathHistory, setPathHistory] = useState([]);
+  const pathPicker = useRef(null);
+  const mapArea = useRef(null);
+  const readCamera = useRef(null);
+  // The reader owns the initial detail level, including for snapshots that
+  // carry the old startFolded hint. A new snapshot opens all its documents.
+  const [past, setPast] = useState(null),
+    [picked, choose] = useState(map.initial);
+  const step = past && past <= map.steps.length ? past : map.steps.length;
+  const stage = (i) => setPast(i === map.steps.length ? null : i);
+  const [panel, setPanel] = useState('');
+  const [connection, setConnection] = useState(null);
+  const dialogTrigger = useRef(null);
+  const [{ mode, semantic }, setMode] = useState({ mode: 0, semantic: false });
+  const [partial, savePartial] = useState(null);
+  const [foldError, setFoldError] = useState(false);
+  const [reading, setReading] = useState(false);
+  const phone = usePhone();
+  const [sheet, setSheet] = useState('closed');
+  const [destination, setDestination] = useState(null);
+  const root = useRef(null),
+    main = useRef(null),
+    header = useRef(null),
+    button = useRef(null);
+  const panelRef = useRef(null),
+    graph = useRef(null),
+    progress = useRef(null);
+  const by = useMemo(() => new Map(map.nodes.map((d) => [d.id, d])), [map]);
+  const slice = useMemo(() => atStep(map, by, step), [map, by, step]);
+  const tree = useMemo(() => documentOutline(slice, vertical), [slice, vertical]);
+  const search = useMemo(() => ({
+    ...documentSearch(slice, marked.lexer),
+    role: (doc) => label(roles, doc.kind),
+  }), [slice]);
+  // Keep only IDs in the route. An update or an earlier stage must never
+  // redisplay a document retained by a previous snapshot's camera.
+  const places = useMemo(() => new Map(), [slice]);
+  // The highlight is independent of the outline and camera. Keep only IDs,
+  // and resolve labels and membership against the current filtered slice.
+  const readingPath = slice.paths.find(p => p.id === pathHistory.at(-1));
+  useLayoutEffect(() => {
+    // Drop removed questions on a live update, including old Back targets.
+    setPathHistory(ids => {
+      if (!ids.length) return ids;
+      const available = new Set(slice.paths.map(p => p.id));
+      if (!available.has(ids.at(-1))) return [];
+      return ids.every(id => available.has(id)) ? ids : ids.filter(id => available.has(id));
+    });
+  }, [slice.paths]);
+  const navigation = useMemo(() => {
+    const target = route && outlineTarget(tree, route.key);
+    if (!target) return null;
+    return { ...target, action: route.action, pose: places === route.places ? route.pose : null,
+      document: target.view.ids.has(route.document) ? route.document : target.document };
+  }, [route, tree, places]);
+  const base = slice.views[mode] || slice.views[0];
+  const setPartial = (view) => savePartial(view && { base, view });
+  const view = useMemo(() => {
+    if (navigation) return navigation.view;
+    if (!partial) return base;
+    if (partial.base === base) return partial.view;
+    // A live edit may move or remove topics. Keep open groups by ID while
+    // deriving all members, edges, titles and positions from the new index.
+    if (partial.base.id !== base.id || !base.groups.size) return base;
+    const groups = [...base.groups]
+      .filter(([id]) => !partial.base.groups.has(id) || partial.view.groups.has(id))
+      .map(([id, members]) => ({ id, members }));
+    try {
+      const expanded = expandGroups(slice, groups, base.initial);
+      return partial.view.zoomBase ? { ...expanded, zoomBase: base } : expanded;
+    } catch { return base; }
+  }, [partial, base, slice, navigation]);
+  const highlight = useMemo(() => markPath(readingPath, view, slice.graph), [readingPath, view, slice.graph]);
+  const grouped = slice.views.findIndex((v) => v?.id === 'main:fold' && v.groups.size);
+  const n = by.get(view.ids.has(picked) ? picked : view.ns[0].id);
+  const currentRow = navigation?.view === view && navigation.document === n.id
+    ? navigation.key : view.groups.has(n.id) ? 'group:' + n.id : n.id;
+  const stepsInTopic = !view.groups.has(n.id)
+    ? slice.views[grouped]?.groups.get(n.id) : null;
+  const { content, outline } = useMemo(() => readArticle(n.body, n), [n]);
+  const latest = step === map.steps.length;
+  const sources = [...slice.sources.get(n.id)];
+  const openCounter = React.useCallback((id, key, trigger) => {
+    dialogTrigger.current = trigger;
+    choose(id);
+    setPanel(key);
+  }, []);
+  function close(focus) {
+    setPanel('');
+    const trigger = connection?.trigger ?? dialogTrigger.current;
+    dialogTrigger.current = null;
+    setConnection(null);
+    if (focus) (trigger?.isConnected ? trigger : button.current)?.focus({ preventScroll: true });
+  }
+  function page(name) {
+    setPanel(name);
+  }
+  const changeSheet = React.useCallback((next) => {
+    setSheet(next);
+    if (next !== 'closed') return;
+    setDestination(null);
+    root.current.inert = false;
+    graph.current?.focus({ preventScroll: true });
+  }, []);
+  useLayoutEffect(() => {
+    if (!phone) setSheet('closed');
+    setReading(false);
+    root.current.scrollTop = 0;
+  }, [phone]);
+  function sync() {
+    if (phone) return;
+    const target = root.current;
+    if (!target || !main.current || !progress.current) return;
+    const start = main.current.offsetTop - header.current.offsetHeight;
+    const y = target.scrollTop;
+    setReading(y > Math.min(105, start * 0.48));
+    const ratio = (y - start) / Math.max(1, target.scrollHeight - target.clientHeight - start);
+    progress.current.style.transform = 'scaleX(' + Math.min(1, Math.max(0, ratio)) + ')';
+  }
+  function scroll(y, focus) {
+    focus?.focus({ preventScroll: true });
+    root.current.scrollTop = Math.max(0, y);
+    sync();
+  }
+  function home() {
+    close(false);
+    if (phone) return changeSheet('closed');
+    setDestination(null);
+    scroll(0, graph.current);
+  }
+  function closeList() {
+    showList(false);
+    header.current?.querySelector('.outlineToggle')?.focus({ preventScroll: true });
+  }
+  useLayoutEffect(() => {
+    const area = mapArea.current;
+    const syncList = () => { graph.current.inert = listOpen && area.clientWidth < 760; };
+    const observer = new ResizeObserver(syncList);
+    syncList();
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [listOpen]);
+  function visit(key, action, saved, query) {
+    const target = outlineTarget(tree, key);
+    if (!target) return;
+    if (navigation || mode === grouped) {
+      rememberLevel(places, navigation?.path || [], target.path, {
+        key: navigation?.key || '', document: n.id, pose: readCamera.current?.(),
+      });
+    }
+    let document = saved?.document;
+    if (!target.view.ids.has(document)) document = target.document;
+    if (action === 'zoom' && !saved)
+      document = target.view.boundary?.lines.find((l) => l.a === target.view.boundary.input.id)?.b || document;
+    resetView(target.mode, semantic);
+    choose(document);
+    navigate({ key, document, action, pose: saved?.pose, places });
+    if (action === 'zoom') {
+      return { id: document, view: target.view };
+    }
+    if (action === 'read') {
+      seek(undefined, query);
+    } else home();
+    if (listOpen && mapArea.current.clientWidth < 760) closeList();
+  }
+  const locate = (key) => visit(key, 'fit');
+  // Use the leaf, not the group cover. This keeps the original path, camera
+  // bookmarks and the exact document on return from its article.
+  const readResult = (id, query) => visit(id, 'read', null, query);
+  function returnTo(key) {
+    const saved = places.get(key)?.here;
+    visit(saved?.key ?? key, 'return', saved);
+  }
+  function seek(section, query) {
+    close(false);
+    if (phone) setSheet('full');
+    setDestination({ section, query });
+  }
+  useLayoutEffect(() => {
+    if (!destination) return;
+    const { section, query } = destination;
+    const article = main.current.firstElementChild;
+    article.querySelector('[data-match]')?.removeAttribute('data-match');
+    // Locate the first displayed block, including text split by Markdown
+    // emphasis. Keep the unmodified article for copying and source checks.
+    const term = norm(query);
+    const match = term && [...article.querySelectorAll('p,li,td,th,h2,h3,h4,h5,h6,pre')]
+      .find(el => norm(el.textContent).includes(term));
+    if (match) match.setAttribute('data-match', '');
+    const to = match || (section == null ? article : article.querySelector('[data-section="' + section + '"]'));
+    setDestination(null);
+    if (!to) return;
+    if (phone) {
+      const area = main.current;
+      area.scrollTop = to === article ? 0 : area.scrollTop + to.getBoundingClientRect().top -
+        area.getBoundingClientRect().top - (match ? area.clientHeight * 0.22 : 16);
+      article.focus({ preventScroll: true });
+      return;
+    }
+    const v = root.current;
+    scroll(
+      to.getBoundingClientRect().top -
+        v.getBoundingClientRect().top +
+        v.scrollTop -
+        header.current.offsetHeight -
+        (match ? Math.round(v.clientHeight * 0.22) : section == null ? 0 : 16),
+      article,
+    );
+  }, [destination]);
+  function jump(id) {
+    if (!slice.available(id)) return;
+    if (!view.ids.has(id)) resetView(0);
+    choose(id);
+    seek();
+  }
+  function resetView(k, semantic = false) {
+    navigate(null);
+    setMode({ mode: k, semantic });
+    setPartial(null);
+    setFoldError(false);
+  }
+  const canReveal = latest && grouped > 0 && (mode === grouped || !!navigation?.path.length);
+  const autoZoom = canReveal && semantic;
+  const canSwitch = grouped > 0 && (mode === 0 || mode === grouped || navigation);
+  const showOverview = mode === 0 || !!partial || !!navigation?.path.length;
+  function revealedView(id) {
+    const groups = [...view.groups].filter(([key]) => key !== id).map(([id, members]) => ({ id, members }));
+    try {
+      return expandGroups(slice, groups, id);
+    } catch {
+      setFoldError(true);
+      return null;
+    }
+  }
+  function openTopic(id) {
+    if ((navigation || (mode === grouped && (tree.nested || !semantic))) && view.groups.has(id)) {
+      const key = 'group:' + id;
+      const saved = places.get(key)?.resume;
+      return visit(saved?.key ?? key, 'fit', saved);
+    }
+    if (phone && !view.groups.has(id) && slice.available(id)) {
+      close(false);
+      choose(id);
+      setSheet('peek');
+      return;
+    }
+    if (!canReveal || !view.groups.has(id)) return jump(id);
+    const next = revealedView(id);
+    if (!next) return;
+    if (!next.groups.size) resetView(0);
+    else {
+      setPartial(next);
+      setFoldError(false);
+    }
+    choose(id);
+    home();
+  }
+  function zoomTopic(id, direction, zoomHeight) {
+    if (tree.nested || navigation) {
+      if (direction > 0) {
+        if (view.groups.has(id)) return visit('group:' + id, 'zoom');
+      } else if (navigation?.path.length) {
+        const path = navigation.path;
+        return visit(path.at(-2) || '', 'zoom', { document: path.at(-1).slice(6) });
+      }
+      return;
+    }
+    // Retain only the last manually chosen view. Zooming out restores that
+    // exact projection, including any groups the reader opened by hand.
+    let next;
+    if (direction > 0) {
+      if (!view.groups.has(id)) return;
+      const expanded = revealedView(id);
+      if (!expanded) return;
+      next = { ...expanded, zoomBase: view.zoomBase || view, zoomHeight };
+      const members = new Set(view.groups.get(id));
+      const entry = next.ns.reduce(
+        (first, node) => members.has(node.id) && (!first || node.x < first.x) ? node : first,
+        null,
+      );
+      if (!entry) return;
+      id = entry.id;
+    } else {
+      next = view.zoomBase;
+      if (!next) return;
+      id ??= n.id;
+      if (!next.ids.has(id)) id = [...next.groups].find(([, members]) => members.includes(id))?.[0];
+    }
+    setPartial(next === slice.views[mode] ? null : next);
+    setFoldError(false);
+    choose(id ?? next.initial);
+    return { view: next, id };
+  }
+  function time(i) {
+    setPathHistory([]);
+    stage(i);
+    choose(map.steps[i - 1].focus);
+    resetView(0);
+    home();
+  }
+  function switchView(k, semantic = false) {
+    const next = slice.views[k];
+    if (k === grouped && navigation?.path.length && !semantic) return returnTo('');
+    const named = 'group:' + next.id;
+    if (k > 0 && tree.entries.get(named)?.mode === k) return locate(named);
+    if (!next.ids.has(n.id)) {
+      const group = [...next.groups].find(([, members]) => members.includes(n.id));
+      choose(group?.[0] || (next.ids.has(next.initial) ? next.initial : next.ns[0].id));
+    }
+    resetView(k, semantic);
+    home();
+  }
+  function readPath(id) {
+    setPathHistory(ids => ids.at(-1) === id ? [] : [...ids.slice(-39), id]);
+    close(true);
+    if (reading) scroll(0, pathPicker.current);
+  }
+  function leavePath(clear) {
+    setPathHistory(ids => clear ? [] : ids.slice(0, -1));
+    pathPicker.current?.focus({ preventScroll: true });
+  }
+
+  useLayoutEffect(sync, [mode, picked, step, content]);
+  useLayoutEffect(() => {
+    if (connection && connection.view !== view) close(false);
+  }, [connection, view]);
+  useLayoutEffect(() => {
+    if (panel === 'paths' && !slice.paths.length) close(true);
+  }, [panel, slice.paths]);
+  useEffect(() => {
+    if (!panel) return;
+    const p = panelRef.current;
+    if (!p) return;
+    p.scrollTop = 0;
+    const question = panel === 'paths' && (p.querySelector('[data-path-id][aria-pressed=true]') || p.querySelector('[data-path-id]'));
+    (question || p.querySelector('input') || p.querySelector('button'))?.focus({ preventScroll: true });
+    if (question) question.scrollIntoView?.({ block: 'nearest' });
+  }, [panel]);
+  function dialogKey(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close(true);
+    }
+    if (e.key !== 'Tab') return;
+    const items = [
+      ...panelRef.current.querySelectorAll('input,button:not(:disabled),a[href],summary'),
+    ].filter((el) => !el.closest('details:not([open])') || el.tagName === 'SUMMARY');
+    const first = items[0],
+      last = items[items.length - 1];
+    if ((e.shiftKey && e.target === first) || (!e.shiftKey && e.target === last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  }
+  function next(name, icon, title = names[name]) {
+    return (
+      <button data-tool={name} onClick={() => page(name)}>
+        <Icon name={icon} />
+        <span>{title}</span>
+        <Icon name="right" />
+      </button>
+    );
+  }
+  const articleArea = (
+    <div className="articleArea" ref={main}>
+      <article className="text" data-selected={n.id} data-edition={n.revision} key={n.id} tabIndex={-1}>
+        {provenance(n) && <div className="provenance">{provenance(n)}</div>}
+        {review(n) && (
+          <button className="checkNote" data-freshness={n.freshness} onClick={() => page('links')}>
+            {review(n)}
+            <Icon name="right" />
+          </button>
+        )}
+        {content}
+        {stepsInTopic && (
+          <nav className="topicSteps" aria-label="Steps in this topic">
+            {stepsInTopic.map((id) => (
+              <button key={id} type="button" onClick={() => jump(id)} data-member={id}>
+                <small>{no(by.get(id))}</small>
+                <span>{by.get(id).short}</span>
+                <Icon name="right" />
+              </button>
+            ))}
+          </nav>
+        )}
+      </article>
+    </div>
+  );
+  return (
+    <section className="mmDocuments" data-phone={phone || undefined} data-frame={map.key} data-view={view.id} data-step={step}>
+      <div className="scroll" ref={root} onScroll={sync}>
+        <header className={'mast' + (reading ? ' reading' : '')} ref={header}>
+          {reading ? (
+            <button onClick={home} className="return" data-home="">
+              <Icon name="back" />
+              Back to map
+            </button>
+          ) : (
+            <>
+              <OutlineToggle open={listOpen} onClick={() => { setSheet('closed'); showList(!listOpen); }} />
+              <Wordmark title={map.title} />
+            </>
+          )}
+          {!latest && !reading && (
+            <button
+              className="past"
+              onClick={() => time(map.steps.length)}
+              title="Return to the latest stage"
+            >
+              Stage {step}
+              <Icon name="close" />
+            </button>
+          )}
+          {reading && <span className="running">{n.short || n.title}</span>}
+          {!reading && canSwitch && (
+            <button type="button" className="level" data-level={showOverview ? 'overview' : 'details'}
+              onClick={() => switchView(showOverview ? grouped : 0)}>
+              <Icon name={showOverview ? 'fold' : 'unfold'} />
+              {showOverview ? 'Overview' : 'Details'}
+            </button>
+          )}
+          {reading && outline.length > 0 && (
+            <button
+              className="toc"
+              aria-label="Contents"
+              title="Contents"
+              data-outline=""
+              onClick={() => page('contents')}
+            >
+              <Icon name="list" />
+            </button>
+          )}
+          <button
+            type="button"
+            className="more"
+            aria-label="Map menu"
+            aria-haspopup="dialog"
+            aria-expanded={!!panel && panel !== 'paths'}
+            data-more=""
+            ref={button}
+            title="Map menu"
+            onClick={() => page('menu')}
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" width="21" height="21" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.8" />
+              <circle cx="12" cy="12" r="1.8" />
+              <circle cx="19" cy="12" r="1.8" />
+            </svg>
+          </button>
+          <div className="progress" ref={progress} />
+        </header>
+        {!!slice.paths.length && (
+          <nav className="questionBar" aria-label="Reading path" data-path-active={readingPath?.id}>
+            <button type="button" className="questionPicker" ref={pathPicker} aria-haspopup="dialog"
+              aria-expanded={panel === 'paths'} title={readingPath?.title || names.paths}
+              onClick={event => {
+                dialogTrigger.current = event.currentTarget;
+                page('paths');
+              }}>
+              <Icon name="list" />
+              <span>{readingPath?.title || names.paths}</span>
+            </button>
+            <span className="questionStatus" role="status" aria-atomic="true">
+              {readingPath && (
+                <>
+                  <span className="questionAnnounce">{readingPath.title}. </span>
+                  {highlight.endpoints.size} of {readingPath.members.length} here
+                  <span className="questionAnnounce">
+                    {readingPath.members.includes(n.id) ? '. Selected article included.' : '. Selected article outside this question.'}
+                  </span>
+                </>
+              )}
+            </span>
+            {readingPath && pathHistory.length > 1 && (
+              <button type="button" aria-label="Back from path" title="Previous question" onClick={() => leavePath(false)}>
+                <Icon name="back" />
+              </button>
+            )}
+            {readingPath && (
+              <button type="button" data-path-clear="" aria-label="Clear highlight" onClick={() => leavePath(true)}>
+                <Icon name="close" /> Clear
+              </button>
+            )}
+          </nav>
+        )}
+        {!!navigation?.path.length && (
+          <LevelTrail path={navigation.path} tree={tree} back={returnTo} vertical={vertical}
+            move={(end) => visit(navigation.path.at(-1), end ? 'exit' : 'entry')} />
+        )}
+        <div className="graphArea outlineLayout" ref={mapArea}>
+          <MapOutline open={listOpen} active={currentRow} tree={tree} onSelect={locate} onClose={closeList}
+            search={search} onPick={readResult} />
+          <button type="button" className="outlineShade" aria-label="Close contents" tabIndex={-1} onClick={closeList} />
+          <div className="outlineCanvas" ref={graph} tabIndex={-1}>
+            <Canvas
+              phone={phone}
+              listOpen={listOpen}
+              navigation={navigation}
+              highlight={highlight?.marked.size ? highlight : null}
+              readCamera={readCamera}
+              view={view}
+              inspect={(wire, trigger) => {
+                setConnection({ wire, view, trigger });
+                page('connection');
+              }}
+              slice={slice}
+              by={by}
+              selected={n.id}
+              jump={openTopic}
+              onCounter={openCounter}
+              zoomTopic={autoZoom ? zoomTopic : null}
+            />
+            {foldError && (
+              <button className="checkNote" onClick={() => switchView(0)}>
+                This combination cannot preserve the links. Open the full map <Icon name="right" />
+              </button>
+            )}
+          </div>
+        </div>
+        {!phone && articleArea}
+      </div>
+      {phone && (
+        <ArticleSheet mode={sheet} change={changeSheet} root={root} main={main} title={n.title} panel={panel}
+          labels={{ lang: 'ru', read: 'Читать', back: 'К карте', expand: 'Развернуть статью',
+            close: 'Закрыть статью', contents: 'Оглавление' }}
+          contents={outline.length ? () => { dialogTrigger.current = document.activeElement; page('contents'); } : null}>
+          {articleArea}
+        </ArticleSheet>
+      )}
+      {panel && (
+        <div className="shade" onClick={() => close(true)}>
+          <div
+            className="dialog"
+            role="dialog"
+            aria-label={names[panel]}
+            ref={panelRef}
+            aria-modal="true"
+            onKeyDown={dialogKey}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="dialogTitle">
+              {panel !== 'menu' && panel !== 'connection' && (
+                <button title="Back" aria-label="Back" data-back="" onClick={() => page('menu')}>
+                  <Icon name="back" />
+                </button>
+              )}
+              <b>{names[panel]}</b>
+              <button aria-label="Close" onClick={() => close(true)} data-close="">
+                <Icon name="close" />
+              </button>
+            </div>
+            <div className="actions">
+              {panel === 'connection' && connection?.view === view && (
+                <Connection wire={connection.wire} graph={slice.graph} by={by} view={view} />
+              )}
+              {panel === 'menu' && next('all', 'list')}
+              {(panel === 'menu' || panel === 'paths') && slice.paths.map(p => (
+                <button key={p.id} type="button" data-path-id={p.id} aria-pressed={p === readingPath}
+                  onClick={() => readPath(p.id)}>
+                  <Icon name="unfold" />
+                  <span>{p.title}</span>
+                  {p.members.includes(n.id) && <small>№ {n.no}</small>}
+                </button>
+              ))}
+              {panel === 'menu' && (
+                <>
+                  {map.steps.length > 1 && next('history', 'clock')}
+                  {slice.views.map(
+                    (v, i) =>
+                      v &&
+                      v !== view && (
+                        <button key={v.id} data-mode={i} data-view-id={v.id} onClick={() => switchView(i)}>
+                          <Icon name={v.groups.size ? 'fold' : 'unfold'} />
+                          <span>{i === 0 ? 'Show full map' : v.title}</span>
+                        </button>
+                      ),
+                  )}
+                  {latest && canSwitch && (
+                    <SemanticZoomSwitch
+                      active={autoZoom}
+                      toggle={() => switchView(autoZoom ? 0 : grouped, !autoZoom)}
+                    />
+                  )}
+                  <div className="docMenu">
+                    <strong>{n.title}</strong>
+                    <div>
+                      {[label(roles, n.kind), n.by, label(states, n.state), provenance(n), review(n)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </div>
+                    <code>
+                      {map.key}/{n.id}@{n.revision.slice(0, 12)}
+                    </code>
+                  </div>
+                  {outline.length > 0 && next('contents', 'list')}
+                  {next('links', 'unfold', 'Links for this topic')}
+                  {sources.length > 0 && next('sources', 'list', 'Sources · ' + sources.length)}
+                </>
+              )}
+              {panel === 'history' && <History steps={map.steps} step={step} time={time} />}
+              {panel === 'all' && (
+                <DocumentSearch source={search} active={n.id} onPick={readResult}>
+                  {(hidden) => !hidden && slice.docs.map((d) => (
+                    <button
+                      className="line"
+                      key={d.id}
+                      data-open={d.id}
+                      aria-pressed={d.id === n.id}
+                      onClick={() => jump(d.id)}
+                    >
+                      <small>{no(d)}</small>
+                      <span>{d.title}</span>
+                    </button>
+                  ))}
+                </DocumentSearch>
+              )}
+              {panel === 'contents' && (
+                <>
+                  <button className="line" data-intro="" onClick={() => seek()}>
+                    <span>Top of document</span>
+                  </button>
+                  {outline.map(({ i, depth, title }) => (
+                    <button
+                      key={i}
+                      data-go={i}
+                      className={depth > 2 ? 'line sub' : 'line'}
+                      onClick={() => seek(i)}
+                    >
+                      <span>{title}</span>
+                    </button>
+                  ))}
+                </>
+              )}
+              {['links', 'incoming', 'outgoing'].includes(panel) && (
+                <Links
+                  direction={panel}
+                  n={n}
+                  by={by}
+                  view={view}
+                  graph={slice.graph}
+                  jump={jump}
+                  available={slice.available}
+                />
+              )}
+              {panel === 'sources' && n.materials?.length > 0 && <Materials items={n.materials} />}
+              {panel === 'sources' &&
+                sources.slice(n.materials?.length || 0).map((address, i) => {
+                  const href = sourceLink(address);
+                  return (
+                    <div key={i} className="sourceRow">
+                      {href ? (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          referrerPolicy="no-referrer"
+                        >
+                          {address}
+                        </a>
+                      ) : (
+                        <code>{address}</code>
+                      )}
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

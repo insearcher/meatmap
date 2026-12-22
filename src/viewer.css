@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light dark;
+  --defaultBg: light-dark(#fff, #151515);
+  --defaultInk: light-dark(#333, #c1c1c1);
+  --defaultMuted: light-dark(#636363, #989898);
+  --defaultBorder: color-mix(in srgb, var(--defaultInk) 19%, var(--defaultBg));
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+body {
+  font-family: var(--mm-font);
+  font-size: 14px;
+  line-height: 1.42;
+  color: var(--foreground, var(--defaultInk));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+#app {
+  position: relative;
+  container-type: inline-size;
+}
+.mapDirection {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.mapDirection::before {
+  content: '';
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--line);
+}
+.mapDirection button[aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  color: var(--ink);
+}

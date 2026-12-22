@@ -1,0 +1,241 @@
+.outlineLayout {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  container-type: inline-size;
+}
+.outlineLayout .mapOutline[hidden] { display: none; }
+.outlineLayout .mapOutline {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(244px, 26cqi, 298px);
+  display: flex;
+  flex-direction: column;
+  z-index: 8;
+  color: var(--ink);
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  font: 13px/1.36 var(--mm-font, system-ui, sans-serif);
+  text-align: left;
+  --guide: color-mix(in srgb, var(--ink) 12%, transparent);
+  --active: color-mix(in srgb, var(--accent-mm) 11%, transparent);
+}
+.outlineLayout:has(.mapOutline:not([hidden])) > .outlineCanvas {
+  margin-left: clamp(244px, 26cqi, 298px);
+}
+.outlineCanvas {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.outlineLayout .outlineHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: 6px 8px 6px 16px;
+  min-height: 41px;
+}
+.outlineHead strong { font-weight: 580; }
+.outlineLayout .outlineList,
+.outlineLayout .documentResults {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  padding: 0 7px 12px;
+}
+.mmDocuments .documentSearch {
+  flex: none;
+  padding: 0 9px 7px;
+}
+.mmDocuments .actions .documentSearch { padding: 0; }
+.mmDocuments .documentSearch input {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--input, var(--line));
+  border-radius: var(--control-radius);
+  background: transparent;
+}
+.mmDocuments .documentSearch input:focus {
+  outline: 1px solid var(--ring, var(--ink));
+}
+.mmDocuments .documentSearch [role=status]:not(:empty) {
+  padding: 6px 2px 0;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.mmDocuments .documentResults .documentHit {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 7px 6px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.mmDocuments .documentHit small {
+  display: block;
+  margin-top: 3px;
+  font: 12px/1.35 var(--mm-font, system-ui, sans-serif);
+  color: var(--quiet);
+}
+.mmDocuments .documentHit[aria-current] {
+  color: var(--accent-mm);
+  background: var(--selected);
+}
+@media (pointer: coarse) {
+  .mmDocuments .documentSearch input { font-size: 16px; }
+}
+.outlineLayout .outlineList ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.outlineLayout .outlineList ul ul {
+  margin: 2px 0 4px 13px;
+  padding-left: 3px;
+  border-left: 1px solid var(--guide);
+}
+.outlineList li { list-style: none; }
+.outlineLayout .outlineRow {
+  display: flex;
+  align-items: stretch;
+  margin: 1px 0;
+  border-radius: 6px;
+}
+.outlineLayout .mapOutline button,
+.outlineLayout .outlineShade {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  min-width: 0;
+  min-height: 30px;
+  padding: 0;
+  cursor: pointer;
+}
+.outlineLayout .mapOutline :is(.outlineArrow, .outlineHead button) {
+  flex: 0 0 26px;
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+}
+.outlineArrow[aria-expanded=true] svg { transform: rotate(90deg); }
+.outlineLayout .mapOutline .outlineName {
+  display: flex;
+  flex: 1;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px 7px 1px;
+  overflow-wrap: anywhere;
+}
+.outlineName > svg { flex: none; margin: 0 1px 0 5px; }
+.outlineName :is(.outlineNumber, .outlineCount) {
+  flex: none;
+  font-size: 11px;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.outlineNumber { flex: none; min-width: 22px; white-space: nowrap; text-align: center; }
+.outlineCount { margin-left: auto; }
+.outlineLayout .outlineRow[data-current] {
+  background: var(--active);
+  color: var(--accent-mm);
+  font-weight: 540;
+}
+.outlineRow[data-current] :is(.outlineArrow, .outlineCount, .outlineNumber) { color: inherit; }
+.outlineLayout .mapOutline button:focus-visible {
+  outline: 2px solid var(--accent-mm);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .outlineLayout .mapOutline button:enabled:hover {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+}
+.outlineLayout .outlineShade { display: none; }
+.mmDocuments .levelTrail,
+.mmDocuments .levelPath {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 2px;
+  color: var(--sub);
+}
+.mmDocuments .levelTrail {
+  flex: none;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--line);
+  container-type: inline-size;
+}
+.mmDocuments .levelPath {
+  flex: 1;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.mmDocuments .levelTrail svg { flex: none; }
+.mmDocuments .levelTrail button {
+  display: inline-flex;
+  flex: none;
+  height: var(--control-height);
+  padding: 0 6px;
+  background: transparent;
+  font-size: var(--control-text);
+  color: inherit;
+}
+.levelPath .levelStep {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 76px;
+}
+.mmDocuments .levelStep button {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.levelPath button span {
+  max-width: 30ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mmDocuments .levelPath button[aria-current] {
+  color: var(--ink);
+  font-weight: 580;
+}
+@container (max-width: 600px) {
+  .mmDocuments .levelPath { gap: 0; }
+  .levelPath .levelStep { min-width: 0; }
+  .levelPath .levelStep:not(.current) { display: none; }
+}
+.mmDocuments .levelWires {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--mm-accent);
+}
+@container (max-width: 759px) {
+  .outlineLayout:has(.mapOutline:not([hidden])) > .outlineCanvas { margin-left: 0; }
+  .outlineLayout .mapOutline { width: min(320px, 88%); font-size: 14px; }
+  .outlineLayout .mapOutline :is(.outlineName, .outlineArrow, .outlineHead button) { min-height: 40px; }
+  .outlineLayout .mapOutline .outlineArrow { flex-basis: 31px; }
+  .outlineLayout .mapOutline:not([hidden]) ~ .outlineShade {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    display: block;
+    background: #0004;
+    width: 100%;
+    border-radius: 0;
+  }
+}

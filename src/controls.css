@@ -1,0 +1,303 @@
+:root {
+  --mm-font: var(--font-sans, "Inter Variable", Inter, system-ui, sans-serif);
+  --mm-radius: var(--radius, 8px);
+  --mm-accent: var(--timeline-accent, light-dark(oklch(.55 .1 250), oklch(.72 .09 250)));
+  --mm-success: var(--success-foreground, light-dark(oklch(.53 .14 155), oklch(.74 .15 155)));
+  --mm-warning: var(--warning-text, light-dark(oklch(.55 .14 50), oklch(.75 .16 50)));
+  --control-radius: max(2px, calc(var(--mm-radius) - 2px));
+  --control-height: 28px;
+  --control-icon: 16px;
+  --control-text: var(--text-xs, 12px);
+  --row-text: var(--text-sm, 13px);
+  --hover: var(--state-hover, color-mix(in srgb, currentColor 8%, transparent));
+  --pressed: var(--state-active, color-mix(in srgb, currentColor 12%, transparent));
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-height: 36px;
+    --control-icon: 20px;
+    --control-text: 14px;
+    --row-text: 15px;
+  }
+}
+
+.mmDocuments {
+  --ink: var(--foreground, var(--defaultInk));
+  --bg: var(--background, var(--defaultBg));
+  --fill: var(--card, var(--bg));
+  --sub: var(--subtle-foreground, var(--muted-foreground, var(--defaultMuted)));
+  --base: var(--surface-recessed-solid, color-mix(in srgb, var(--ink) 3.6%, var(--bg)));
+  --line: var(--border, color-mix(in srgb, var(--ink) 19%, var(--bg)));
+  --strongLine: var(--input, var(--line));
+  --wire: color-mix(in srgb, var(--ink) 52%, var(--bg));
+  --soft: var(--hover);
+  --mono: var(--font-mono, ui-monospace, Menlo, monospace);
+  --selected: color-mix(in srgb, var(--mm-accent) 9%, var(--fill));
+  --s-active: var(--mm-accent);
+  --s-done: var(--mm-success);
+  --s-me: var(--mm-warning);
+  --s-review: var(--mm-warning);
+  --s-them: var(--mm-warning);
+  --s-pause: var(--sub);
+  --s-cancel: var(--sub);
+  --s-idea: var(--sub);
+}
+
+.mapCard {
+  --cardText: light-dark(#101114, #f4f4f5);
+  --cardMeta: light-dark(#23252a, #c5c6ca);
+  --cardLine: light-dark(#939da9, #606267);
+  --cardFill: light-dark(#fff, #292a2c);
+  --cardStatus: var(--cardMeta);
+  --stamp: var(--cardMeta);
+  --ring: light-dark(#0855ff, #6ca9ff);
+  --lift: 0 1px 4px light-dark(#192c4411, #0002);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 20px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 0;
+  padding: 12px 13px 10px;
+  isolation: isolate;
+  color: var(--cardText);
+  background: var(--cardFill);
+  border: 1px solid var(--cardLine);
+  border-radius: 11px;
+  box-shadow: var(--lift);
+}
+.mapCard[data-tone=active] {
+  --stamp: light-dark(#00753a, #57e99d);
+  --badge: light-dark(#c5f5d9, #144731);
+  --cardStatus: light-dark(#065e31, #8ef6b9);
+}
+.mapCard[data-tone=waiting] {
+  --stamp: light-dark(#004cff, #78b1ff);
+  --badge: light-dark(#d7e6ff, #183968);
+  --cardStatus: light-dark(#0643c7, #a4cdff);
+}
+.mapCard[data-tone=review] {
+  --stamp: light-dark(#bb5600, #ffbd53);
+  --badge: light-dark(#ffebb9, #533816);
+  --cardStatus: light-dark(#914000, #ffcf80);
+}
+.mapCard[data-tone=pause] {
+  --stamp: light-dark(#ce2b26, #ff827c);
+  --badge: light-dark(#ffe2dd, #5d2628);
+  --cardStatus: light-dark(#ab1717, #ffaba5);
+}
+.mapCard .kindMark { color: var(--stamp); }
+.mapCard .cardStatus:not([data-state=done], [data-state=cancel]) {
+  padding: .27em .58em;
+  border-radius: 12px;
+  font-weight: 630;
+  background: var(--badge);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent);
+}
+.mapCard:hover:not(.chosen) { --cardLine: light-dark(#556174, #a2a4a9); }
+.mapCard:is(.near, .related) {
+  --cardLine: color-mix(in srgb, var(--ring) 42%, var(--cardMeta));
+}
+.mapCard.chosen {
+  --cardLine: var(--ring);
+  box-shadow: var(--lift), 0 0 0 2px var(--ring);
+  opacity: 1;
+}
+.mapCard.chosen .kindMark { color: var(--ring); }
+.cardMeta, .cardFooter, .cardStatus, .cardCue, .mapCard .cardCount {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cardMeta, .cardFooter {
+  min-width: 0;
+  color: var(--cardMeta);
+  font-size: 11.4px;
+  font-weight: 480;
+}
+.cardMeta .serial { font-weight: 510; }
+.cardMeta .serial:has(+ .roleName)::after { content: "·"; padding-left: 5px; }
+.cardMeta :is(.serial, .roleName), .cardStatus > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cardMeta svg, .cardCue svg, .cardCount svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.85;
+}
+.cardStatus, .cardMeta .reviewMark {
+  margin-left: auto;
+  color: var(--cardStatus);
+  min-width: 0;
+  font-weight: 560;
+}
+.cardMeta .reviewMark + .cardStatus { margin-left: 0; color: var(--cardMeta); }
+.cardStatus .stateMark { stroke-width: 1.95; }
+.mapCard .cardStatus .cardFoot { color: inherit; font: inherit; }
+.mapCard :is(.cardTitle, .short) {
+  font-size: 15px;
+  line-height: 1.24;
+  letter-spacing: -.024em;
+  font-weight: 580;
+  color: inherit;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.cardFooter { font-size: 12px; gap: 7px; margin-left: -4px; }
+.mapCard .cardCount {
+  gap: 4px;
+  padding: 0 4px;
+  height: 26px;
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+}
+.mapCard .cardCount svg { width: 14px; height: 14px; }
+.mapCard .cardCount[data-empty] { opacity: .62; }
+.mapCard button.cardCount { cursor: pointer; }
+.mapCard button.cardCount:hover:not(:disabled), .mapCard button.cardCount:focus-visible:not(:disabled) {
+  background: color-mix(in srgb, var(--cardText) 9%, transparent);
+  color: var(--cardText);
+}
+.cardCue { margin-left: auto; font-size: 11.5px; gap: 4px; }
+.mapCard.mini { display: flex; flex-direction: column; justify-content: center; }
+.mapCard.mini .cardMeta { max-width: 100%; }
+.mapCard.mini .cardMeta svg { width: 1em; height: 1em; }
+.mapCard.mini .tiny {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-wrap: balance;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.mmDocuments :is(button, select, summary):focus-visible {
+  outline: 1px solid var(--ring, var(--ink));
+  outline-offset: -1px;
+}
+
+/* Shared controls inside the isolated reader. */
+.mmDocuments :is(.mast, .dialogTitle) button,
+.mmDocuments .tool {
+  height: var(--control-height);
+  border-radius: var(--control-radius);
+  color: var(--sub);
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--control-text);
+  font-weight: 500;
+}
+
+.mmDocuments :is(.mast, .dialogTitle) button {
+  min-width: var(--control-height);
+}
+.mmDocuments .tool {
+  width: var(--control-height);
+}
+.mmDocuments :is(.mast, .dialogTitle, .zoomTools) button svg {
+  width: var(--control-icon);
+  height: var(--control-icon);
+}
+.mmDocuments button:enabled:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.mmDocuments :is(.mast, .actions) button:is([aria-expanded=true], [aria-pressed=true]),
+.mapDirection button[aria-pressed=true] {
+  background: var(--pressed);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+.mmDocuments .identity strong {
+  font: 550 13px/1.4 var(--mm-font);
+  letter-spacing: 0;
+}
+/* Project toolbar, zoom controls and menus. */
+.mmDocuments .mast {
+  min-height: max(42px, calc(var(--control-height) + 10px));
+  gap: 4px;
+  padding: 5px 8px 5px 12px;
+  background: var(--paper);
+}
+.mmDocuments .identity {
+  gap: 9px;
+}
+.mmDocuments .mast .level svg {
+  max-width: 17px;
+}
+.mmDocuments .mast button:not(.more) {
+  color: var(--ink);
+}
+.mmDocuments .canvasWrap .zoomTools {
+  padding: 2px;
+  gap: 2px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  box-shadow: 0 1px 2px #0000000a;
+}
+.mmDocuments .dialog {
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--popover, var(--fill));
+  box-shadow: 0 2px 6px #00000010, 0 8px 25px #0000000a;
+}
+.mmDocuments .dialogTitle {
+  background: inherit;
+  padding: 0 0 4px;
+}
+.mmDocuments .dialogTitle b {
+  font-size: var(--row-text);
+  font-weight: 550;
+  color: var(--sub);
+}
+.mmDocuments .actions button {
+  padding: 6px 9px;
+  border-radius: var(--control-radius);
+  min-height: max(33px, var(--control-height));
+  font-size: var(--row-text);
+}
+.mmDocuments .actions input {
+  border: 1px solid var(--input, var(--line));
+  border-radius: var(--control-radius);
+  padding: 0 10px;
+  background: transparent;
+  min-height: 36px;
+  font-size: var(--row-text);
+}
+.mmDocuments .actions input:focus {
+  outline: 1px solid var(--ring, var(--ink));
+  box-shadow: none;
+}
+
+@media (max-width: 559px) {
+  .mmDocuments .mast {
+    padding-inline: 9px 6px;
+    gap: 2px;
+  }
+  .mmDocuments .actions button {
+    min-height: 40px;
+  }
+}
+
+@media (pointer: coarse) {
+  .mmDocuments .actions input {
+    font-size: 16px;
+  }
+}

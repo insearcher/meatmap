@@ -1,0 +1,937 @@
+.mmDocuments,
+.mmDocuments * {
+  box-sizing: border-box;
+}
+
+.mmDocuments {
+  --plane: var(--fill);
+  --paper: var(--bg);
+  --quiet: var(--sub);
+  --ra: var(--control-radius);
+  --typestyle: var(--mm-font);
+  --edge-mm: var(--wire);
+  --accent-mm: var(--mm-accent);
+  --amber: var(--mm-warning);
+  --ac: var(--mm-accent);
+  --wash: var(--hover);
+  --lit: var(--selected);
+  position: relative;
+  color: var(--ink);
+  font: 14px/1.49 var(--typestyle);
+  -webkit-font-smoothing: antialiased;
+  width: 100%;
+  margin: 0 auto;
+  isolation: isolate;
+  max-width: 1100px;
+  overflow-wrap: anywhere;
+}
+
+.mmDocuments button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.28;
+  cursor: pointer;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  border-radius: var(--ra);
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+
+.mmDocuments button:hover:not(:disabled),
+.mmDocuments button:focus-visible:not(:disabled) {
+  background: var(--wash, var(--soft));
+}
+
+.mmDocuments button:focus-visible,
+.mmDocuments summary:focus-visible {
+  outline: 2px solid var(--accent-mm, var(--ink));
+  outline-offset: 1px;
+}
+
+.mmDocuments button:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+.mmDocuments button svg {
+  flex: none;
+}
+
+.mmDocuments .canvasWrap {
+  overflow: hidden;
+  position: relative;
+}
+
+.mmDocuments .diagram {
+  position: relative;
+  min-width: 0;
+  background: var(--base);
+  border-block: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.mmDocuments .react-flow {
+  --xy-edge-stroke: var(--edge-mm);
+  --xy-attribution-background-color: transparent;
+}
+
+.mmDocuments .connectionHit {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.mmDocuments .react-flow__edge:is(:hover, :focus-visible) .react-flow__edge-path {
+  stroke: var(--accent-mm) !important;
+  stroke-width: 3px !important;
+}
+
+.mmDocuments .connection {
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  font-size: 13px;
+}
+
+.mmDocuments .connection + .connection {
+  border-top: 1px solid var(--line);
+}
+
+.mmDocuments .connection small,
+.mmDocuments .provenance {
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+.mmDocuments .react-flow__attribution {
+  font-size: 9px;
+  opacity: 0.65;
+}
+
+.mmDocuments .react-flow__attribution a {
+  color: var(--quiet);
+}
+
+.mmDocuments .react-flow__node {
+  cursor: pointer !important;
+  pointer-events: all !important;
+  outline: none;
+}
+
+.mmDocuments .react-flow__node:focus-visible .item {
+  outline: 3px solid var(--accent-mm);
+  outline-offset: 2px;
+}
+
+.mmDocuments .react-flow__handle {
+  border: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.mmDocuments .item {
+  width: 100%;
+  grid-template-rows: 28px minmax(0, 1fr) 28px;
+  padding: 10px 14px 9px;
+  border-radius: 14px;
+  letter-spacing: -.021em;
+}
+/* Keep both back sheets inside the measured card, including at the edges of a fit. */
+.mmDocuments .item.bundle {
+  padding: 22px 23px 10px 14px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.mmDocuments .item.bundle::before {
+  content: "";
+  position: absolute;
+  inset: 14px 14px 0 0;
+  z-index: -1;
+  background: var(--cardFill);
+  border: 1px solid var(--cardLine);
+  border-radius: 13px;
+  box-shadow: var(--lift),
+    7px -7px 0 -1px light-dark(white, #262729), 7px -7px 0 0 var(--cardLine),
+    14px -14px 0 -1px light-dark(white, #222325), 14px -14px 0 0 var(--cardLine);
+}
+.mmDocuments .item.bundle.chosen::before { outline: 2px solid var(--ring); }
+.mmDocuments .item .cardMeta,
+.mmDocuments .item .cardFooter { font-size: 15px; gap: 6px; }
+.mmDocuments .item .serial { flex: none; }
+.mmDocuments .item .cardCue { font-size: 14px; }
+.mmDocuments .item :is(.cardMeta, .cardFooter) svg { width: 17px; height: 17px; }
+.mmDocuments .item .short {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+.mmDocuments .item.bundle .short { font-size: 17px; line-height: 1.06; }
+.mmDocuments .item.bundle.mini { padding: 18px 18px 4px 4px; }
+
+.mmDocuments .articleArea {
+  --accent-mm: var(--ink);
+  --ac: var(--ink);
+}
+.mmDocuments .articleArea article.text > h1 {
+  font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
+  font-size: clamp(26px, 3vw, 40px);
+  letter-spacing: -.036em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/* Animate the faces, leaving React Flow's positions and ports untouched. */
+.mmDocuments .departingCards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mmDocuments .departingCards > div {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+.mmDocuments .item.leaving {
+  animation: mmTopicOut 150ms ease-in both;
+}
+
+.mmDocuments .item.entering {
+  animation: mmTopicIn 290ms 65ms both;
+}
+
+.mmDocuments .react-flow__edge-path.entering {
+  animation: mmWireIn 155ms 145ms ease-out backwards;
+}
+
+@keyframes mmTopicOut {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.68);
+    opacity: 0;
+  }
+}
+
+@keyframes mmTopicIn {
+  0% {
+    transform: scale(0.68);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.72, 0.32, 1);
+  }
+  65% {
+    transform: scale(1.035);
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mmWireIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.mmDocuments .item.mini {
+  align-items: center;
+  border-radius: 15px;
+  gap: 5px;
+  padding: 4px;
+}
+
+.mmDocuments .mini .cardMeta {
+  font-size: 20px;
+  gap: 8px;
+}
+
+.mmDocuments .mini .serial {
+  font-size: inherit;
+}
+
+.mmDocuments .item.mini.chosen {
+  border-width: 3px;
+}
+
+.mmDocuments .tiny {
+  font-weight: 590;
+  letter-spacing: -.02em;
+  line-height: 1.04;
+  max-width: 100%;
+}
+
+.mmDocuments .scroll {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--mm-radius);
+  background: var(--paper);
+  max-height: min(925px, var(--doc-height, 100dvh));
+  overflow: auto;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.mmDocuments .mast {
+  position: sticky;
+  top: 0;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+}
+
+.mmDocuments .identity {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.mmDocuments .mark {
+  flex-shrink: 0;
+}
+
+.mmDocuments .progress {
+  position: absolute;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--accent-mm);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.mmDocuments .mast.reading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+
+.mmDocuments .return,
+.mmDocuments .past {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  color: var(--ac);
+}
+
+.mmDocuments .running {
+  font-size: 13px;
+  font-weight: 510;
+  color: var(--quiet);
+  margin: auto;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mmDocuments .level {
+  padding: 4px 7px;
+  color: var(--ac);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.mmDocuments .originals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  margin: -7px 0 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--quiet);
+}
+
+.mmDocuments .originals .original,
+.mmDocuments .originals summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 36px;
+  cursor: pointer;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.mmDocuments .originals .original,
+.mmDocuments .originals .address summary {
+  color: var(--ac);
+}
+
+.mmDocuments .originals svg { flex: none; }
+.mmDocuments .originals details[open] { flex-basis: 100%; }
+.mmDocuments .originals summary:hover { text-decoration: underline; }
+.mmDocuments .originals code { display: block; width: fit-content; max-width: 100%; user-select: all; }
+
+.mmDocuments .topicSteps {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .mmDocuments .topicSteps {
+    display: grid;
+    margin-top: 16px;
+  }
+
+  .mmDocuments .topicSteps button {
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    min-height: 44px;
+    gap: 12px;
+    padding: 6px 3px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .mmDocuments .topicSteps small {
+    color: var(--ac);
+    font-family: var(--mono);
+  }
+
+  .mmDocuments .topicSteps svg {
+    margin-left: auto;
+    color: var(--quiet);
+  }
+}
+
+.mmDocuments .toc svg {
+  height: 18px;
+  width: 18px;
+}
+
+.mmDocuments .graphArea,
+.mmDocuments .text {
+  outline: none;
+}
+
+.mmDocuments .canvasWrap .zoomTools {
+  position: absolute;
+  /* The inline map changes height on a turn. Keep the buttons in reach. */
+  top: 8px;
+  left: 10px;
+  display: flex;
+  z-index: 3;
+  align-items: center;
+}
+
+.mmDocuments .text {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 24px 24px;
+  line-height: 1.5;
+  font-size: 15px;
+  letter-spacing: -.004em;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.mmDocuments .text h1,
+.mmDocuments .text h2,
+.mmDocuments .text h3 {
+  line-height: 1.22;
+  text-wrap: pretty;
+  letter-spacing: -0.027em;
+}
+
+.mmDocuments .text h1 {
+  font-size: 19px;
+  line-height: 1.27;
+  letter-spacing: -.022em;
+  font-weight: 620;
+  margin: 0 0 10px;
+}
+
+.mmDocuments .text h2 {
+  font-size: 17px;
+  font-weight: 610;
+  margin: 1.4em 0 .52em;
+}
+
+.mmDocuments .text h3 {
+  font-size: 16px;
+  margin: 1.3em 0 .45em;
+}
+
+.mmDocuments .text p {
+  margin: 0 0 11px;
+  text-wrap: pretty;
+}
+
+.mmDocuments .text p:last-child {
+  margin-bottom: 0;
+}
+
+.mmDocuments .text h1 + p:has(> em:only-child) {
+  color: var(--quiet);
+  font-size: 0.89em;
+  line-height: 1.55;
+  margin-top: -3px;
+  margin-bottom: 18px;
+}
+
+.mmDocuments .text [data-match] {
+  background-color: color-mix(in srgb, var(--accent-mm) 18%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--accent-mm) 42%, transparent);
+  outline-offset: 2px;
+}
+.mmDocuments .text strong {
+  font-weight: 635;
+}
+
+.mmDocuments .text ol,
+.mmDocuments .text ul {
+  margin: 0.65em 0 1.2em;
+  padding-left: 1.5em;
+}
+
+.mmDocuments .text li {
+  padding-left: 0.2em;
+  margin-bottom: 0.55em;
+}
+
+.mmDocuments .text li::marker {
+  font-weight: 650;
+  color: var(--ac);
+}
+
+.mmDocuments .text a {
+  color: var(--ac);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-mm) 50%, transparent);
+  text-underline-offset: 0.19em;
+  text-decoration-thickness: 1px;
+}
+
+.mmDocuments .text a:hover,
+.mmDocuments .text a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.mmDocuments .text code {
+  background: var(--soft);
+  font-size: 0.88em;
+  font-family: var(--mono);
+  padding: 0.13em 0.24em;
+  border-radius: 4px;
+}
+
+.mmDocuments .text hr {
+  margin: 28px 0;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+.mmDocuments .tableBox {
+  margin: 1.2em 0 1.6em;
+  overflow-x: auto;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  outline-color: var(--ac);
+  scrollbar-width: thin;
+}
+
+.mmDocuments .text table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 13px/1.5 var(--typestyle);
+  text-align: left;
+  overflow-wrap: normal;
+}
+
+.mmDocuments .text th {
+  background: var(--soft);
+  font-weight: 560;
+  line-height: 1.36;
+}
+
+.mmDocuments .text td,
+.mmDocuments .text th {
+  padding: 8px 12px;
+  vertical-align: top;
+}
+
+.mmDocuments .text td {
+  border-top: 1px solid var(--line);
+}
+
+.mmDocuments .text td + td,
+.mmDocuments .text th + th {
+  border-left: 1px solid var(--line);
+}
+
+.mmDocuments .shade {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-radius: 10px;
+}
+
+.mmDocuments .dialog {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: min(310px, calc(100% - 16px));
+  max-height: min(540px, 94%);
+  overflow: auto;
+  border: 1px solid var(--line);
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+
+.mmDocuments .dialogTitle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.mmDocuments .dialogTitle b {
+  margin-left: 10px;
+  margin-right: auto;
+}
+
+.mmDocuments .actions p,
+.mmDocuments .docMenu {
+  font-size: 13px;
+  color: var(--quiet);
+  padding: 9px 10px 6px;
+  margin: 0;
+}
+
+.mmDocuments .docMenu {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding: 11px 9px 7px;
+  line-height: 1.6;
+  font-size: 12px;
+}
+
+.mmDocuments .docMenu strong {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink);
+}
+
+.mmDocuments .docMenu code {
+  font-size: 11px;
+}
+
+.mmDocuments .actions button {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+}
+
+.mmDocuments .actions button span {
+  flex: 1;
+}
+
+.mmDocuments .actions button svg,
+.mmDocuments .actions small {
+  color: var(--quiet);
+}
+
+.mmDocuments .actions button[aria-pressed='true'] {
+  color: var(--ac);
+  background: var(--lit);
+  font-weight: 600;
+}
+
+.mmDocuments .actions .line {
+  align-items: baseline;
+  line-height: 1.38;
+}
+
+.mmDocuments .actions .line strong {
+  display: block;
+  font-weight: 640;
+  margin-bottom: 4px;
+}
+
+.mmDocuments .actions .line.sub {
+  padding: 8px 10px 8px 25px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.mmDocuments .actions small {
+  font: 12px var(--mono);
+  min-width: 16px;
+}
+
+.mmDocuments .actions input {
+  font: inherit;
+  color: var(--ink);
+  width: 100%;
+  margin: 5px 0;
+  outline-color: var(--ac);
+}
+
+@media (max-width: 600px) {
+  .mmDocuments .text {
+    padding: 18px 15px 20px;
+  }
+
+  .mmDocuments .canvasWrap .zoomTools {
+    top: 6px;
+    left: 6px;
+  }
+
+  .mmDocuments .scroll {
+    max-height: min(807px, var(--doc-height, 100dvh));
+  }
+
+  .mmDocuments .return {
+    padding-left: 3px;
+  }
+
+  .mmDocuments .past {
+    padding: 4px;
+  }
+}
+
+@media (max-width: 355px) {
+  .mmDocuments .running {
+    font-size: 12px;
+  }
+
+  .mmDocuments .past {
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mmDocuments,
+  .mmDocuments * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .mmDocuments .departingCards {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .mmDocuments .text table {
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: auto;
+  }
+
+  .mmDocuments .text th,
+  .mmDocuments .text td {
+    padding: 8px 7px;
+  }
+
+  .mmDocuments .tableBox {
+    scrollbar-color: var(--quiet) var(--soft);
+  }
+}
+
+/* Keep the canvas dimensions independent of article and project title length. */
+.mmDocuments .identity,
+.mmDocuments .identity strong,
+.mmDocuments .actions button span {
+  min-width: 0;
+}
+
+.mmDocuments .identity strong,
+.mmDocuments .tiny,
+.mmDocuments .past span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mmDocuments .past span {
+  max-width: min(21vw, 140px);
+}
+
+.mmDocuments .react-flow__handle {
+  min-width: 1px;
+  min-height: 1px;
+  pointer-events: none;
+}
+
+.mmDocuments .checkNote {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--amber);
+  border-left: 2px solid currentColor;
+  border-radius: 0;
+  margin-bottom: 12px;
+  padding: 3px 8px;
+}
+
+.mmDocuments .openArticle {
+  color: var(--ac);
+  margin: 10px 0;
+  text-align: left;
+  max-width: 100%;
+}
+
+.mmDocuments .openArticle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.mmDocuments .text:has(> [role="status"], > [role="alert"]) {
+  min-height: min(660px, 85dvh);
+  color: var(--quiet);
+}
+
+.mmDocuments .text pre {
+  padding: 12px;
+  background: var(--soft);
+  border-radius: var(--ra);
+  overflow-x: auto;
+  line-height: 1.4;
+}
+
+.mmDocuments .text pre code {
+  padding: 0;
+}
+
+.mmDocuments .text blockquote {
+  border-left: 3px solid var(--line);
+  padding-left: 1em;
+  margin: 1em 0;
+  color: var(--quiet);
+}
+
+.mmDocuments .text li > input[type='checkbox'] {
+  margin: 0 0.45em 0 0;
+}
+
+.mmDocuments .sourceRow {
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+}
+
+.mmDocuments .sourceRow a,
+.mmDocuments .sourceRow button {
+  color: var(--ac);
+}
+
+.mmDocuments .sourceRow button {
+  padding: 6px 0 0;
+  min-height: 30px;
+}
+
+.mmDocuments .sourceRow code,
+.mmDocuments .edition {
+  font: 12px/1.5 var(--mono);
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+.mmDocuments[data-frame] {
+  --trail: light-dark(#06685c, #61e4c8);
+  --rest: color-mix(in srgb, var(--ink) 32%, var(--base));
+}
+.mmDocuments[data-frame] .questionBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--row-text, 13px);
+}
+.mmDocuments .questionBar button {
+  flex: none;
+  padding: 0 6px;
+  height: var(--control-height, 28px);
+  min-width: var(--control-height, 28px);
+  white-space: nowrap;
+}
+.mmDocuments .questionBar .questionPicker {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.mmDocuments .questionPicker span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mmDocuments .questionBar[data-path-active] .questionPicker {
+  color: var(--trail);
+  font-weight: 600;
+}
+.mmDocuments .questionStatus {
+  flex: none;
+  white-space: nowrap;
+  color: var(--quiet);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.mmDocuments .questionAnnounce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.mmDocuments[data-frame] .mapCard[data-path=lit] {
+  --cardLine: var(--trail);
+  --cardFill: color-mix(in srgb, var(--trail) 9%, var(--paper));
+}
+/* Leave the stack shadows, focus outline and selection ring untouched. */
+.mmDocuments[data-frame] .mapCard[data-path=lit]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--trail);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.mmDocuments[data-frame] .mapCard.bundle[data-path=lit]::after {
+  inset: 14px 14px 0 0;
+}
+.mmDocuments[data-frame] .mapCard[data-path=context]:not(.chosen, :hover, :focus-within) {
+  --cardLine: var(--rest);
+}
+.mmDocuments[data-frame] .memberAmount {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  min-width: 23px;
+  padding: 3px 6px;
+  border-radius: 12px;
+  background: var(--trail);
+  color: light-dark(white, #0d2421);
+  font: 650 12px/17px var(--typestyle);
+  text-align: center;
+  pointer-events: none;
+}
+

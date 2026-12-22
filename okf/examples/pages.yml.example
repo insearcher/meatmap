@@ -1,0 +1,43 @@
+# Inactive example. Review permissions and action revisions before enabling.
+name: Workshop map
+"on":
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: workshop-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Render only the example
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/python" -m pip install PyYAML==6.0.2
+          "$RUNNER_TEMP/env/bin/python" -IB okf/build.py okf/examples/workshop --map ./map.mjs -o "$RUNNER_TEMP/demo"
+          mkdir "$RUNNER_TEMP/site"
+          cp "$RUNNER_TEMP/demo/index.html" "$RUNNER_TEMP/site/index.html"
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

@@ -1,0 +1,120 @@
+/* Keep the projection the same size in all three reading states. */
+.mmDocuments[data-phone] {
+  height: 100vh;
+  height: min(100dvh, var(--doc-height, 100dvh));
+  max-width: none;
+  overflow: hidden;
+  overflow: clip;
+  overscroll-behavior: none;
+}
+.mmDocuments[data-phone] > .scroll {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+}
+.mmDocuments[data-phone] .mast,
+.mmDocuments[data-phone] .questionBar,
+.mmDocuments[data-phone] .levelTrail { flex: none; }
+.mmDocuments[data-phone] .graphArea {
+  flex: 1;
+  min-height: 0;
+}
+.mmDocuments[data-phone] .outlineCanvas { min-height: 0; }
+.mmDocuments[data-phone] .canvasWrap { height: 100%; }
+.mmDocuments .articleSheet {
+  --offset: 0px;
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 27px rgb(0 0 0 / .15);
+  transform: translateY(clamp(0px, calc(var(--offset) + var(--pull, 0px)), 100%));
+  transition: transform .22s ease-out, border-radius .22s, visibility 0s;
+}
+.mmDocuments .articleSheet[data-sheet="closed"] {
+  --offset: 100%;
+  pointer-events: none;
+  visibility: hidden;
+  transition-delay: 0s, 0s, .22s;
+}
+.mmDocuments .articleSheet[data-sheet="peek"] {
+  --offset: max(45%, calc(100% - clamp(210px, 38%, 330px)));
+  border-radius: 20px 20px 0 0;
+}
+.mmDocuments .articleSheet[data-moving] { transition: none; }
+.mmDocuments .sheetBar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 48px;
+  padding: 2px 8px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  border-bottom: 1px solid var(--line);
+}
+.mmDocuments .sheetBar button {
+  width: 44px;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.mmDocuments .sheetBar button svg { width: 21px; height: 21px; }
+.mmDocuments .sheetBar .sheetAction {
+  width: auto;
+  margin-right: auto;
+  padding: 0 8px 0 4px;
+  color: var(--accent-mm);
+}
+.mmDocuments [data-sheet="peek"] .sheetAction svg { transform: rotate(-90deg); }
+.mmDocuments .sheetBar .sheetGrip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20%;
+  cursor: grab;
+}
+.mmDocuments .sheetGrip::before {
+  content: '';
+  width: 40px;
+  height: 5px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--quiet) 58%, var(--paper));
+}
+.mmDocuments .articleSheet .articleArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mmDocuments .articleSheet .text {
+  padding: 16px 18px calc(38px + env(safe-area-inset-bottom, 0px));
+  font-size: 16px;
+  line-height: 1.54;
+}
+.mmDocuments .articleSheet .text pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mmDocuments [data-sheet="peek"] .articleArea { overflow: hidden; }
+.mmDocuments .articleSheet button.sheetExpand,
+.mmDocuments .articleSheet button.sheetExpand:hover {
+  position: absolute;
+  inset: 48px 0 var(--offset);
+  width: 100%;
+  border-radius: 0;
+  touch-action: none;
+  background: linear-gradient(transparent 77%, var(--paper));
+}
+@media (prefers-reduced-motion: reduce) {
+  .mmDocuments .articleSheet { transition: none; }
+}

@@ -1,0 +1,42 @@
+{
+  "example-owner/catalog": {
+    "sha": "6ceef9d9601b1e6660347109856f10db8f6dd13b",
+    "tree": "9f367fd732b055f81e319f371bb249f1505bb148",
+    "files": {
+      "library/map/index.md": [
+        "0f9a024cee34e42ea63a3fed9a94c61cd357f4d7",
+        68,
+        "100644"
+      ],
+      "library/map/manual.md": [
+        "085c84ba65d59c95c878728eec60e7c4a5557e70",
+        218,
+        "100644"
+      ]
+    },
+    "docs": {
+      "library/map/index.md": "---\nokf_version: \"0.3\"\n---\n# Catalog\n\n* [Service manual](manual.md)\n",
+      "library/map/manual.md": "---\ntype: Wiki\ntitle: Service manual\nx-nsz-repository: https://github.com/example-owner/manual\nx-nsz-root: wiki/\n---\n# Service manual\n\n[Read the manual](https://github.com/example-owner/manual/blob/main/wiki/index.md)\n"
+    }
+  },
+  "example-owner/manual": {
+    "sha": "49449edac8c60c3ee61310581db601ea2a3e2523",
+    "tree": "978023d67158abf2e0a003f097f3f18f22ea9234",
+    "files": {
+      "wiki/index.md": [
+        "5906f76e765d4c779ded09886aa2836db2b5674b",
+        65,
+        "100644"
+      ],
+      "wiki/tools.md": [
+        "9fba1d191fe69230dc6243035bfa0d10544c54a6",
+        76,
+        "100644"
+      ]
+    },
+    "docs": {
+      "wiki/index.md": "---\nokf_version: \"0.3\"\n---\n# Service manual\n\n* [Tools](tools.md)\n",
+      "wiki/tools.md": "---\ntype: Guide\ntitle: Tools\n---\n# Tools\n\nStore the calipers in their case.\n"
+    }
+  }
+}
