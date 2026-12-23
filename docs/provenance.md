@@ -8,7 +8,7 @@ The D2 design supplies the [wordmark](../brand/mm.svg) and [favicon](../brand/mm
 
 ## Code and dependencies
 
-The standalone reader derives from Meat Map v0.4.0-alpha.13 and includes the mobile article sheet. The viewer template includes the demo, JavaScript, styles, icons, Latin and Cyrillic Inter fonts and third-party notices. Rendering a new map replaces the example data.
+The standalone reader derives from Meat Map v0.4.0-alpha.13 and includes the mobile article sheet. The viewer template includes the demo, JavaScript, styles, icons, embedded Inter fonts and third-party notices. Rendering a new map replaces the example data.
 
 [THIRD_PARTY_NOTICES.txt](../THIRD_PARTY_NOTICES.txt) contains the package notices and the [shared UI notice](../licenses/shared-ui.txt). The repository also includes the OKF converter and two fictional examples, a print workshop and a linked catalog. Each HTML export carries the MIT license, distribution notice and third-party credits in the `notices` element. The table summarizes the package metadata. The complete terms and credits are in the notices.
 

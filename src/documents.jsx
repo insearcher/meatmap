@@ -723,14 +723,14 @@ export function DocumentReader({ model }) {
           </div>
           <Rail side="right" open={articleOpen}>
             <header className="articleHead">
-              <strong>Статья</strong>
+              <strong>Article</strong>
               {outline.length > 0 && (
-                <button type="button" className="toc" aria-label="Разделы статьи" title="Разделы статьи" data-outline=""
+                <button type="button" className="toc" aria-label="Article sections" title="Article sections" data-outline=""
                   onClick={e => { dialogTrigger.current = e.currentTarget; page('contents'); }}>
                   <Icon name="list" />
                 </button>
               )}
-              <button type="button" className="closeArticle" aria-label="Закрыть статью" title="Закрыть статью"
+              <button type="button" className="closeArticle" aria-label="Close article" title="Close article"
                 onClick={() => dismiss('right')}>
                 <Icon name="close" />
               </button>
@@ -741,8 +741,6 @@ export function DocumentReader({ model }) {
       </div>
       {bottomReader && (
         <ArticleSheet mode={sheet} change={changeSheet} root={root} main={main} title={n.title} panel={panel}
-          labels={{ lang: 'ru', read: 'Читать', back: 'К карте', expand: 'Развернуть статью',
-            close: 'Закрыть статью', contents: 'Оглавление' }}
           contents={outline.length ? () => { dialogTrigger.current = document.activeElement; page('contents'); } : null}>
           {articleArea}
         </ArticleSheet>

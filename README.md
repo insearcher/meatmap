@@ -47,6 +47,8 @@ The optional [Pages workflow](okf/examples/pages.yml.example) builds the worksho
 
 ## Test and rebuild
 
+Write interface text, examples, documentation and release notes in English. Keep the same language in the published project history, including navigation, link titles and the exported HTML. Documents you load into the reader can use any language.
+
 Run `node --test tests/*.test.mjs` to test the viewer. To rebuild the template from source, use a development copy with the packages pinned in `bun.lock` and esbuild 0.28.2 on PATH. With Bun available, run `bun install --frozen-lockfile --ignore-scripts` to populate a flat `node_modules` tree, then `node build.mjs`. The build recreates `viewer.html` and `THIRD_PARTY_NOTICES.txt`.
 
 ## License

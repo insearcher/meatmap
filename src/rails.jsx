@@ -27,7 +27,7 @@ export function useRails() {
 }
 
 export function ArticleToggle({ open, onClick }) {
-  const title = open ? 'Закрыть статью' : 'Открыть статью';
+  const title = open ? 'Close article' : 'Open article';
   return (
     <button type="button" className="articleToggle" aria-label={title} title={title}
       aria-expanded={open} aria-controls="mm-right" onClick={onClick}>

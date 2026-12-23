@@ -3,14 +3,14 @@ import { ArrowDownToLine, ArrowUpToLine, ChevronRight, ChevronUp, LayoutGrid, Pa
 import { DocumentSearch } from './document-search.jsx';
 
 const english = {
-  title: 'Оглавление', all: 'Вся карта', close: 'Закрыть оглавление',
+  title: 'Map contents', all: 'Entire map', close: 'Close contents',
   expand: 'Expand', collapse: 'Collapse',
 };
 
 export function OutlineToggle({ open, onClick, labels = english }) {
   return (
-    <button type="button" className="outlineToggle" aria-label={open ? labels.close : 'Открыть оглавление'}
-      title={open ? labels.close : 'Открыть оглавление'} aria-controls="mm-left"
+    <button type="button" className="outlineToggle" aria-label={open ? labels.close : 'Open contents'}
+      title={open ? labels.close : 'Open contents'} aria-controls="mm-left"
       aria-expanded={open} onClick={onClick}>
       <PanelLeft size={17} aria-hidden="true" />
     </button>
