@@ -618,10 +618,14 @@ export function DocumentReader({ model, shareLinks = false }) {
     }
     setPathHistory(path ? [path.id] : []);
     if (kind === 'article') {
-      // Keep neighboring cards in view when landing inside a topic. For a
-      // top-level article, focus the individual card on the larger map.
-      const level = incoming.overview ? '' : (item.parents.at(-1) ?? key);
-      visit(level, path || incoming.overview ? 'reading' : 'fit', { document: key });
+      // In Details, following a reading path keeps every subgraph expanded.
+      if (grouped > 0 && view === slice.views[0]) {
+        choose(key);
+        home();
+      } else {
+        const level = incoming.overview ? '' : (item.parents.at(-1) ?? key);
+        visit(level, path || incoming.overview ? 'reading' : 'fit', { document: key });
+      }
       if (bottomReader && incoming.overview) {
         close(false);
         setSheet('closed');

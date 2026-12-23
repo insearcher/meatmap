@@ -398,7 +398,8 @@ export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, insp
       if (target?.view !== view) anchor.current = null;
       const node = target?.view === view && nodes.find((n) => n.id === target.id);
       const bounds = { width: size, height };
-      const fit = cameraChoice.current?.view === view && cameraChoice.current.fit;
+      const expanded = view === slice.views[0] && slice.views.some(v => v?.id === 'main:fold' && v.groups.size);
+      const fit = expanded || (cameraChoice.current?.view === view && cameraChoice.current.fit);
       // On very large maps fitting every card can shrink the text to a few
       // pixels. Keep all nodes on the canvas and the fit button available.
       const focus = !request && (full || (!zoomTopic && zoom < 0.38));
@@ -418,6 +419,10 @@ export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, insp
           const z = Math.min(camera.zoom, (size - 44) / (right - left));
           if (z >= 0.62) camera = { zoom: z, x: (size - (left + right) * z) / 2, y: 20 - top * z };
         }
+      }
+      if (expanded && !node && phone && sheet === 'peek') {
+        const area = { width: size, height: height - controls, top: inset };
+        camera = readingFit(nodes, selected, area, phone, vertical, sheet, true) ?? camera;
       }
       rf.setViewport(camera);
       saveScale(camera.zoom);
