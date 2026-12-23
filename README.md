@@ -4,7 +4,7 @@
 
 **[Explore Meat Map’s own history](https://insearcher.github.io/meatmap-history/)** · [Watch the 53-second handover](https://insearcher.github.io/meatmap-history/demos/handover.mp4) · [Try it on your project](#give-an-agent-the-task)
 
-[![A left-to-right overview with stacked topics, the first of six steps selected, and the article alongside the map.](docs/images/reading-path.jpg)](https://insearcher.github.io/meatmap-history/)
+[![All 44 articles in the History map, with the first of six handoff steps selected and the assignment open on the right.](docs/images/reading-path.jpg)](https://insearcher.github.io/meatmap-history/)
 
 ## Both checks were done. Could we use the new rules?
 
