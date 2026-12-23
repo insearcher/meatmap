@@ -52,3 +52,13 @@ The check reports the project ID, title, document metadata, revisions, `queue` a
 
 Open the result and follow one decision back to its source. If an exact edition is missing, record the gap. A newer edition may support a different claim. The HTML carries the current article bodies. Prior editions used for checks stay outside it. Check the intended reader's access and remove private content from the export input, including hidden articles and link targets.
 
+## Check an exact edition
+
+Use the project folder containing `project.md`. If your source is a wiki, use the [OKF converter](../okf/README.md) with `--project` and point these commands at the exported `project/` directory. Keep the source revision too. A generated article can differ from the original Markdown.
+
+1. Run `node map.mjs pin example question`. It prints a JSON object containing the article ID, the full edition and the basis used to check dependencies. A missing article or unresolved input stops the command.
+2. Keep the full edition in a durable citation. The format is `project-id/article-id@edition`. Get the project ID from `node map.mjs check example --json`. A 12-character prefix also works if it identifies exactly one edition of this article in this project.
+3. Before editing, preserve the original bytes at `editions/<full-edition>.md` inside the project if you want to retrieve that version locally. The commands do not make a backup or search Git for you.
+4. Run `node map.mjs lookup example ferry/question@128d56a8ff72`. Standard output contains the exact Markdown, including its header. A warning on standard error marks an older edition or a current file with unresolved inputs. Missing, ambiguous and mismatched references fail without printing any article.
+
+Keep archived material within the original audience. The HTML export still contains only current article bodies.

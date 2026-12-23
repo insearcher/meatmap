@@ -1,4 +1,6 @@
 import { documentStory } from './adapters/document-view.mjs';
+import { projectFiles } from './adapters/project-files.mjs';
+import { parseProject, pin, resolve } from './core/documents.mjs';
 import { render, saveHtml } from './cli/html.mjs';
 
 function check(frame, json) {
@@ -17,16 +19,36 @@ function check(frame, json) {
   process.exitCode = pending ? 2 : 0;
 }
 
+function readEdition(action, folder, argument) {
+  const project = parseProject(projectFiles(folder));
+  if (action === 'pin') {
+    const doc = project.by.get(argument);
+    if (!doc || project.status.get(doc.id) !== 'current')
+      throw Error('Unknown document or unresolved input');
+    console.log(JSON.stringify(pin(doc)));
+    return;
+  }
+  const { doc, current } = resolve(project, argument);
+  if (!current) console.error('Historical edition. Read the current document before acting.');
+  else if (project.status.get(doc.id) !== 'current') console.error('This document needs review.');
+  process.stdout.write(doc.md);
+}
+
 try {
   const [action, project, arg, ...extra] = process.argv.slice(2);
-  if (!project || extra.length || !(action === 'check' && (arg === undefined || arg === '--json') ||
-      action === 'render' && arg && !arg.startsWith('--')))
-    throw Error('Usage: node map.mjs check <project> [--json] | node map.mjs render <project> <file.html>');
-  const model = documentStory(project);
-  if (action === 'check') check(model.frames[0], arg === '--json');
+  const valid = action === 'check'
+    ? arg === undefined || arg === '--json'
+    : ['render', 'pin', 'lookup'].includes(action) && arg && !arg.startsWith('--');
+  if (!project || extra.length || !valid)
+    throw Error('Usage: node map.mjs check <project> [--json] | render <project> <file.html> | pin <project> <id> | lookup <project> <project-id>/<id>@<revision>');
+  if (action === 'pin' || action === 'lookup') readEdition(action, project, arg);
   else {
-    const bytes = saveHtml(arg, render(model));
-    console.log(arg, '· 1 snapshot ·', bytes, 'bytes');
+    const model = documentStory(project);
+    if (action === 'check') check(model.frames[0], arg === '--json');
+    else {
+      const bytes = saveHtml(arg, render(model));
+      console.log(arg, '· 1 snapshot ·', bytes, 'bytes');
+    }
   }
 } catch (error) {
   console.error(error.message);

@@ -4,6 +4,8 @@ Meat Map turns a folder of Markdown articles into a single interactive HTML file
 
 **[Map your Wiki](#build-a-map-from-your-wiki)** · [Agent instructions](docs/agent-guide.md) · [Combine repositories](okf/README.md#combine-repositories) · [Pages template](okf/examples/pages.yml.example)
 
+[Follow development](https://github.com/insearcher/meatmap-history) to see how experiments shaped the reader, what remains open and how to continue a check.
+
 ## Open the example
 
 Download the repository ZIP from the Code menu, extract it and open **[viewer.html](viewer.html)** in a modern browser. It works offline without a server or a package install. The example asks whether a harbour should add a Saturday ferry.
@@ -28,6 +30,17 @@ Open `ferry.html` in your browser. Keep `viewer.html` beside `map.mjs` for futur
 To make a map, copy [example/](example/), edit `project.md` and the articles in `docs/`, then adjust `views/main.md`. Each article has a stable ID. A link on the receiving article names its input in `from`. See the [agent guide](docs/agent-guide.md) for a minimal article, source links and machine-readable checks.
 
 **Review every article before sharing.** An export includes the current texts, names, source addresses and links, even inside folded groups. Opening an external link requires access to the original. The viewer does not grant that access.
+
+## Check a citation
+
+An agent can [pin and look up an article](docs/agent-guide.md#check-an-exact-edition) in a local Meat Map project. Try the ferry example. The second command should print the original question about the 19:00 crossing.
+
+```sh
+node map.mjs pin example question
+node map.mjs lookup example ferry/question@128d56a8ff72
+```
+
+Both commands only read local files. A pin identifies a revision. Keep a copy of the cited file in the project archive if you need to open it after an edit.
 
 ## Build a map from your Wiki
 

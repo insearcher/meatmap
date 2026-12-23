@@ -391,3 +391,21 @@ export function parseProject(files) {
   }
   return result;
 }
+
+export function resolve(project, address) {
+  check(typeof address === 'string', 'Invalid address');
+  const match = /^([a-z][a-z0-9_-]{0,80})\/([a-z][a-z0-9_-]{0,80})@([0-9a-f]{12}|[0-9a-f]{64})$/.exec(
+    address,
+  );
+  check(match && match[1] === project.key && id(match[2]), 'Different project or invalid reference');
+  const [, , key, prefix] = match;
+  const current = project.by.get(key);
+  const matches = new Map();
+  for (const doc of project.archive) {
+    if (doc.id === key && doc.revision.startsWith(prefix)) matches.set(doc.revision, doc);
+  }
+  if (current?.revision.startsWith(prefix)) matches.set(current.revision, current);
+  check(matches.size === 1, 'Unknown or ambiguous edition');
+  const [doc] = matches.values();
+  return { doc, current: current?.revision === doc.revision };
+}
