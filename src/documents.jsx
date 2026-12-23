@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRails, ArticleToggle, Rail } from './rails.jsx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { marked } from 'marked';
@@ -21,7 +22,7 @@ import { atStep } from './stage.js';
 import { readArticle, Materials } from './article.jsx';
 import { SourceContext, useSourceState } from './source-notes.jsx';
 import { Share } from './share.jsx';
-import { parseMapLink, questionTopic, sectionLinks } from './map-link.js';
+import { mapFragment, openingLink, parseMapLink, questionTopic, sectionLinks } from './map-link.js';
 
 function History({ steps, step, time }) {
   const [filter, find] = useState(''),
@@ -265,7 +266,7 @@ export function DocumentReader({ model, shareLinks = false }) {
   const sheetPlace = useRef(null);
   const [destination, setDestination] = useState(null);
   const [incoming, setIncoming] = useState(() =>
-    shareLinks && window.location.hash ? { hash: window.location.hash } : null);
+    shareLinks ? openingLink(map, window.location.hash) : null);
   const root = useRef(null),
     main = useRef(null),
     header = useRef(null),
@@ -352,10 +353,12 @@ export function DocumentReader({ model, shareLinks = false }) {
   }, []);
   useLayoutEffect(() => {
     if (!phone) {
-      // When the sheet disappears on resize, keep a full article open in
-      // the sidebar. A peek should still return to the map.
-      if (sheet === 'full') setSide('right', true);
+      // Keep the current article visible when rotating out of the phone layout.
+      if (sheet !== 'closed') setSide('right', true);
       setSheet('closed');
+    } else if (articleOpen) {
+      setSide('right', false);
+      setSheet('peek');
     }
     root.current.scrollTop = 0;
   }, [phone]);
@@ -485,6 +488,14 @@ export function DocumentReader({ model, shareLinks = false }) {
       const saved = places.get(key)?.resume;
       return visit(saved?.key ?? key, 'fit', saved);
     }
+    if (navigation?.action === 'fit' && view.boundary && !view.groups.has(id) && view.ids.has(id)) {
+      visit(navigation.key, 'reading', { document: id });
+      if (bottomReader) {
+        if (listOpen) setSide('left', false);
+        setSheet('peek');
+      } else seek();
+      return;
+    }
     if (bottomReader && !view.groups.has(id) && slice.available(id)) {
       if (listOpen) setSide('left', false);
       close(false);
@@ -548,7 +559,11 @@ export function DocumentReader({ model, shareLinks = false }) {
   }
   function switchView(k, semantic = false) {
     const next = slice.views[k];
-    if (k === grouped && navigation?.path.length && !semantic) return returnTo('');
+    if (k === grouped && navigation?.path.length && !semantic) {
+      if (places.get('')?.here) return returnTo('');
+      const focus = navigation.path[0].slice(6);
+      return visit('', 'reading', { document: focus });
+    }
     const named = 'group:' + next.id;
     if (k > 0 && tree.entries.get(named)?.mode === k) return locate(named);
     if (!next.ids.has(n.id)) {
@@ -571,10 +586,10 @@ export function DocumentReader({ model, shareLinks = false }) {
   // should not add entries to browser history or change an embedded host.
   useEffect(() => {
     if (!shareLinks) return;
-    const changed = () => setIncoming({ hash: window.location.hash });
+    const changed = () => setIncoming(openingLink(map, window.location.hash) ?? { hash: '' });
     window.addEventListener('hashchange', changed);
     return () => window.removeEventListener('hashchange', changed);
-  }, [shareLinks]);
+  }, [shareLinks, map]);
   function openLink(hash) {
     if (window.location.hash === hash) setIncoming({ hash });
     else window.location.hash = hash;
@@ -605,8 +620,15 @@ export function DocumentReader({ model, shareLinks = false }) {
     if (kind === 'article') {
       // Keep neighboring cards in view when landing inside a topic. For a
       // top-level article, focus the individual card on the larger map.
-      visit(item.parents.at(-1) ?? key, 'fit', { document: key });
-      seek(heading?.i);
+      const level = incoming.overview ? '' : (item.parents.at(-1) ?? key);
+      visit(level, path || incoming.overview ? 'reading' : 'fit', { document: key });
+      if (bottomReader && incoming.overview) {
+        close(false);
+        setSheet('closed');
+      } else if (bottomReader && path && !section) {
+        close(false);
+        setSheet('peek');
+      } else seek(heading?.i);
       return;
     }
     setSide('right', false);
@@ -658,6 +680,11 @@ export function DocumentReader({ model, shareLinks = false }) {
         <Icon name="right" />
       </button>
     );
+  }
+  const pos = readingPath?.members.indexOf(n.id) ?? -1;
+  function goStep(delta) {
+    const id = readingPath?.members[pos + delta];
+    if (id) setIncoming({ hash: mapFragment('article', id, readingPath.id) });
   }
   const articleArea = (
     <div className="articleArea" ref={main} onScroll={bottomReader ? rememberScroll : undefined}>
@@ -737,6 +764,11 @@ export function DocumentReader({ model, shareLinks = false }) {
               <Icon name="list" />
               <span>{readingPath?.title || names.paths}</span>
             </button>
+            {pos >= 0 && <div className="stepNav" role="group" aria-label="Reading order">
+              <button type="button" aria-label="Previous article" disabled={!pos} onClick={() => goStep(-1)}><ChevronLeft size={17} /></button>
+              <span>{pos + 1} / {readingPath.members.length}</span>
+              <button type="button" aria-label="Next article" disabled={pos + 1 >= readingPath.members.length} onClick={() => goStep(1)}><ChevronRight size={17} /></button>
+            </div>}
             <span className="questionStatus" role="status" aria-atomic="true">
               {readingPath && (
                 <>
@@ -772,6 +804,7 @@ export function DocumentReader({ model, shareLinks = false }) {
           <div className="outlineCanvas" ref={graph} tabIndex={-1}>
             <Canvas
               phone={phone}
+              sheet={sheet}
               desktop={desktop}
               listOpen={listOpen}
               navigation={navigation}

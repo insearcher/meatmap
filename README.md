@@ -4,7 +4,7 @@
 
 **[Explore Meat Map’s own history](https://insearcher.github.io/meatmap-history/)** · [Watch the 53-second handover](https://insearcher.github.io/meatmap-history/demos/handover.mp4) · [Try it on your project](#give-an-agent-the-task)
 
-[![Two agents work from project notes. The reports opened, the installed rules were still old, and an exact lookup retrieves the original handover after an edit.](docs/images/handover.gif)](https://insearcher.github.io/meatmap-history/demos/handoff.html#article/handover/?question=checks)
+[![A left-to-right overview with stacked topics, the first of six steps selected, and the article alongside the map.](docs/images/reading-path.jpg)](https://insearcher.github.io/meatmap-history/)
 
 ## Both checks were done. Could we use the new rules?
 
@@ -39,6 +39,8 @@ Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/hea
 1. Select **Run four Saturday trips** and follow its incoming link to the estimate. On a phone, tap a card to preview the article, then tap **Read**.
 2. Choose **Overview** to fold the two estimates into one card. Choose **Details** to reopen the full map.
 3. Highlight **How many fares cover the boat?** to see which articles support the calculation.
+
+Maps open from left to right. Use the down arrow beside the zoom controls for a top-to-bottom view. **Full map** fits the entire graph. On a highlighted question, the arrows beside the step count move between articles in reading order.
 
 The left button in the header opens the contents. The right button opens the selected article. On wide screens you can keep both panels open. Press **Esc** to close a panel.
 

@@ -865,7 +865,7 @@
 }
 
 .mmDocuments[data-frame] {
-  --trail: light-dark(#06685c, #61e4c8);
+  --trail: var(--mm-accent);
   --rest: color-mix(in srgb, var(--ink) 32%, var(--base));
 }
 .mmDocuments[data-frame] .questionBar {
@@ -940,7 +940,7 @@
   padding: 3px 6px;
   border-radius: 12px;
   background: var(--trail);
-  color: light-dark(white, #0d2421);
+  color: light-dark(white, #101114);
   font: 650 12px/17px var(--typestyle);
   text-align: center;
   pointer-events: none;
@@ -949,8 +949,8 @@
 
 /* A source belongs to its paragraph, table or list. */
 .mmDocuments .text {
-  --verified:light-dark(#166249,#79d8b8); --missing:light-dark(#875006,#f0c071);
-  --cite:light-dark(#185ba4,#87bcff); --shade:color-mix(in srgb,var(--cite) 6%,var(--paper));
+  --verified:var(--cite); --missing:var(--mm-warning);
+  --cite:var(--mm-accent); --shade:color-mix(in srgb,var(--cite) 6%,var(--paper));
 }
 .mmDocuments .text .sourceMark {
   border-radius:6px; background:var(--shade); color:var(--cite); vertical-align:2px;

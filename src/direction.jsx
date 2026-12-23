@@ -5,7 +5,7 @@ import { ArrowDown, ArrowRight, Layers } from 'lucide-react';
 const Direction = createContext(null);
 
 export function DirectionProvider({ children }) {
-  const state = useState(true);
+  const state = useState(false);
   return <Direction.Provider value={state}>{children}</Direction.Provider>;
 }
 

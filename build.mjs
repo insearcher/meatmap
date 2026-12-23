@@ -23,7 +23,7 @@ const fonts = ['latin', 'cyrillic'].map(subset => {
     ranges[subset] + ';src:url(data:font/woff2;base64,' + font + ') format("woff2")}';
 });
 const css = ['node_modules/@xyflow/react/dist/style.css', 'src/viewer.css', 'src/documents.css',
-  'src/controls.css', 'src/map-outline.css', 'src/mobile-sheet.css', 'src/rails.css'].map(f => read(f, 'utf8'));
+  'src/controls.css', 'src/map-outline.css', 'src/mobile-sheet.css', 'src/rails.css', 'src/reading.css'].map(f => read(f, 'utf8'));
 const escapeScript = text => text.replace(/<\/script/gi, '<\\/script');
 const html = [
   '<!doctype html><html lang="en"><head><meta charset="utf-8">',

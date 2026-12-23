@@ -1,3 +1,4 @@
+import { readingFit } from './reading-fit.js';
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Handle, MarkerType, Position, ReactFlow, ViewportPortal } from '@xyflow/react';
 import { DirectionSwitch, useVertical } from './direction.jsx';
@@ -50,7 +51,7 @@ function Topic({ data, leaving = false }) {
       <CardMeta
         kind={n.kind}
         bundle={bundle}
-        label={data.face?.label ?? (bundle ? (count + 1) + ' articles' : label(roles, n.kind))}
+        label={data.face?.label ?? (bundle ? <>{count + 1}<span className='countUnit'> articles</span></> : label(roles, n.kind))}
         number={bundle ? '' : no(n)}
         state={shown}
         status={data.face?.status ?? (bundle && shown && shown !== 'done' ? status + ' · ' + total : status)}
@@ -116,10 +117,9 @@ function Boundary({ ports, vertical }) {
   );
 }
 
-export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, phone = false, desktop = false }) {
+export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, phone = false, desktop = false }) {
   const compact = !!presentation && !!slice.paths.length && !!view.boundary && !view.groups.size && view.ns.length > 5;
-  const NH = compact ? 102 : cardSize.height;
-  const DY = (NH + 24) / 1.22;
+
   const vertical = useVertical();
   const host = useRef(null);
   const gesture = useRef(null);
@@ -134,6 +134,8 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
   const inset = edgeToEdge ? 0 : controls;
   const copy = presentation?.labels;
   const [canvasHeight, measureHeight] = useState(0);
+  const NH = compact ? 102 : phone ? (canvasHeight < 510 ? 180 : 208) : 178;
+  const DY = (NH + 24) / 1.22;
   const [rf, connect] = useState(null);
   const [scale, saveScale] = useState(1);
   const details = useMemo(() => cardDetails(view, slice.graph, by,
@@ -201,8 +203,10 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
     const edges = visibleWires(view.es).map((e, i) => {
       const start = pos.get(e.a), end = pos.get(e.b);
       const lit = highlight && ((e.scope && highlight.marked.has(e.b)) || e.raw.some(i => highlight.sources.has(i)));
-      const hot = highlight ? lit : (e.a === selected || e.b === selected || e.pinned);
-      const color = lit ? 'var(--trail)' : highlight ? 'var(--rest)' : hot ? 'var(--accent-mm)' : 'var(--edge-mm)';
+      const singleCover = highlight && highlight.marked.size === 1 && view.groups.has(selected) && highlight.marked.has(selected);
+      const hot = highlight && !singleCover ? lit : (e.a === selected || e.b === selected || e.pinned);
+      const outlineLink = lit && e.raw.length && e.raw.every(i => slice.graph[i]?.rel === 'section');
+      const color = outlineLink ? 'var(--contents-wire)' : lit ? 'var(--trail)' : highlight && !singleCover ? 'var(--rest)' : hot ? 'var(--accent-mm)' : 'var(--edge-mm)';
       return {
         id: 'wire-' + i,
         source: e.a,
@@ -224,9 +228,9 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
         },
         style: {
           stroke: color,
-          strokeDasharray: e.scope ? (lit ? '1 8' : '1 7') : e.dash === '8 4' && lit ? '11 9' : e.dash,
+          strokeDasharray: outlineLink ? '6 9' : e.scope ? (lit ? '1 8' : '1 7') : e.dash === '8 4' && lit ? '11 9' : e.dash,
           strokeLinecap: 'round',
-          strokeWidth: lit ? 3.8 : hot ? 1.85 : 1.65,
+          strokeWidth: outlineLink ? 2.8 : lit ? 3.8 : hot ? 1.85 : 1.65,
           opacity: hot ? 1 : 0.97,
         },
         markerEnd: e.undirected || !e.raw.length ? undefined : { type: MarkerType.Arrow, color, width: lit ? 7 : 12, height: lit ? 7 : 12, strokeWidth: lit ? 1.85 : 1.55 },
@@ -345,6 +349,12 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
       if (request && request.action !== 'zoom' && (fresh || cameraChoice.current?.request === request)) {
         const area = { width: size, height: height - controls, top: inset };
         let next = savedViewport(request.pose, { width: size, height, vertical });
+        if (!next && request.action === 'fit' && view.boundary) {
+          next = readingFit(nodes, selected, area, phone, vertical, sheet, true);
+        }
+        if (!next && (request.action === 'reading' || (request.action === 'return' && view.groups.size && !view.boundary))) {
+          next = readingFit(nodes, selected, area, phone, vertical, sheet, false);
+        }
         if (!next && ports && (request.action === 'entry' || request.action === 'exit')) {
           const end = request.action === 'exit';
           const [px, py] = end ? ports.end : ports.start;
@@ -412,7 +422,7 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
       rf.setViewport(camera);
       saveScale(camera.zoom);
     }
-  }, [rf, x, y, zoom, view, size, height, vertical, navigation, phone, desktop, inset]);
+  }, [rf, x, y, zoom, view, size, height, vertical, navigation, phone, desktop, inset, selected, sheet]);
 
   function startMove(event, v) {
     // Fit, resize and layout changes also emit move events without a source.
@@ -454,6 +464,17 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
   }
 
   function activate(id) {
+    const overview = cameraChoice.current?.fit || rf?.getViewport().zoom < .385;
+    if (overview && ['reading', 'fit'].includes(navigation?.action) && !view.groups.has(id)) {
+      anchor.current = null;
+      cameraChoice.current = { view, request: navigation };
+      const area = { width: size, height: height - controls, top: inset };
+      const camera = readingFit(nodes, id, area, phone, vertical, phone ? 'peek' : sheet, false);
+      if (camera) {
+        rf?.setViewport(camera);
+        saveScale(camera.zoom);
+      }
+    }
     jump(id);
   }
   function keyDown(e) {
@@ -474,7 +495,7 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
     }
   }
   return (
-    <div className="canvasWrap" data-highlight={!!highlight || undefined} data-distant={presentation && scale < .2 || undefined}>
+    <div className="canvasWrap" style={{ '--readScale': Math.max(.38, scale) }} data-highlight={!!highlight || undefined} data-distant={presentation && scale < .2 || undefined}>
       <div className="diagram" style={{ height: full ? '100%' : height }} ref={host}>
         <ReactFlow
           nodes={nodes}
@@ -519,6 +540,10 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
           </div>
         )}
       </div>
+      {highlight && !phone && size > 580 && edges.some(e => e.style.stroke === 'var(--contents-wire)') &&
+        <div className="lineKey">
+          {edges.some(e => e.style.stroke === 'var(--trail)')&&<span>Evidence &amp; next steps</span>}<span className="dotted">Contents</span>
+        </div>}
       <div className="zoomTools" aria-label={copy?.tools ?? 'Map controls'}>
         <button
           className="tool"
@@ -537,7 +562,10 @@ export function Canvas({ view, slice, by, selected, jump, zoomTopic, inspect, na
             gesture.current = null;
             anchor.current = null;
             cameraChoice.current = { view, fit: true };
-            rf?.setViewport(viewport, { duration: reducedMotion() ? 0 : 110 });
+            const area = { width: size, height: height - controls, top: inset };
+            const all = phone && sheet !== 'closed'
+              ? readingFit(nodes, selected, area, phone, vertical, sheet, true) : viewport;
+            rf?.setViewport(all || viewport, { duration: reducedMotion() ? 0 : 110 });
           }}
         >
           <Icon name="fit" />

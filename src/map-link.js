@@ -50,3 +50,16 @@ export function questionTopic(tree, members) {
   const paths = members.map(key => tree.entries.get(key)?.parents ?? []);
   return paths[0]?.findLast((key, i) => paths.every(path => path[i] === key));
 }
+
+// These are the two published, guided examples. A link always takes priority.
+// Preserve the author's own starting view for other maps and older exports.
+export function openingLink(map, hash) {
+  if (hash) return { hash };
+  const path = map.paths?.[0];
+  const history = map.key === 'meat-map-story' && path?.id === 'two-checks';
+  const review = map.key === 'openspec-codex' && path?.id === 'codex';
+  if (!history && !review) return null;
+  const first = path.members[0];
+  if (!first || !map.nodes.some(n => n.id === first)) return null;
+  return { hash: mapFragment('article', first, path.id), overview: history };
+}
