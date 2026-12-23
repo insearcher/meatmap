@@ -1,6 +1,6 @@
 # <img src="brand/mm.svg" width="48" alt=""> Meat Map
 
-**Pick up a project where the last agent left off.** Meat Map turns linked Markdown into an interactive HTML file. Follow a decision back to the reports behind it, see what is still open and give the next agent the files to continue. Read the map offline.
+**Pick up where the last coding agent left off.** Meat Map turns linked Markdown into one interactive HTML file you can read offline. Pick a decision to see which reports support it and what still needs checking. When you switch agents, pass along the project files.
 
 **[Explore Meat Map’s own history](https://insearcher.github.io/meatmap-history/)** · [Watch the 53-second handover](https://insearcher.github.io/meatmap-history/demos/handover.mp4) · [Try it on your project](#give-an-agent-the-task)
 
@@ -8,17 +8,17 @@
 
 ## Both checks were done. Could we use the new rules?
 
-That question came up while building Meat Map. One reviewer could open both reports. Another found the new instructions on the merged branch, while the installation still supplied the old rules. The two completed checks left a rollout decision open.
+While building Meat Map, we asked one reviewer to check access to two reports and another to check which instructions the agents received. Both reports opened. The new rules were on the merged branch, but the one installation we checked still gave agents the old rules. The decision to update it was still open.
 
-1. [Read the evidence](https://insearcher.github.io/meatmap-history/#article/packet/?section=after-the-decision&question=two-checks). Compare the two rows in the team review.
-2. [Open the next agent’s map](https://insearcher.github.io/meatmap-history/demos/handoff.html#article/handover/?question=checks). A fresh agent received the first project and two more notes, without the previous conversation. It revised the answer and proposed the next check.
-3. [Replay both builds](https://github.com/insearcher/meatmap-history/tree/main/handoff). Recover the exact Markdown of the first answer from the second project.
+1. [Read the evidence](https://insearcher.github.io/meatmap-history/#article/packet/?section=after-the-decision&question=two-checks). Compare the two rows in the team review. What did each reviewer actually check?
+2. [Open the next agent’s map](https://insearcher.github.io/meatmap-history/demos/handoff.html#article/handover/?question=checks). We gave a second agent the first agent’s files and two more notes. It revised the answer and suggested what to check next without seeing the original chat.
+3. [Replay both builds](https://github.com/insearcher/meatmap-history/tree/main/handoff). You can recover the first agent’s original Markdown from the second agent’s project.
 
-In this one offline exercise, the map grew from 11 articles and 13 links to 15 articles and 22 links. The agents chose the evidence and wrote the Markdown. The CLI checked the structure and rendered the map. We have yet to measure how this affects readers.
+In this single offline exercise, the map grew from 11 articles and 13 links to 15 articles and 22 links. The agents chose the evidence and wrote the Markdown. The CLI checked the structure and drew the map. We haven't measured whether readers find it easier to pick up the work.
 
 ### A larger example
 
-[Review a proposed change to OpenSpec](https://insearcher.github.io/meatmap-history/demos/openspec.html#article/corpus/?section=find-a-topic&question=explore). An archived requirement and the current one have the same heading. Which matches the code? Browse 664 indexed Markdown paths through 51 cards. Five Markdown excerpts, a line of code and summaries of two pull requests are included. [Rebuild the example offline](examples/openspec/).
+[Review a proposed change to OpenSpec](https://insearcher.github.io/meatmap-history/demos/openspec.html#article/corpus/?section=find-a-topic&question=explore). An archived requirement and the current one have the same heading. Which matches the code? The map groups 664 indexed Markdown paths into 51 cards. It includes five Markdown excerpts, a line of code and summaries of two pull requests. [Rebuild the example offline](examples/openspec/).
 
 ## Where to start
 
@@ -34,15 +34,15 @@ In this one offline exercise, the map grew from 11 articles and 13 links to 15 a
 
 ## Open the example
 
-Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/heads/main.zip), extract it and open `viewer.html` in a browser. The file includes a fictional harbour's decision about a Saturday ferry. It works offline without a server or a package install. See [Releases](https://github.com/insearcher/meatmap/releases) for versioned downloads.
+Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/heads/main.zip), extract it and open `viewer.html` in a browser. The example follows a fictional harbour as it decides whether to run a Saturday ferry. You can read it offline without starting a server or installing packages. See [Releases](https://github.com/insearcher/meatmap/releases) for versioned downloads.
 
 1. Select **Run four Saturday trips** and follow its incoming link to the estimate. On a phone, tap a card to preview the article, then tap **Read**.
-2. Choose **Overview** to fold the two estimates into one card. Choose **Details** to reopen the full map.
+2. Choose **Overview** to fold the two estimates into one card, then **Details** to reopen the full map.
 3. Highlight **How many fares cover the boat?** to see which articles support the calculation.
 
-Maps open from left to right. Use the down arrow beside the zoom controls for a top-to-bottom view. **Full map** fits the entire graph. On a highlighted question, the arrows beside the step count move between articles in reading order.
+Maps open from left to right. Use the down arrow beside the zoom controls for a top-to-bottom view. **Full map** fits the entire graph on screen. When you highlight a question, use the arrows beside the step count to read the articles in order.
 
-The left button in the header opens the contents. The right button opens the selected article. On wide screens you can keep both panels open. Press **Esc** to close a panel.
+Use the buttons at either end of the header to open the contents on the left or the selected article on the right. On wide screens you can keep both panels open. Press **Esc** to close a panel.
 
 ### Share a reading position
 
@@ -56,7 +56,7 @@ The link follows the current map. Renaming a heading can break a section link. T
 
 ### Export a map
 
-From the repository root, use Node.js 22 or later. These commands use only Node and the included template.
+Run these commands from the repository root. All you need is Node.js 22 or later and the included template.
 
 ```sh
 node map.mjs check example
@@ -65,11 +65,11 @@ node map.mjs render example ferry.html
 
 The check should report **5 documents, 5 links and 0 needing review**. Open `ferry.html` in your browser. The file contains the reader and the articles.
 
-To create your own project, copy [example/](example/), edit `project.md` and the articles in `docs/`, then adjust `views/main.md`. Each article has a stable ID. A link on the receiving article names its input in `from`. See the [agent guide](docs/agent-guide.md) for a minimal article, source links and machine-readable checks.
+To create your own project, copy [example/](example/), edit `project.md` and the articles in `docs/`, then adjust `views/main.md`. Each article has a stable ID. On the receiving article, use `from` to name the input. See the [agent guide](docs/agent-guide.md) for a minimal article, source links and machine-readable checks.
 
-Replace `example` in both commands with your project folder. Use a separate output file. Rendering again can replace a previous export. Keep `viewer.html` beside `map.mjs` for future exports.
+Replace `example` in both commands with your project folder. Use a fresh output filename if you want to keep an earlier export. Rendering to the same file can overwrite it. Keep `viewer.html` beside `map.mjs` for future exports.
 
-**Review every article before sharing.** An export includes the current texts, names, source addresses and links, even inside folded groups. Opening an external link requires access to the original. The viewer does not grant that access.
+**Review every article before sharing.** The HTML includes the current text, names, source addresses and links, even for articles in folded groups. Anyone with the file can read those articles. Readers still need their own access to the sources behind external links.
 
 ### Build a map from your Wiki
 
@@ -85,9 +85,9 @@ The optional [Pages workflow](okf/examples/pages.yml.example) builds the worksho
 
 ### Give an agent the task
 
-For repeated use, [install the standalone skill](docs/install-skill.md) with one prompt. It includes a local copy of the tools. For a single task in this checkout, use the prompt below.
+If you plan to do this often, you can [install the standalone skill](docs/install-skill.md) with one prompt. It includes a local copy of the tools.
 
-Replace the two placeholders with the files your agent may read and the decision you need to make.
+For a single task in this checkout, copy the prompt below. Replace the two placeholders with the files your agent may read and the decision you need to make.
 
 ```text
 Use Meat Map and read docs/agent-guide.md. Work only from <approved files>.
@@ -110,7 +110,7 @@ python3 -IB okf/build.py okf/examples/review.json --map ./map.mjs -o review
 python3 -IB okf/build.py okf/examples/review.json --map ./map.mjs -o review --check
 ```
 
-The second command leaves the output untouched. Exit 0 means current, 2 means missing or stale, and 1 means a failure. [See how to refresh the export](okf/README.md#check-for-a-stale-export). Recheck the underlying claims when evidence changes.
+The second command checks the export without changing it. It returns 0 if the export is current, 2 if it's missing or stale, and 1 if the check fails. [See how to refresh the export](okf/README.md#check-for-a-stale-export). Recheck the underlying claims when evidence changes.
 
 ## Check a citation
 
@@ -121,9 +121,9 @@ node map.mjs pin example question
 node map.mjs lookup example ferry/question@128d56a8ff72
 ```
 
-Both commands only read local files. A pin identifies a revision. Keep a copy of the cited file in the project archive if you need to open it after an edit.
+Both commands read local files without changing them. A pin identifies a revision. To open that revision after an edit, keep a copy of the cited file in the project archive.
 
-For a claim about a line of code, [cite the file and commit beside the sentence](okf/README.md#cite-a-source-beside-a-claim). With an explicit list of permitted sources, the builder can check the local Git objects and embed the selected lines for offline reading. Readers can expand **Source needed** to see which questions are still open.
+For a claim about a line of code, [cite the file and commit beside the sentence](okf/README.md#cite-a-source-beside-a-claim). Give the builder an explicit list of permitted sources so it can check the local Git objects and include the selected lines for offline reading. Readers can expand **Source needed** to see which questions are still open.
 
 ## Contribute
 

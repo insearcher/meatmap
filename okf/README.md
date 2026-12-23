@@ -1,6 +1,6 @@
 # Build an offline map from OKF
 
-Run from the root of a standalone Meat Map distribution. Keep `map.mjs`, `viewer.html`, the renderer modules and this `okf/` directory together. Use Node.js 22+, Python 3.10+ and PyYAML available to that Python in isolated mode.
+Run these commands from the root of a standalone Meat Map distribution. Keep `map.mjs`, `viewer.html`, the renderer modules and this `okf/` directory together. You need Node.js 22+ and Python 3.10+ with PyYAML available in isolated mode.
 
 ```sh
 node --version
@@ -8,13 +8,15 @@ python3 -IB -c 'import yaml; print(yaml.__version__)'
 python3 -IB okf/build.py okf/examples/workshop --map ./map.mjs -o demo
 ```
 
-Open `demo/index.html` directly. The print queue leads to a question about checking a part. Change **12 minutes** in `okf/examples/workshop/wiki/check.md` and rerun the command. An identical run prints `"changed": false` and leaves file times intact.
+Open `demo/index.html` directly. Follow the print queue to a question about checking a part. Change **12 minutes** in `okf/examples/workshop/wiki/check.md` and rerun the build command. An identical run prints `"changed": false` and leaves file times intact.
 
-Use a new output directory with an existing parent, outside your input. Keep `report.json` there for updates. It records input identities, page digests, warnings, graph checks and output hashes. A build stops on an unrelated directory or changed output files. Use one writer and a trusted descriptor, renderer and output directory. Reports help detect accidents. They do not authenticate files. A process crash during folder replacement may require recovery from the staging directory.
+Choose a new output directory outside your input. Its parent must already exist. Keep `report.json` there for updates. It records input identities, page digests, warnings, graph checks and output hashes. The builder stops if the directory is unrelated to the build or the output files have changed.
+
+Allow only one writer at a time. Use a descriptor, renderer and output directory you trust. Reports help detect accidental changes. They cannot authenticate files. If the process crashes while replacing the folder, you may need to recover from the staging directory.
 
 ## Bring a wiki
 
-Pass a local directory, its `index.md` or the repository folder. The builder detects `index.md` at the root, in `wiki/`, `map/` or `library/map/`. Resolve ambiguity with `--root wiki`. Add `--project` to retain ordinary `meatmap/1` files.
+Pass the builder a local directory, its `index.md` or the repository folder. It looks for `index.md` at the root, in `wiki/`, `map/` or `library/map/`. If several locations match, choose the root with `--root wiki`. Add `--project` to keep ordinary `meatmap/1` files.
 
 ```sh
 python3 -IB okf/build.py okf/examples/workshop/wiki/index.md --map ./map.mjs --project -o editable
@@ -22,13 +24,19 @@ node map.mjs check editable/project
 node map.mjs render editable/project copy.html
 ```
 
-This reader handles an OKF 0.3 subset. Use UTF-8 Markdown, YAML front matter, `okf_version: "0.3"` on the index, and inline links like `[Queue](queue.md)`. A first heading supplies the display title. All Markdown under the selected root enters the map, including unlisted pages. Hidden entries and `log.md` are skipped by default. Local symlinks are rejected. The index establishes order. A page belongs to its nearest enclosing index unless an explicit parent is given. Repeated links and fragments do not make duplicate cards. Ordinary links do not establish dependencies. Check the report for unresolved links. Local attachments are not copied.
+This reader supports a subset of OKF 0.3. Write UTF-8 Markdown with YAML front matter. Set `okf_version: "0.3"` on the index and use inline links such as `[Queue](queue.md)`. The first heading on a page supplies its display title.
 
-Optional profile fields include `x-id`, `x-nsz-parent` (unambiguous ID or relative Markdown path), and `x-nsz-short`. A `type: Wiki` card can point to an explicitly selected repository through `x-nsz-repository`, `x-nsz-root` and a matching inline GitHub index link. A link using `main` is bound to the selected commit. A conflicting fixed index revision or `x-nsz-commit` stops the build. These fields are extensions. Use a separate validator for full OKF conformance.
+The builder includes all Markdown under the selected root, even unlisted pages. By default, it skips hidden entries and `log.md`. It rejects local symlinks.
+
+The index sets the order. Unless you specify a parent, each page belongs to its nearest enclosing index. Repeated links and fragments do not create duplicate cards. Ordinary links do not establish dependencies. Check the report for unresolved links. The builder does not copy local attachments.
+
+Optional profile fields include `x-id`, `x-nsz-parent` (an unambiguous ID or relative Markdown path) and `x-nsz-short`.
+
+To point a `type: Wiki` card to a repository you've explicitly selected, supply `x-nsz-repository`, `x-nsz-root` and a matching inline GitHub index link. The builder binds a link using `main` to the selected commit. The build stops if a fixed index revision or `x-nsz-commit` conflicts with that commit. These fields are extensions. Use a separate validator for full OKF conformance.
 
 ## Keep a decision connected
 
-The contents tell you where a report lives. A separate relationship tells the next agent why you used that report. In [Meat Map History](https://github.com/insearcher/meatmap-history/blob/main/story.json), two findings support one conclusion. Put incoming links on the receiving page in the JSON descriptor. For example, the following entry belongs inside `pages` when both article IDs exist.
+The contents tell you where a report lives. A separate relationship tells the next agent why you used it. Two findings support one conclusion in [Meat Map History](https://github.com/insearcher/meatmap-history/blob/main/story.json). In the JSON descriptor, list incoming links on the page they lead to. If both article IDs exist, put this entry inside `pages`.
 
 ```json
 {
@@ -41,7 +49,9 @@ The contents tell you where a report lives. A separate relationship tells the ne
 }
 ```
 
-Use stable article IDs in `from`. Each relationship needs a reason. Use `supports` for evidence and `follows` for a later step. The converter rejects missing inputs, self-links, duplicate input and relation pairs, and cycles in this chain. Ordinary Markdown links remain navigational. The optional page fields `origin`, `state` and `textKind` follow the native article format. For example, mark a finished summary of a reconstructed check with `"origin": "reconstructed"`, `"state": "done"` and `"textKind": "summary"`. A completed check only describes that check.
+Use stable article IDs in `from` and give a reason for each relationship. Choose `supports` for evidence and `follows` for a later step. The converter rejects missing inputs, self-links, repeated links with the same input and relation, and cycles in this chain. Ordinary Markdown links are for navigation.
+
+The optional page fields `origin`, `state` and `textKind` follow the native article format. For example, mark a finished summary of a reconstructed check with `"origin": "reconstructed"`, `"state": "done"` and `"textKind": "summary"`. Completion applies only to the check described.
 
 ### Check for a stale export
 
@@ -52,7 +62,7 @@ python3 -IB okf/build.py okf/examples/review.json --map ./map.mjs -o review
 python3 -IB okf/build.py okf/examples/review.json --map ./map.mjs -o review --check
 ```
 
-At handover, repeat the same build with `--check`. Keep the renderer, output path, snapshot, `--project` and citation settings consistent. The check builds in a temporary directory and compares the candidate with the managed output. It can still read remote sources if the descriptor selects them. Use local files or a snapshot for offline work.
+Before handing off the map, rerun the build with `--check`. Keep the same renderer, output path, snapshot, `--project` setting and citation settings. The check builds in a temporary directory and compares the result with the managed output. It can still read remote sources if the descriptor selects them. Use local files or a snapshot to work offline.
 
 | Exit | Meaning | Next action |
 | --- | --- | --- |
@@ -60,11 +70,15 @@ At handover, repeat the same build with `--check`. Keep the renderer, output pat
 | 2 | Output missing or out of date | Inspect the input changes. Rebuild without `--check` and check again. |
 | 1 | Build failed or output was edited | Inspect the error. Preserve manual changes. |
 
-The JSON describes the candidate. With `--check`, `changed` tells you whether a build would replace the output. The check leaves the destination untouched. It cannot detect an omitted claim or authenticate an input. Run it at the end of a task or add it to a build you control. No process runs in the background.
+The JSON describes the candidate build. With `--check`, `changed` tells you whether a build would replace the output. The check leaves the destination untouched. It cannot detect an omitted claim or authenticate an input.
+
+Run the check at the end of a task or add it to a build you control. No process runs in the background.
 
 ## Cite a source beside a claim
 
-Use a stable ID from `sources` in the Markdown text. A number in the reader opens the reference under its paragraph, list or table. Numbers follow first use. Uncited resources appear under **Article sources**. The report flags missing labels in ordinary prose. This check covers the builder's Markdown subset. Also run the OKF validator on the original wiki.
+Use a stable ID from `sources` in the Markdown text. The reader numbers citations in order of first use. Select a number to open its reference below the paragraph, list or table. Uncited resources appear under **Article sources**.
+
+The report flags missing labels in ordinary prose. This check covers the builder's Markdown subset. Also run the OKF validator on the original wiki.
 
 ```markdown
 ---
@@ -87,7 +101,9 @@ Measure after twelve minutes.[^timing]
 Who chose the interval? **Source needed.**
 ```
 
-The example is fictional. `x-open-questions` is an optional Meat Map extension. A matching plain paragraph with the exact question and the bold label becomes an expandable note. Other readers can still show that paragraph. If the paragraph is absent, Meat Map appends the note. Use a distinct ID and question for each gap. A missing footnote target also displays **Source needed**. Keep the question open until the evidence is available.
+This fictional example uses `x-open-questions`, an optional Meat Map extension. If a plain paragraph matches the exact question and bold label, Meat Map turns it into an expandable note. Other readers can still display the paragraph. If the paragraph is missing, Meat Map appends the note.
+
+Give each gap a distinct ID and question. A missing footnote target also displays **Source needed**. Keep the question open until the evidence is available.
 
 ### Check an exact revision offline
 
@@ -100,7 +116,9 @@ sources:
     resource: "swh:1:cnt:83ac1377aece80f1eee9fc5729accbe2e47da3bf;anchor=swh:1:rev:fc66930d57584ae9b78efaaf6d9c6aac7ffdc41a;path=/README.md;lines=19"
 ```
 
-Write `[^guide]` beside the claim. By default the viewer can display and copy the identifier but reports that Git was not checked. To verify it, explicitly supply a trusted policy outside the wiki and output. Review every entry. This example assumes a local Meat Map repository next to `policy.json` and explicitly allows the public link and line excerpt.
+Write `[^guide]` beside the claim. By default, the viewer can display and copy the identifier but reports that Git was not checked.
+
+To verify the reference, explicitly supply a trusted policy outside the wiki and output directory. Review every entry. This example assumes a local Meat Map repository next to `policy.json` and explicitly allows the public link and line excerpt.
 
 ```json
 [
@@ -120,23 +138,25 @@ python3 -IB okf/build.py my-wiki --map ./map.mjs --citation-policy policy.json -
 node map.mjs render reading/project copy.html --citation-policy policy.json
 ```
 
-- The policy lists each distinct SWHID exactly once. Use one binding per local store. Repository paths resolve relative to the policy. Only the operator chooses repositories. No Git fetch or request to Software Heritage runs. Missing objects, changes to the set of SWHIDs, an incorrect file or an invalid range stop the build before replacing the output.
-- Supply a trusted local Git SHA-1 repository with the required history. Use the complete blob ID, a full commit anchor, a URL-escaped absolute path within the tree and optionally an LF-terminated line or inclusive range such as `lines=2-5`. The reader accepts regular files up to 8 MiB. Keep an independent backup of the cited revisions. A reference alone cannot restore the source.
-- **Matched to Git** records a build-time match. The check establishes file identity and line availability. Assess the meaning of the text separately. The policy stays local. The intermediate project retains the authored references. Recheck them when rendering again.
+- List each distinct SWHID exactly once in the policy. Use one binding per local store. Repository paths are relative to the policy file. Only the operator chooses repositories. The builder never runs Git fetch or contacts Software Heritage. Missing objects, changes to the set of SWHIDs, an incorrect file or an invalid range stop the build before it replaces the output.
+- Supply a trusted local Git SHA-1 repository with the required history. Each reference needs the complete blob ID, a full commit anchor and a URL-escaped absolute path within the tree. You can also specify an LF-terminated line or an inclusive range such as `lines=2-5`. The reader accepts regular files up to 8 MiB. Keep an independent backup of the cited revisions. A reference alone cannot restore the source.
+- **Matched to Git** means the builder verified the file's identity and the availability of the cited lines at build time. Assess the meaning of the text separately. The policy stays local. The intermediate project retains the authored references. Recheck them when rendering again.
 - Omit `github` to avoid generating a public link. Omit `includeLines` to keep source bytes out of the HTML. Enabling it includes only selected UTF-8 lines, up to 20 lines and 4096 bytes per excerpt. A whole-file reference never exports its contents. Review identifiers, file paths inside references, questions and excerpts before sharing.
 
 ## Combine repositories
 
-Run the fictional two-repository example offline. The catalog points to a separate manual. Both inputs are in the snapshot.
+The snapshot contains both the catalog and the separate manual it points to, so you can run this fictional two-repository example offline.
 
 ```sh
 python3 -IB okf/build.py okf/examples/multiple/sources.json \
   --snapshot okf/examples/multiple/snapshot.json --map ./map.mjs -o combined
 ```
 
-The example has four cards, two section links and one cross-repository reference. Its synthetic commit IDs and URLs are for local testing only. The snapshot contains the tree inventory and Markdown keyed by repository. Offline mode verifies file sizes, Git blob IDs and the reconstructed tree against the descriptor. Trust the provider of the commit-to-tree association. No HTTP fallback is used.
+The example has four cards, two section links and one cross-repository reference. Its synthetic commit IDs and URLs are for local testing only.
 
-For local sources, use a descriptor like this one. Paths are relative to the JSON file. Each unique source name prefixes its IDs.
+The snapshot stores the tree inventory and Markdown by repository. In offline mode, the builder verifies file sizes, Git blob IDs and the reconstructed tree against the descriptor without falling back to HTTP. You still have to trust the provider to match each commit to the right tree.
+
+For local sources, use a descriptor like this one. Paths are relative to the JSON file. Give each source a unique name. The builder uses it as a prefix for that source's IDs.
 
 ```json
 {
@@ -148,9 +168,19 @@ For local sources, use a descriptor like this one. Paths are relative to the JSO
 }
 ```
 
-For public GitHub sources replace the fictional values in `multiple/sources.json` under `examples/` with your own repositories, full lowercase 40-hex commit IDs and optional matching tree IDs. Omit `--snapshot` for anonymous HTTPS reads. A single GitHub URL can also be the input, including a `/tree/<ref>/wiki` URL. A branch is resolved once per build. Use the commit in the report to reproduce that edition. Only selected repositories are read. The builder never discovers sources by crawling links. API limits and unavailable versions can stop a build.
+For public GitHub sources, replace the fictional values in `multiple/sources.json` under `examples/` with your repositories and full commit IDs. Use 40 lowercase hexadecimal digits per commit ID. You can also supply matching tree IDs. Omit `--snapshot` for anonymous HTTPS reads.
 
-Optional descriptor keys include `pages` (keyed by `name/path.md`, with overrides such as `id`, `parent` and `why`), `first` (ordered IDs), `views` (including `main`), `section_reason` (placeholders `{parent}`, `{child}`) and `parent_reason` (declared `{parent}`). Treat `whole: true` as explicit selection of an entire public repository including hidden Markdown and logs. Review each source and the finished HTML before sharing. Text, links and source metadata are embedded. Opening external links can leave the offline viewer.
+You can pass a single GitHub URL as input, including a `/tree/<ref>/wiki` URL. The builder resolves a branch once per build. To reproduce that edition, use the commit in the report. The builder reads only selected repositories and never follows links to discover more sources. API limits and unavailable versions can stop a build.
+
+The descriptor also accepts the following optional keys.
+
+- `pages`, keyed by `name/path.md`, with overrides such as `id`, `parent` and `why`
+- `first` for ordered IDs
+- `views`, including `main`
+- `section_reason`, with placeholders `{parent}` and `{child}`
+- `parent_reason`, with the declared `{parent}`
+
+Setting `whole: true` explicitly selects an entire public repository, including hidden Markdown and logs. Review each source and the finished HTML before sharing. The HTML embeds text, links and source metadata. Opening an external link can take you outside the offline viewer.
 
 ## Verify and optionally publish
 
@@ -158,6 +188,12 @@ Optional descriptor keys include `pages` (keyed by `name/path.md`, with override
 python3 -IB okf/tests/run.py --map ./map.mjs
 ```
 
-Tests use temporary directories, synthetic snapshots and a transport double. Each build calls the stock checker and renderer, verifies directed routes and checks compatible folds and reopening using the renderer's layout functions. The projection checks both axes at five scales. This is a geometry test. It does not automate a browser. Limits include 32 sources, 1,000 documents, 2 MiB per document, 32 MiB of Markdown per source and ten declared groups for exhaustive folding.
+The tests use temporary directories, synthetic snapshots and a transport double. For each build, they run the stock checker and renderer, verify directed routes and use the renderer's layout functions to check compatible folds and reopening. The projection test checks the geometry on both axes at five scales without automating a browser.
 
-[Pages example](examples/pages.yml.example) is inactive. It illustrates a manual run or an update after a push to `main` in a repository containing this distribution. It prepares a temporary Python environment and uploads only the generated HTML. Before enabling, review the content, check the pinned action versions, configure Pages for Actions and obtain deployment approval. After approval, copy the example to `.github/workflows/pages.yml` in your own repository. The example deploys the workshop. Change its input to the intended Wiki before publishing your own content. The build reads repository contents. Only deployment needs Pages and OIDC write permissions.
+Limits include 32 sources, 1,000 documents, 2 MiB per document, 32 MiB of Markdown per source and ten declared groups for exhaustive folding.
+
+The [Pages example](examples/pages.yml.example) is inactive. It shows how to publish from a repository containing this distribution, either manually or after a push to `main`. The workflow prepares a temporary Python environment and uploads only the generated HTML.
+
+Before enabling the workflow, review the content, check the pinned action versions, configure Pages for Actions and obtain deployment approval. After approval, copy the example to `.github/workflows/pages.yml` in your own repository. The example deploys the workshop. Change its input to the intended Wiki before publishing your own content.
+
+The build reads repository contents. Only deployment needs Pages and OIDC write permissions.

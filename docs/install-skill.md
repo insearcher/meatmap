@@ -1,6 +1,8 @@
 # Use Meat Map with an agent
 
-Use a trusted checkout or extracted source archive of [insearcher/meatmap](https://github.com/insearcher/meatmap) containing `scripts/install-skill.mjs`. The client needs access to a local filesystem and Node.js 22+. Mapping an OKF wiki also requires Python 3.10+ and PyYAML. The installer uses the supplied reader and copies a fixed set of files. It does not fetch packages or change the project's sources.
+Start with a trusted checkout or unpacked source archive of [insearcher/meatmap](https://github.com/insearcher/meatmap). Check that it contains `scripts/install-skill.mjs`. Your client needs access to a local filesystem and Node.js 22+. To map an OKF wiki, you also need Python 3.10+ and PyYAML.
+
+The installer uses the supplied reader and copies a fixed set of files. It does not fetch packages or change the project's sources.
 
 ## Give your agent one prompt
 
@@ -18,7 +20,7 @@ and any unresolved references. Do not publish or change other settings.
 
 ## Install for one client
 
-From the repository root, choose the client on the machine that runs the agent.
+On the machine that runs the agent, go to the repository root and run the preview command for your client.
 
 | Client | Preview command | Destination |
 | --- | --- | --- |
@@ -26,8 +28,10 @@ From the repository root, choose the client on the machine that runs the agent.
 | Claude Code | `node scripts/install-skill.mjs claude` | `~/.claude/skills/meatmap-offline` |
 | BB | `node scripts/install-skill.mjs bb` | `~/.bb/skills/meatmap-offline` |
 
-Preview writes nothing. Add `--apply` to the chosen command to install. A repeat reports `unchanged` if the files match. A different existing installation stops the command. Inspect it before deciding how to update it.
+The preview writes nothing. Add `--apply` to install. On a repeat run, the installer reports `unchanged` if the files match. It stops if an existing installation differs. Inspect it before deciding how to update it.
 
-Start a new session if your client caches its skill list. Ask for `meatmap-offline` by name. To try it now, point the agent to the installed `SKILL.md` and ask it to map the bundled `runtime/okf/examples/workshop` into a fresh output directory. Expect `index.html`, four articles and three links. The HTML works by itself. Keep `report.json` local.
+If your client caches its skill list, start a new session. Ask for `meatmap-offline` by name.
 
-The installed copy includes the runtime and can work after you move the checkout. Copying just the source skill directory omits the runtime. In BB, the standalone skill runs independently of the project side panel. No plugin install or reload is needed.
+To test the skill, point the agent to the installed `SKILL.md` and ask it to map the bundled `runtime/okf/examples/workshop` into a fresh output directory. You should get `index.html` with four articles and three links. The HTML works on its own. Keep `report.json` local.
+
+The installed skill includes its runtime, so it still works if you move the checkout. Copying just the source skill directory leaves out the runtime. In BB, the standalone skill runs independently of the project side panel. You don't need to install or reload a plugin.
