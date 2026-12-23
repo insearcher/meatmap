@@ -1,0 +1,38 @@
+name: Meat Map checks
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Test the reader and CLI
+        run: node --test tests/*.test.mjs
+      - name: Reproduce the offline example
+        run: |
+          node map.mjs check example
+          node map.mjs render example "$RUNNER_TEMP/ferry.html"
+          cmp viewer.html "$RUNNER_TEMP/ferry.html"
+      - name: Test the OKF converter
+        run: |
+          python3 -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/python" -m pip install --only-binary=:all: PyYAML==6.0.2
+          "$RUNNER_TEMP/env/bin/python" -IB okf/tests/run.py --map ./map.mjs
