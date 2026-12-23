@@ -1,32 +1,24 @@
 # <img src="brand/mm.svg" width="48" alt=""> Meat Map
 
-Meat Map turns linked Markdown articles into one interactive HTML file. Open it offline to trace a decision back to your team's notes and the reports your AI agents wrote.
+**Pick up a project where the last agent left off.** Meat Map turns linked Markdown into an interactive HTML file. Follow a decision back to the reports behind it, see what is still open and give the next agent the files to continue. Read the map offline.
 
-**[Live demo](https://insearcher.github.io/meatmap-history/)** · [Build your own](#build-your-own-map) · [Agent guide](docs/agent-guide.md)
+**[Explore Meat Map’s own history](https://insearcher.github.io/meatmap-history/)** · [Watch the 53-second handover](https://insearcher.github.io/meatmap-history/demos/handover.mp4) · [Try it on your project](#give-an-agent-the-task)
 
-[![A fictional ferry chat becomes five linked Markdown notes. The map traces a four-trip trial back to 24 requests per sailing. A request is not a ticket sale.](docs/images/chat-to-map.gif)](#open-the-example)
+[![Two agents work from project notes. The reports opened, the installed rules were still old, and an exact lookup retrieves the original handover after an edit.](docs/images/handover.gif)](https://insearcher.github.io/meatmap-history/demos/handoff.html#article/handover/?question=checks)
 
-In the [ferry example](#open-the-example), the team agrees to try four Saturday trips. Where did the estimate of 24 passengers come from? Open the ticket desk report to see what the team actually counted.
+## Both checks were done. Could we use the new rules?
 
-You or your agent write the linked notes. Meat Map reads those files. The chat in the animation is fictional.
+That question came up while building Meat Map. One reviewer could open both reports. Another found the new instructions on the merged branch, while the installation still supplied the old rules. The two completed checks left a rollout decision open.
 
-<details>
-<summary>Explore a real project in the browser</summary>
+1. [Read the evidence](https://insearcher.github.io/meatmap-history/#article/packet/?section=after-the-decision&question=two-checks). Compare the two rows in the team review.
+2. [Open the next agent’s map](https://insearcher.github.io/meatmap-history/demos/handoff.html#article/handover/?question=checks). A fresh agent received the first project and two more notes, without the previous conversation. It revised the answer and proposed the next check.
+3. [Replay both builds](https://github.com/insearcher/meatmap-history/tree/main/handoff). Recover the exact Markdown of the first answer from the second project.
 
-[![The handover exercise in Meat Map. A selected card leads to the team review and walkthrough, with the article open beside the graph.](docs/images/handover.jpg)](https://insearcher.github.io/meatmap-history/)
+In this one offline exercise, the map grew from 11 articles and 13 links to 15 articles and 22 links. The agents chose the evidence and wrote the Markdown. The CLI checked the structure and rendered the map. We have yet to measure how this affects readers.
 
-The demo maps the development of Meat Map itself. Open the contents and choose **Try the two checks**. Read **A team review** and decide what to hand over to the next shift. Then compare your answer with **The walkthrough**.
+### A larger example
 
-</details>
-
-<details>
-<summary>Watch a question lead to a section of the review (15 seconds)</summary>
-
-![A question highlights one topic. Zooming in reveals three articles. The reader opens the team review and shares its After the decision section.](docs/images/reading.gif)
-
-The recording starts in **Overview** with **Semantic zoom** enabled in the map menu.
-
-</details>
+[Review a proposed change to OpenSpec](https://insearcher.github.io/meatmap-history/demos/openspec.html#article/corpus/?section=find-a-topic&question=explore). An archived requirement and the current one have the same heading. Which matches the code? Browse 664 indexed Markdown paths through 51 cards. Five Markdown excerpts, a line of code and summaries of two pull requests are included. [Rebuild the example offline](examples/openspec/).
 
 ## Where to start
 
@@ -93,15 +85,30 @@ The optional [Pages workflow](okf/examples/pages.yml.example) builds the worksho
 
 For repeated use, [install the standalone skill](docs/install-skill.md) with one prompt. It includes a local copy of the tools. For a single task in this checkout, use the prompt below.
 
-Replace `<path>` with the wiki directory your agent may read.
+Replace the two placeholders with the files your agent may read and the decision you need to make.
 
 ```text
-Use this Meat Map checkout. Read docs/agent-guide.md and okf/README.md.
-Build a local map using only my wiki at <path> as input.
-Use a fresh output directory outside the wiki. Show me the HTML, article
-and link counts, and any unresolved references. Leave the source files
-and publishing settings unchanged. Keep the result local.
+Use Meat Map and read docs/agent-guide.md. Work only from <approved files>.
+I need to decide <question>. Trace the decision to its sources. Separate
+the findings, the limits on each and one next check. Keep unknowns open.
+Leave the inputs unchanged. In a fresh local folder, give me an editable
+project, an offline HTML map, the check result and a repeatable command.
+Show me how to find the evidence after this conversation ends.
+Keep the work local.
 ```
+
+### Keep it current
+
+At the end of each task, ask the agent to update the same project and archive the previous version of any article it revises. Keep the approved source files, command and open question with the map. [Follow the handover guide](docs/agent-guide.md#hand-the-map-to-another-agent).
+
+For a wiki, use the same build command each time. This example starts from [a descriptor with two explicit relationships](okf/examples/review.json).
+
+```sh
+python3 -IB okf/build.py okf/examples/review.json --map ./map.mjs -o review
+python3 -IB okf/build.py okf/examples/review.json --map ./map.mjs -o review --check
+```
+
+The second command leaves the output untouched. Exit 0 means current, 2 means missing or stale, and 1 means a failure. [See how to refresh the export](okf/README.md#check-for-a-stale-export). Recheck the underlying claims when evidence changes.
 
 ## Check a citation
 
@@ -135,3 +142,5 @@ Thanks to [@andrw-sh](https://github.com/andrw-sh) for advising on Meat Map.
 [MIT](LICENSE) covers the original code, documentation and fictional examples. See the [logo and distribution terms](NOTICE.md), [component origins](docs/provenance.md) and [third-party notices](THIRD_PARTY_NOTICES.txt).
 
 The ferry animation illustrates the fictional example included in the repository. The development map screenshot and the recording of the team review show excerpts from [The story of Meat Map](https://github.com/insearcher/meatmap-history/tree/f57a0929f773ca9aca4f37988d023784a6fe4c81) by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The reader renders the original text as a graph and articles.
+
+The handover animation adapts [two agents’ project files](https://github.com/insearcher/meatmap-history/tree/main/handoff) by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It shows selected excerpts and shortened terminal output. OpenSpec data and excerpts retain their [MIT notice](examples/openspec/LICENSE-OpenSpec.txt).

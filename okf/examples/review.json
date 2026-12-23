@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "review",
+  "title": "Before the next print",
+  "sources": [{"name": "shop", "local": "workshop/wiki"}],
+  "pages": {
+    "shop/check.md": {
+      "short": "Measure the part",
+      "origin": "example",
+      "state": "active",
+      "links": [
+        {"from": "jobs", "rel": "supports", "why": "The queue requires a test print before the batch."},
+        {"from": "filament", "rel": "follows", "why": "Log the spool before recording the measurement."}
+      ]
+    }
+  }
+}

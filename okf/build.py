@@ -79,7 +79,7 @@ def existing(out):
     return current
 
 
-def build(value, destination, renderer, export=False, snapshot=None, root=None, citation_policy=None):
+def build(value, destination, renderer, export=False, snapshot=None, root=None, citation_policy=None, *, check_only=False):
     need(not destination.is_symlink(), 'invalid output path')
     out = destination.resolve()
     renderer = renderer.resolve()
@@ -120,7 +120,7 @@ def build(value, destination, renderer, export=False, snapshot=None, root=None, 
         (stage/REPORT).write_text(json.dumps(info,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf-8')
         need(existing(out)==before,'concurrent change in output')
         changed=before!=info
-        if changed:
+        if changed and not check_only:
             backup=Path(temp)/'previous'
             if before is not None:
                 out.rename(backup)
@@ -143,11 +143,15 @@ def main():
     parser.add_argument('--root',help='select repository-relative OKF folder if ambiguous')
     parser.add_argument('--snapshot',type=Path,help='offline snapshot JSON, no HTTP fallback')
     parser.add_argument('--project',action='store_true',help='also keep the meatmap/1 input folder')
+    parser.add_argument('--check',action='store_true',
+                        help='compare a fresh build without replacing output (exit 2 if missing or stale)')
     parser.add_argument('--citation-policy',type=Path,help='trusted, local list of exact Git citations to check')
     args=parser.parse_args()
     try:
-        result=build(args.input,args.out,args.map,args.project,args.snapshot,args.root,args.citation_policy)
+        result=build(args.input,args.out,args.map,args.project,args.snapshot,args.root,args.citation_policy,
+                     check_only=args.check)
         print(json.dumps(result,ensure_ascii=False))
+        return 2 if args.check and result['changed'] else 0
     except (Error, OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError) as exc:
         message=str(exc) if isinstance(exc,Error) else 'invalid input or operation failed ('+type(exc).__name__+')'
         print('Build stopped: '+message,file=sys.stderr)

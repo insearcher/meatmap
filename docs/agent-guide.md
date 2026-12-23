@@ -54,6 +54,18 @@ The check reports the project ID, title, document metadata, revisions, `queue` a
 
 Open the result and follow one decision back to its source. If an exact edition is missing, record the gap. A newer edition may support a different claim. The HTML carries the current article bodies. Prior editions used for checks stay outside it. Check the intended reader's access and remove private content from the export input, including hidden articles and link targets.
 
+## Hand the map to another agent
+
+Start with the decision someone needs to make. Preserve the two reports if they answer different questions. In [our first delivery](https://github.com/insearcher/meatmap-history/tree/main/handoff/first) the reports opened successfully while the installed rules still lacked the change. A single status would have hidden that difference.
+
+1. Save the editable inputs, the exact source references and the build command. Record what you could inspect, what you observed and which decision still needs an owner.
+2. Before revising a native article, [pin it and archive the original](#check-an-exact-edition). Keep its ID. Give new findings their own IDs. Update the reading order and connect each conclusion to its inputs. Keep the earlier reports intact.
+3. For an OKF wiki, edit the source Markdown and [declare the reasons in the descriptor](../okf/README.md#keep-a-decision-connected). Preserve the previous wiki and project separately. Rebuilding `--project` replaces generated files. It does not create an editions archive.
+4. Check, export and repeat the build. Follow the links from the decision to both reports. Recover one old citation. A clean queue alone cannot establish that the reports are true.
+5. Give the next agent the reviewed files, tool version, instructions and next check. Use a section link for readers and a full pin for an exact citation. The agent needs the editable project and permitted archive to continue.
+
+[Run the two real builds](https://github.com/insearcher/meatmap-history/tree/main/handoff) or [read the experiment](https://github.com/insearcher/meatmap-history/blob/main/wiki/second-handoff.md).
+
 ## Check an exact edition
 
 Use the project folder containing `project.md`. If your source is a wiki, use the [OKF converter](../okf/README.md) with `--project` and point these commands at the exported `project/` directory. Keep the source revision too. A generated article can differ from the original Markdown.

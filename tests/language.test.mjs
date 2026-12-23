@@ -28,7 +28,7 @@ function unexpected(text) {
 }
 
 test('shipped labels, instructions, examples and viewer use English', () => {
-  const dirs = ['src', 'core', 'adapters', 'cli', 'docs', 'example', 'brand', 'scripts', 'skills', 'tests', 'okf', 'licenses', '.github'];
+  const dirs = ['src', 'core', 'adapters', 'cli', 'docs', 'example', 'examples', 'brand', 'scripts', 'skills', 'tests', 'okf', 'licenses', '.github'];
   const files = ['viewer.html', 'README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.txt',
     'package.json', 'bun.lock', 'map.mjs', 'build.mjs', ...dirs.flatMap(shipped)];
   assert.deepEqual(files.filter(f => unexpected(f + '\n' + readFileSync(join(root, f), 'utf8'))), []);

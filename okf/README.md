@@ -26,6 +26,42 @@ This reader handles an OKF 0.3 subset. Use UTF-8 Markdown, YAML front matter, `o
 
 Optional profile fields include `x-id`, `x-nsz-parent` (unambiguous ID or relative Markdown path), and `x-nsz-short`. A `type: Wiki` card can point to an explicitly selected repository through `x-nsz-repository`, `x-nsz-root` and a matching inline GitHub index link. A link using `main` is bound to the selected commit. A conflicting fixed index revision or `x-nsz-commit` stops the build. These fields are extensions. Use a separate validator for full OKF conformance.
 
+## Keep a decision connected
+
+The contents tell you where a report lives. A separate relationship tells the next agent why you used that report. In [Meat Map History](https://github.com/insearcher/meatmap-history/blob/main/story.json), two findings support one conclusion. Put incoming links on the receiving page in the JSON descriptor. For example, the following entry belongs inside `pages` when both article IDs exist.
+
+```json
+{
+  "story/team-checks.md": {
+    "links": [
+      {"from": "access", "rel": "supports", "why": "The reports opened on the connected copy."},
+      {"from": "installed", "rel": "supports", "why": "The installation still had the earlier instructions."}
+    ]
+  }
+}
+```
+
+Use stable article IDs in `from`. Each relationship needs a reason. Use `supports` for evidence and `follows` for a later step. The converter rejects missing inputs, self-links, duplicate input and relation pairs, and cycles in this chain. Ordinary Markdown links remain navigational. The optional page fields `origin`, `state` and `textKind` follow the native article format. For example, mark a finished summary of a reconstructed check with `"origin": "reconstructed"`, `"state": "done"` and `"textKind": "summary"`. A completed check only describes that check.
+
+### Check for a stale export
+
+Run this [local example](examples/review.json) from the product root. It has four articles and five links.
+
+```sh
+python3 -IB okf/build.py okf/examples/review.json --map ./map.mjs -o review
+python3 -IB okf/build.py okf/examples/review.json --map ./map.mjs -o review --check
+```
+
+At handover, repeat the same build with `--check`. Keep the renderer, output path, snapshot, `--project` and citation settings consistent. The check builds in a temporary directory and compares the candidate with the managed output. It can still read remote sources if the descriptor selects them. Use local files or a snapshot for offline work.
+
+| Exit | Meaning | Next action |
+| --- | --- | --- |
+| 0 | Output matches | Review warnings and check the evidence. |
+| 2 | Output missing or out of date | Inspect the input changes. Rebuild without `--check` and check again. |
+| 1 | Build failed or output was edited | Inspect the error. Preserve manual changes. |
+
+The JSON describes the candidate. With `--check`, `changed` tells you whether a build would replace the output. The check leaves the destination untouched. It cannot detect an omitted claim or authenticate an input. Run it at the end of a task or add it to a build you control. No process runs in the background.
+
 ## Cite a source beside a claim
 
 Use a stable ID from `sources` in the Markdown text. A number in the reader opens the reference under its paragraph, list or table. Numbers follow first use. Uncited resources appear under **Article sources**. The report flags missing labels in ordinary prose. This check covers the builder's Markdown subset. Also run the OKF validator on the original wiki.

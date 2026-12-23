@@ -35,4 +35,10 @@ node "$MM/map.mjs" render "$INPUT" "$HTML"
 
 Inspect the check before rendering. Exit 2 means review is pending. Inspect `check "$INPUT" --json` and disclose the affected articles. Exit 1 stops the build. Do not quietly accept stale evidence.
 
-Return a link to the local HTML, the document and link counts, and any warnings or missing sources. Trace one visible decision to an input if present. Say what you checked in a browser separately from file checks. The HTML embeds article content and source addresses even in collapsed topics. Keep it local unless the owner approves sharing that exact export.
+## Leave a reproducible handover
+
+For an update, start with the previous editable inputs and the approved command. Keep unrelated work intact. For a native article, pin and preserve the original before revising it. Use the same ID and verify an earlier edition with `lookup`. For OKF, keep the descriptor with the wiki. Give every explicit `supports` or `follows` link a reason. Regenerate from the source files and keep previous editions separately.
+
+At task end, repeat the wiki build with identical options and `--check`. Exit 0 means current. Exit 2 means missing or stale, so review the change before a permitted rebuild. Exit 1 stops the handover. This comparison checks the export. Read the actual findings before marking the work complete.
+
+Leave the source list, repeatable command, unresolved decision and one next check with their scope. Return a link to the local HTML, the document and link counts, and any warnings or missing sources. Trace one visible decision to an input if present. Say what you checked in a browser separately from file checks. The HTML embeds article content and source addresses even in collapsed topics. Keep it local unless the owner approves sharing that exact export.

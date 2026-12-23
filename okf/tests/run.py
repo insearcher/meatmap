@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import subprocess
 import tempfile
 from unittest.mock import patch
 
@@ -38,15 +39,15 @@ def check_lab(tmp, renderer):
     passed=[]
     def publish(value, keep=True, cache=None, target=out):
         return build.build(str(value),target,renderer,keep,cache)
-    def denied(name,reason,value,cache=None):
-        old=tree(out)
+    def denied(name,reason,value,cache=None,target=out):
+        old=tree(target)
         try:
-            publish(value,cache=cache)
+            publish(value,cache=cache,target=target)
         except s.Error as exc:
             assert reason in str(exc),(reason,str(exc))
         else:
             raise AssertionError(name+' accepted')
-        assert tree(out)==old,name+' changed output'
+        assert tree(target)==old,name+' changed output'
         passed.append(name)
     original=tree(src)
     m=publish(src)
@@ -229,6 +230,75 @@ x-open-questions:
     else:
         raise AssertionError('missing policy accepted')
     passed.append('failed-citation-check-preserves-site')
+    # Keep authored evidence links separate from both hierarchy and prose.
+    case = tmp/'notes'
+    shutil.copytree(BASE/'examples/workshop', case)
+    config, target = tmp/'review.json', tmp/'review'
+    reason = 'The queue requires a test print before the first batch.'
+    inputs = [dict(rel='supports', **{'from':'jobs'}, why=reason),
+              dict(rel='supports', **{'from':'filament'}, why='Record the spool used for the test.')]
+    page = dict(origin='reconstructed', state='done', textKind='summary', links=inputs)
+    settings = dict(format=1, sources=[dict(name='trial',local='notes/wiki')],
+                    pages={'trial/check.md':page})
+    save(config, settings)
+
+    def verify(exit_code):
+        before = tree(target) if target.exists() else None
+        result = subprocess.run([sys.executable, '-IB', BASE/'build.py', config,
+                                 '--map', renderer, '-o', target, '--project', '--check'],
+                                capture_output=True, text=True)
+        assert result.returncode==exit_code, (result.stderr, result.stdout)
+        assert before==(tree(target) if target.exists() else None)
+        if exit_code!=1:
+            assert json.loads(result.stdout)['changed']==(exit_code==2)
+
+    verify(2)
+    assert not target.exists()
+    assert publish(config,target=target)['links']==5
+    verify(0)
+    saved = frame(target)
+    assert {(e['a'], e['b'], e['txt']) for e in saved['graph'] if e['rel']=='supports'}=={
+        (edge['from'], 'check', edge['why']) for edge in inputs}
+    report = next(n for n in saved['nodes'] if n['id']=='check')
+    assert (report['state'],report['origin'],report['textKind'])==('done','reconstructed','summary')
+    passed.extend(['explicit-evidence-after-export','check-missing-and-current'])
+    page['links'] = inputs[:1]
+    save(config, settings)
+    verify(2)
+    page['links'] = inputs
+    save(config, settings)
+    verify(0)
+    passed.append('stale-on-lost-relation-with-unchanged-wiki')
+
+    follow = dict(parent='index',links=[{'from':'check','rel':'follows','why':'Review the result.'}])
+    settings['pages']['trial/review.md'] = follow
+    (case/'wiki/review.md').write_text('---\ntype: report\n---\n# Review\n\nCheck first.\n')
+    save(config, settings)
+    verify(2)
+    updated = publish(config, target=target)
+    assert (updated['documents'],updated['links'],updated['changed'])==(5,7,True)
+    assert all(edge in frame(target)['graph'] for edge in saved['graph'])
+    assert not publish(config,target=target)['changed']
+    verify(0)
+    passed.append('stale-add-followup-repeat')
+    for test, bad, reason in [
+        ('missing-input', [{'from':'gone','rel':'supports','why':'A'}], 'invalid input'),
+        ('self-input', [{'from':'check','rel':'supports','why':'A'}], 'invalid input'),
+        ('duplicate-input', inputs*2, 'duplicate link'),
+        ('reserved-relation', [dict(inputs[0],rel='section')], 'invalid relation'),
+        ('missing-reason', [dict(inputs[0],why=' ')], 'nonempty line'),
+        ('unknown-link-field', [dict(inputs[0],extra='yes')], 'invalid fields'),
+        ('cyclic-links', [{'from':'review','rel':'supports','why':'A'}], 'cycle in page links'),
+    ]:
+        page['links'] = bad
+        save(config, settings)
+        denied(test,reason,config,target=target)
+    verify(1)
+    page['links'] = inputs
+    save(config, settings)
+    (target/'index.html').write_text('Manual changes')
+    verify(1)
+    passed.append('check-refuses-invalid-or-edited-output')
     return passed
 
 

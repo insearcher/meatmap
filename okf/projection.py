@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import collections
+import graphlib
 import json
 import posixpath as posix
 import re
@@ -137,7 +138,7 @@ def slug(path, root):
 class Page:
     def __init__(self, src, path, config):
         self.src, self.path, self.config = src, path, config
-        fields(config, 'id title short parent why role files', 'page')
+        fields(config, 'id title short parent why role files origin state textKind links', 'page')
         meta, h1, self.body = parse(src.docs[path])
         self.meta = meta
         self.attribution = attribution(meta)
@@ -196,13 +197,40 @@ class Page:
 
     def write(self, folder):
         header = dict(id=self.id, role=self.role, by=self.src.repo or self.src.name, short=self.short,
-                      origin='recorded',links=self.links)
+                      origin=self.config.get('origin','recorded'),links=self.links)
         header.update(self.attribution)
         if self.materials:
             header['materials'] = self.materials
         else:
             header['sources'] = [self.src.name+'/'+self.path+'@sha256:'+digest(self.src.docs[self.path])]
+        # Native validation checks the permitted values before rendering.
+        for key in ('state','textKind'):
+            if key in self.config:
+                header[key] = self.config[key]
         pack(folder/'docs'/(self.id+'.md'), header, '# '+self.title+'\n\n'+self.body)
+
+
+def attach_links(items):
+    # Prose and navigation can refer back. The authored chain of evidence cannot.
+    evidence = graphlib.TopologicalSorter()
+    for page in items.values():
+        links = page.config.get('links', [])
+        need(isinstance(links, list), 'expected a list of links on '+page.id)
+        seen = set()
+        for link in links:
+            fields(link, 'from rel why', 'page link')
+            source = line(link.get('from'))
+            relation = link.get('rel')
+            need(source in items and source != page.id, 'invalid input on '+page.id+': '+source)
+            need(relation in ('supports', 'follows'), 'invalid relation on '+page.id)
+            need((source, relation) not in seen, 'duplicate link on '+page.id)
+            seen.add((source, relation))
+            evidence.add(page.id, source)
+            page.links.append({'from':source, 'rel':relation, 'why':line(link.get('why'))})
+    try:
+        evidence.prepare()
+    except graphlib.CycleError as exc:
+        raise Error('cycle in page links: '+' -> '.join(exc.args[1])) from exc
 
 
 def attach_references(items, refs, warnings):
@@ -335,6 +363,7 @@ def project(spec, sources, folder):
                 why=spec.get('parent_reason','x-nsz-parent → {parent}').replace('{parent}',declared)
             p.links.append({'from':parent, 'rel':'section','why':line(p.config.get('why', why))})
     attach_references(items,spec.get('references',[]),warnings)
+    attach_links(items)
     order,walk=linearize(items)
     title=line(spec.get('title') or items[order[0]].title)
     pack(folder/'project.md', {'schema':'meatmap/1','id':spec.get('id','okf')},'# '+title)

@@ -1,0 +1,4698 @@
+{
+  "sha": "cbd4eddfba9997ad58bdc51c69b3f1d39013a239",
+  "files": [
+    {
+      "path": "openspec/changes/add-presets/design.md",
+      "bytes": 12804,
+      "blob": "6b564f68acc897c7d0650e3452d919195a7cd1b0",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/proposal.md",
+      "bytes": 7544,
+      "blob": "7c8ea278b9cb9a26001dab5266cd6db8c0255aa3",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/cli-archive-instructions/spec.md",
+      "bytes": 934,
+      "blob": "d69be3114b40db15a17d9c558e4252328f841cac",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/cli-artifact-workflow/spec.md",
+      "bytes": 3049,
+      "blob": "e774a512964ba6ad2c1898081be7f4326e4e59a5",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/cli-preset/spec.md",
+      "bytes": 13463,
+      "blob": "463eef812c7d8d86ce1c970977ed5737cc2061dc",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/context-injection/spec.md",
+      "bytes": 1083,
+      "blob": "d5340bc2f08ab4a5f5c26205d3f47f1c28467a83",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/lifecycle-actions/spec.md",
+      "bytes": 7085,
+      "blob": "8dd003fe3192ea5feabe7282642623517646e163",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/operation-guidance/spec.md",
+      "bytes": 751,
+      "blob": "b5d79f2088873d1a538f85c303d7f17de0a45f32",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/preset-collections/spec.md",
+      "bytes": 5187,
+      "blob": "6f5eb828a4048dc4f443a42725d4223216761e1e",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/preset-installation/spec.md",
+      "bytes": 6359,
+      "blob": "530f6aed8fca0cf5056a57f72223a3804306aee0",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/presets/spec.md",
+      "bytes": 7907,
+      "blob": "ffbcbdf54f8c74fafb065d2c8b563cb6452aec95",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/rules-injection/spec.md",
+      "bytes": 2835,
+      "blob": "b7c1e7b073bff99031915be018873d58f233c563",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/specs/schema-resolution/spec.md",
+      "bytes": 2738,
+      "blob": "8753a6137449fa9875af1c248fe98ff0420e896e",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-presets/tasks.md",
+      "bytes": 8481,
+      "blob": "7c233a57869d7e541c533398c884dc0d133e7c20",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-tool-command-surface-capabilities/proposal.md",
+      "bytes": 6300,
+      "blob": "33f76050677437c1fb21558d99f63eeae677ffc7",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-tool-command-surface-capabilities/specs/cli-init/spec.md",
+      "bytes": 7077,
+      "blob": "00543808a8542643607dd3232624bc9d411daa9f",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-tool-command-surface-capabilities/specs/cli-update/spec.md",
+      "bytes": 2732,
+      "blob": "c8d9a8d2557f1dc1104459dd7c54a7186ef338ea",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/add-tool-command-surface-capabilities/tasks.md",
+      "bytes": 4204,
+      "blob": "6a6b0b1b9f256885684a4e19725ce3a1384eea83",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-01-11-add-update-command/design.md",
+      "bytes": 3061,
+      "blob": "5affafe32ccf362b4592acac29dbcd11a9e5889e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-01-11-add-update-command/proposal.md",
+      "bytes": 1223,
+      "blob": "acbe02df9c2b472b9fd81e231d6451ebe7130cde",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-01-11-add-update-command/specs/cli-update/spec.md",
+      "bytes": 1929,
+      "blob": "725884c56c3717550d579e0a0f61b539ae5149a3",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-01-11-add-update-command/tasks.md",
+      "bytes": 1211,
+      "blob": "c539e03e22a51c67a38ceffa8d1e48fdefc1628f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-01-13-add-list-command/proposal.md",
+      "bytes": 748,
+      "blob": "127bd003428ecfdd05888ba99b2f00662ab6e121",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-01-13-add-list-command/specs/cli-list/spec.md",
+      "bytes": 1974,
+      "blob": "99559251869bd4a99e5cac0ad6c9cf0227aa36fa",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-01-13-add-list-command/tasks.md",
+      "bytes": 913,
+      "blob": "90809a5874542bc62969f20cca45878d995b17ff",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-05-initialize-typescript-project/design.md",
+      "bytes": 2474,
+      "blob": "b81a92d0f6f7aa40249d3444daa2d3321c60170d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-05-initialize-typescript-project/proposal.md",
+      "bytes": 806,
+      "blob": "5e58dc327c953caf011d533ed0c0b372ff4f0ca4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-05-initialize-typescript-project/tasks.md",
+      "bytes": 976,
+      "blob": "7b68896cd3bb62b3058ea9cfad234d8b0ce9aa98",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-06-add-init-command/design.md",
+      "bytes": 2664,
+      "blob": "bd848c07b8e6c514294d3ac7fbc8253b01c3de9a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-06-add-init-command/proposal.md",
+      "bytes": 1423,
+      "blob": "b3230b310872d69d660489248851c3e3139bdaa9",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-06-add-init-command/specs/cli-init/spec.md",
+      "bytes": 5059,
+      "blob": "76614317e8ed1f0646655705848e59942f35bef0",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-06-add-init-command/tasks.md",
+      "bytes": 1982,
+      "blob": "ce0ed3143873e2fcd7fdad73a7bff6b9a6309b02",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-06-adopt-future-state-storage/proposal.md",
+      "bytes": 1024,
+      "blob": "f73848a477442830f203b853689c82f69c3155e5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-06-adopt-future-state-storage/specs/openspec-conventions/spec.md",
+      "bytes": 4387,
+      "blob": "246e203e2c2d3f0466539e8dcb8e80374beb6a6a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-06-adopt-future-state-storage/tasks.md",
+      "bytes": 1522,
+      "blob": "2d084d48e4b8d98c384f4aadfacdfbb8d39e88d3",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-11-add-complexity-guidelines/proposal.md",
+      "bytes": 514,
+      "blob": "a49ef1a38b8b87951e64430bf577bd14272e4e01",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-11-add-complexity-guidelines/specs/openspec-docs/README.md",
+      "bytes": 16254,
+      "blob": "333efd282bab97ae0a95b2b387f440623b74da85",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-11-add-complexity-guidelines/tasks.md",
+      "bytes": 354,
+      "blob": "1764e326e7af81f189c45a4126bb568c4140d80e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-13-add-archive-command/proposal.md",
+      "bytes": 849,
+      "blob": "234e91fcd81fab269c93a471ad3cf46033a6fd82",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-13-add-archive-command/specs/cli-archive/spec.md",
+      "bytes": 4373,
+      "blob": "99990e3c22c1d84cbe9456216f5ba3b9a4bb6832",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-13-add-archive-command/tasks.md",
+      "bytes": 1759,
+      "blob": "80adfb4897b85aec0ec84cea87c8afeab43b4587",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-13-add-diff-command/proposal.md",
+      "bytes": 685,
+      "blob": "3d0601b2a1b8741ab23a64793148917762166b22",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-13-add-diff-command/specs/cli-diff/spec.md",
+      "bytes": 2081,
+      "blob": "6294e508490a724d91c4730f86639f9bd441f9e2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-13-add-diff-command/tasks.md",
+      "bytes": 829,
+      "blob": "45cb2b0735fe00f7c62f338e48077ac26460b6d1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-change-commands/design.md",
+      "bytes": 1932,
+      "blob": "881214bbba70c0fe7b18ba9d46c655130ee7cb78",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-change-commands/proposal.md",
+      "bytes": 750,
+      "blob": "dd4d548744d58149a07322c475568d70b2cfd7fa",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-change-commands/specs/cli-change/spec.md",
+      "bytes": 1670,
+      "blob": "0fd5f37396fa7df0929d6ffbe667ea577364ace2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-change-commands/specs/cli-list/spec.md",
+      "bytes": 351,
+      "blob": "fbafdfc5b553b94de54f27c8331a3aeec027dad5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-change-commands/tasks.md",
+      "bytes": 1711,
+      "blob": "bcac466a8afde5c55ff23fdc777e078e4e9f6cd5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-interactive-show-command/proposal.md",
+      "bytes": 1091,
+      "blob": "995234661094b47ac72e7500fbe7ce3d70d552c1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-interactive-show-command/specs/cli-change/spec.md",
+      "bytes": 918,
+      "blob": "4ca2b461d8f22d50f4b69c5cd1a02d985e65587a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-interactive-show-command/specs/cli-show/spec.md",
+      "bytes": 3440,
+      "blob": "a129fb6c9d03cb650b246ebd7b5d92459b269c59",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-interactive-show-command/specs/cli-spec/spec.md",
+      "bytes": 904,
+      "blob": "7d453451e6790b7829a9abe00f5e8917041317d5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-interactive-show-command/tasks.md",
+      "bytes": 6957,
+      "blob": "4fc8ac4c0bbbf546b086076edab6329195a7c253",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-skip-specs-archive-option/proposal.md",
+      "bytes": 1013,
+      "blob": "8febffd7fd597589425e797a39b5fc2427d2e3c8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-skip-specs-archive-option/specs/cli-archive/spec.md",
+      "bytes": 7644,
+      "blob": "f5ee41de90a22322f5cb9853817e795e592922e1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-skip-specs-archive-option/tasks.md",
+      "bytes": 2944,
+      "blob": "4cf3f0bdb87d3f819b8791e41afe35734c00985c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-spec-commands/design.md",
+      "bytes": 1649,
+      "blob": "193a579efb24001a8d36594a9c32e97f65ff3287",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-spec-commands/proposal.md",
+      "bytes": 727,
+      "blob": "ec1b4ce5f18ec0ae9308e1dc9e21d56d91ed21c7",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-spec-commands/specs/cli-spec/spec.md",
+      "bytes": 1388,
+      "blob": "357a243ce65ab4edc5faa5427abec638f0faab11",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-spec-commands/tasks.md",
+      "bytes": 1200,
+      "blob": "8fd4a9b9c26b5246414dcb9b47ae959562c7a52c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-zod-validation/design.md",
+      "bytes": 2763,
+      "blob": "f40189fef01375bdcc7e248a4949d7f216b68deb",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-zod-validation/proposal.md",
+      "bytes": 991,
+      "blob": "4a9ac749f1a82cb5c306aa166ccb5ee64436d357",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-zod-validation/specs/cli-archive/spec.md",
+      "bytes": 583,
+      "blob": "4ee7266274db6c5638281597704237b6c3106bd5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-zod-validation/specs/cli-diff/spec.md",
+      "bytes": 352,
+      "blob": "9c3998abff3af9a20543c5cbb568d76b41b45a4e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-add-zod-validation/tasks.md",
+      "bytes": 2913,
+      "blob": "9e28eeb166626baf0599568db5cd0829b4d2c41f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-delta-based-changes/proposal.md",
+      "bytes": 4993,
+      "blob": "98bbcceb00a3897cba0287709af9b18a9f04daf1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-delta-based-changes/specs/cli-archive/spec.md",
+      "bytes": 1426,
+      "blob": "5d3d83d594dbab41864e20659564dc77c153b970",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-delta-based-changes/specs/cli-diff/spec.md",
+      "bytes": 1530,
+      "blob": "bf950562f6647731190d02086e47d2d34ec724ee",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-delta-based-changes/specs/openspec-conventions/spec.md",
+      "bytes": 4053,
+      "blob": "b6ac9868e1703be7c08786ac9d6228dfbca6797a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-delta-based-changes/tasks.md",
+      "bytes": 3489,
+      "blob": "de228fd0458cf0b8ff2f2ed92e73c67d60d270e7",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-verb-noun-cli-structure/design.md",
+      "bytes": 905,
+      "blob": "f106b6d5edb768394ce3e91eb0765a7fcd2ca676",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-verb-noun-cli-structure/proposal.md",
+      "bytes": 3199,
+      "blob": "104f84ffb15fd73383a42bf88219c4588e7b0e9f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-verb-noun-cli-structure/specs/cli-list/spec.md",
+      "bytes": 2042,
+      "blob": "53f3ae78320ce6073442133aca0f553282df4200",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-verb-noun-cli-structure/specs/openspec-conventions/spec.md",
+      "bytes": 1028,
+      "blob": "6133558cf6715446c25dddd12143389b2c75974e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-adopt-verb-noun-cli-structure/tasks.md",
+      "bytes": 1574,
+      "blob": "fe131dc00db613b7d14f9d62a0b503773ef4b9e1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-bulk-validation-interactive-selection/proposal.md",
+      "bytes": 1062,
+      "blob": "a91043ca6eac7019a2f3566e6c8506a2c9f6bc9d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-bulk-validation-interactive-selection/specs/cli-change/spec.md",
+      "bytes": 870,
+      "blob": "1d334145aa1da8e42f567140bb81801b8957e2a1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-bulk-validation-interactive-selection/specs/cli-spec/spec.md",
+      "bytes": 905,
+      "blob": "fb0bb922141d59a33bd35d7e5455b657472dcaab",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-bulk-validation-interactive-selection/specs/cli-validate/spec.md",
+      "bytes": 6247,
+      "blob": "3fb0b07477a0d0ebda6f03faa5355839091f5cd1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-bulk-validation-interactive-selection/tasks.md",
+      "bytes": 5434,
+      "blob": "5e5b5afaed8abdd4c0855539ec01d475949b10cc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-fix-update-tool-selection/proposal.md",
+      "bytes": 1841,
+      "blob": "0b3d891cfc4191ce4f9f8851c4a9348476fd71d8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-fix-update-tool-selection/specs/cli-update/spec.md",
+      "bytes": 888,
+      "blob": "31684f4aa067a0ac7a8e98ae6f1261e09ab56d1f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-fix-update-tool-selection/tasks.md",
+      "bytes": 872,
+      "blob": "8e6cd01b569f980894e78d98e80c4c1965b52b64",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-improve-validate-error-messages/proposal.md",
+      "bytes": 1513,
+      "blob": "c2d44fc30c14430af5e5ac2de09ba412802691df",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-improve-validate-error-messages/specs/cli-validate/spec.md",
+      "bytes": 2711,
+      "blob": "7660b607db0dd07fc905d2956342da67dc8eb831",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-improve-validate-error-messages/tasks.md",
+      "bytes": 898,
+      "blob": "89e537c7f4bf999c1524f9b8cc8bdd1e1bbabe4e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-structured-spec-format/proposal.md",
+      "bytes": 1640,
+      "blob": "95c580e4daee61b67e9b17abac562c1720d07d0b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-structured-spec-format/specs/openspec-conventions/spec.md",
+      "bytes": 7359,
+      "blob": "fe087be7ecb80928631f7bce21e77ff6dabf0865",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-08-19-structured-spec-format/tasks.md",
+      "bytes": 909,
+      "blob": "02c2f4ec87a181ee9b6c37edc4baa64d0038978c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-12-add-view-dashboard-command/proposal.md",
+      "bytes": 1480,
+      "blob": "ca5cccb566f934babbc8cb34b4fedc546461c9a1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-12-add-view-dashboard-command/specs/cli-view/spec.md",
+      "bytes": 3461,
+      "blob": "deadeb20e9b2dbfba8525175ec50c7f4ec4e438f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-12-add-view-dashboard-command/tasks.md",
+      "bytes": 1866,
+      "blob": "e41c02c830ad8bb341bc3e70a77e8842b09b0785",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-agents-md-config/proposal.md",
+      "bytes": 2447,
+      "blob": "a54bc433e6100ae03b63ffc99f02430ebab747b2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-agents-md-config/specs/cli-init/spec.md",
+      "bytes": 2882,
+      "blob": "fdb4417e3c9ed8b6ea751414f30a054e978a74f7",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-agents-md-config/specs/cli-update/spec.md",
+      "bytes": 2058,
+      "blob": "be9d5ff850bd6accfa5695bce828718aa1182a82",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-agents-md-config/tasks.md",
+      "bytes": 1131,
+      "blob": "55400e84965e271354bf795e07e7d58f2bc3363b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-multi-agent-init/proposal.md",
+      "bytes": 2689,
+      "blob": "58a25e5387b24bbedf0238470426d2b8c6b36433",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-multi-agent-init/specs/cli-init/spec.md",
+      "bytes": 2839,
+      "blob": "4c14df1ce1e4a95636b19d80316d6ab703a4bc63",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-multi-agent-init/tasks.md",
+      "bytes": 914,
+      "blob": "aaa4d016d6d1b3301aa37fa46cc129b307af8667",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-slash-command-support/proposal.md",
+      "bytes": 7297,
+      "blob": "f11413a145051e88b8ec2bd9b429a1fec7234493",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-slash-command-support/specs/cli-init/spec.md",
+      "bytes": 1457,
+      "blob": "02fbdeee5a0ce3d55191d7fa5ade96492177d40a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-slash-command-support/specs/cli-update/spec.md",
+      "bytes": 1182,
+      "blob": "b92ce01eb41e9af07d89f135365e0ee34a486f04",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-add-slash-command-support/tasks.md",
+      "bytes": 1163,
+      "blob": "8bd00dc17c3d89ae998d90e4cbee91b5e41df3e2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-improve-cli-e2e-plan/proposal.md",
+      "bytes": 2341,
+      "blob": "418a661c1eb15495d4c283105d4d77b0a8821154",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-improve-cli-e2e-plan/tasks.md",
+      "bytes": 959,
+      "blob": "4a4ec43196071a124f9ae3b9e6c11968f8e440ff",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-improve-deterministic-tests/proposal.md",
+      "bytes": 3132,
+      "blob": "f497a9d1db0386ec73ea96b4aa12de7901ba6e2d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-improve-deterministic-tests/tasks.md",
+      "bytes": 1001,
+      "blob": "f4803189bc065bff8a72d3eee8bbde7c86a84d7d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-improve-init-onboarding/proposal.md",
+      "bytes": 1047,
+      "blob": "bbea65b4a1f4689bad09457ae5557643067f73b3",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-improve-init-onboarding/specs/cli-init/spec.md",
+      "bytes": 4120,
+      "blob": "def65978201635d5cd936cf7087f28ed5c1b7341",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-improve-init-onboarding/tasks.md",
+      "bytes": 725,
+      "blob": "e4d3eaf13ef2d78ba67f06df3b8ce7dfc22a3814",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-remove-diff-command/proposal.md",
+      "bytes": 3157,
+      "blob": "27cfaf59f6fe2c6226bae898798bdf992b3080ad",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-remove-diff-command/tasks.md",
+      "bytes": 1359,
+      "blob": "c6e078ac9362e7f28e2dba659c705e672dbefb54",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-sort-active-changes-by-progress/proposal.md",
+      "bytes": 1428,
+      "blob": "7dbfb21524895b1233f4429d65d6a05726663c17",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-sort-active-changes-by-progress/specs/cli-view/spec.md",
+      "bytes": 527,
+      "blob": "758798798d385b26ddee0cd622dbc62ce1fc5ddd",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-sort-active-changes-by-progress/tasks.md",
+      "bytes": 368,
+      "blob": "1ac9c24e96a58a5625ddddd3e83bb253ff25557f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-agent-file-name/proposal.md",
+      "bytes": 1110,
+      "blob": "365d6553658e14940fdadb17fbb646a2a8591429",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-agent-file-name/specs/cli-init/spec.md",
+      "bytes": 1483,
+      "blob": "e3ad473a43201afca878d47770e07e8bfcbe858f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-agent-file-name/specs/cli-update/spec.md",
+      "bytes": 852,
+      "blob": "32f7e28408cb5765e7f5efe1b9e62bb48a1ad9fe",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-agent-file-name/specs/openspec-conventions/spec.md",
+      "bytes": 1267,
+      "blob": "9844b70d0b7fc6827533cfa6ffb2f78e8107b701",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-agent-file-name/tasks.md",
+      "bytes": 804,
+      "blob": "f6a16d6397ccfc8f901d98e636d10b4d8fe7cb1f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-agent-instructions/design.md",
+      "bytes": 5249,
+      "blob": "3293b10d42aa8c612699f0154829497d52f43755",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-agent-instructions/proposal.md",
+      "bytes": 5884,
+      "blob": "0ac9e58bef01c8d80fb36e2e55c9896cd87b0459",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-agent-instructions/tasks.md",
+      "bytes": 3597,
+      "blob": "2afd4e72fe42aec2771fefd97d5214ce12297c95",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-markdown-parser-crlf/proposal.md",
+      "bytes": 1715,
+      "blob": "751673e9d4340c83856d96845fdffb5db4b44094",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-markdown-parser-crlf/specs/cli-validate/spec.md",
+      "bytes": 516,
+      "blob": "55d70865dae2d175b484be20ab9f3c53284427ef",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-09-29-update-markdown-parser-crlf/tasks.md",
+      "bytes": 737,
+      "blob": "1c56226117d8ba5b0c64d447988f2005ed94d76d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-codex-slash-command-support/proposal.md",
+      "bytes": 3519,
+      "blob": "8e2a1169b6fd27f0ab2a9c11301f4e73cebc4d42",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-codex-slash-command-support/specs/cli-init/spec.md",
+      "bytes": 4198,
+      "blob": "58b6c11ae93ca3fc8237074cf98584bc1753b694",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-codex-slash-command-support/specs/cli-update/spec.md",
+      "bytes": 2482,
+      "blob": "70ae8deabf87b9de3ac1b4e80478d2d7693bf18e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-codex-slash-command-support/tasks.md",
+      "bytes": 1941,
+      "blob": "d59c1450b82a14ac8483d0422227b529edbf156d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-github-copilot-prompts/proposal.md",
+      "bytes": 3286,
+      "blob": "02322a731eb80f4387009990671ab514b8fe8419",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-github-copilot-prompts/specs/cli-init/spec.md",
+      "bytes": 3683,
+      "blob": "57b10ee8efd11f8ab0a2639a96d7b56f5f5bfbf7",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-github-copilot-prompts/specs/cli-update/spec.md",
+      "bytes": 2908,
+      "blob": "fac612a7f6415100568626f3b6fd67fbaa20fef2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-github-copilot-prompts/tasks.md",
+      "bytes": 1935,
+      "blob": "553bc3746af6fce4683731e8e3d5bcb93af6ca43",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-kilocode-workflows/proposal.md",
+      "bytes": 1970,
+      "blob": "05703cdf438a5077bb86ab11ab5836428bf768b4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-kilocode-workflows/specs/cli-init/spec.md",
+      "bytes": 3027,
+      "blob": "e1304c2f887b3e2a105aacd390378c6b65155d68",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-kilocode-workflows/specs/cli-update/spec.md",
+      "bytes": 1512,
+      "blob": "5c3d16956f3c472fe78e66a7059e1e89869c5bcc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-kilocode-workflows/tasks.md",
+      "bytes": 1006,
+      "blob": "47e6add58e6846200e745a8be44e10747fc9756f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-non-interactive-init-options/proposal.md",
+      "bytes": 894,
+      "blob": "7ed7da92f9272cd4b5486e8c1ea1d87091ee714e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-non-interactive-init-options/specs/cli-init/spec.md",
+      "bytes": 2070,
+      "blob": "7e381983672268de814f7cba0ed686407bd1e5cd",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-non-interactive-init-options/tasks.md",
+      "bytes": 1173,
+      "blob": "8867fd403626643e497988c4a6a4a25033213d1e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-windsurf-workflows/proposal.md",
+      "bytes": 2104,
+      "blob": "412782ff8cb371fb8967c2707f109e9de06b6a19",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-windsurf-workflows/specs/cli-init/spec.md",
+      "bytes": 2942,
+      "blob": "ed25d05328a79abae22dd60523e8ce49aba2ed31",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-windsurf-workflows/specs/cli-update/spec.md",
+      "bytes": 1511,
+      "blob": "19cf90fa2e373994eedc418996f162dac73585eb",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-add-windsurf-workflows/tasks.md",
+      "bytes": 1250,
+      "blob": "5ff8a7e8474e07e10091f7209bad8761cdf24368",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-enhance-validation-error-messages/proposal.md",
+      "bytes": 957,
+      "blob": "aa954efc3fc7a3ca6bacc00723c2107a62679b08",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-enhance-validation-error-messages/specs/cli-validate/spec.md",
+      "bytes": 2403,
+      "blob": "4d55ecd82c164b8152b0dee0f9f363941e9acf6d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-enhance-validation-error-messages/tasks.md",
+      "bytes": 792,
+      "blob": "d8aec3ad9370c281e65f6b02be990b8ac9401a3b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-improve-agent-instruction-usability/proposal.md",
+      "bytes": 940,
+      "blob": "bbd17c2a1e8a1977d5d0e461424ee3d713bdbf54",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-improve-agent-instruction-usability/specs/docs-agent-instructions/spec.md",
+      "bytes": 2304,
+      "blob": "c2465fca7db97fa3030b6f9e4f2b2228f68c2613",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-improve-agent-instruction-usability/tasks.md",
+      "bytes": 723,
+      "blob": "18011c82941c34142a2251b890f44849ec3440d9",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-slim-root-agents-file/proposal.md",
+      "bytes": 1098,
+      "blob": "6b6fd44875cd70d19fbdffd2786df2e78cf282b1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-slim-root-agents-file/tasks.md",
+      "bytes": 815,
+      "blob": "331eb9b90bd9cad7110b95bb81496b1f17396e3e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-update-cli-init-enter-selection/proposal.md",
+      "bytes": 866,
+      "blob": "c16c0214c0ed8e82dea9dc91a13e7527d9562925",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-update-cli-init-enter-selection/specs/cli-init/spec.md",
+      "bytes": 918,
+      "blob": "330f367c070184ff34fe0bf0f6f8fcf404286619",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-update-cli-init-enter-selection/tasks.md",
+      "bytes": 380,
+      "blob": "973c44194d9159565543806f2a7c67cf0d4a54f5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-update-cli-init-root-agents/proposal.md",
+      "bytes": 1842,
+      "blob": "e1faf7d1fed57df134c38420e894d98ec7c554b7",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-update-cli-init-root-agents/specs/cli-init/spec.md",
+      "bytes": 2305,
+      "blob": "c01e4ce7d7e2f5151d93a4f57856ae6a0806fdad",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-update-cli-init-root-agents/specs/cli-update/spec.md",
+      "bytes": 697,
+      "blob": "6384ea9e9168f83619d12fe9fe59a41339923ecc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-update-cli-init-root-agents/tasks.md",
+      "bytes": 930,
+      "blob": "7d0c77e81646b55e41823a8239780432125b1f69",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-update-release-automation/proposal.md",
+      "bytes": 4441,
+      "blob": "1bd94bf6521bc0ea3e114f80a5a4559f69f7a430",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-14-update-release-automation/tasks.md",
+      "bytes": 1327,
+      "blob": "e217bbc3c513842b7167fdde4a984414ed6d5961",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-archive-command-arguments/proposal.md",
+      "bytes": 1316,
+      "blob": "a6f368617e23d17bea175d92e049706b8c9738e2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-archive-command-arguments/specs/cli-update/spec.md",
+      "bytes": 1988,
+      "blob": "f164153b08c7e48b450c4602f270ed8d1f6a91b6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-archive-command-arguments/tasks.md",
+      "bytes": 867,
+      "blob": "0a4d3096188c7f0631d9f5f788b62ffd42d95e10",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-cline-support/proposal.md",
+      "bytes": 723,
+      "blob": "b2fdd5aa772f4f42e1c46c88bffd9413e561ddcb",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-cline-support/specs/cli-init/spec.md",
+      "bytes": 6047,
+      "blob": "c33382fc5f4a8f0b0c712aeec4a22d237b68a36c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-cline-support/tasks.md",
+      "bytes": 959,
+      "blob": "6e7bfe97eb7e5e38320bca4f09f4d1e4fd728106",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-crush-support/proposal.md",
+      "bytes": 611,
+      "blob": "e4936527ad1dba7ac6d7d9e07b8046a2485023e9",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-crush-support/specs/cli-init/spec.md",
+      "bytes": 5096,
+      "blob": "f5caf355d5418c11b4f9dc7c855e176654c868ba",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-crush-support/tasks.md",
+      "bytes": 448,
+      "blob": "cd25fb70ce25dd8f3c7c6d4cbbbb3ea0da7682a2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-factory-slash-commands/proposal.md",
+      "bytes": 1010,
+      "blob": "2d09c1fc4d1aa080e52b8bee705ce6f0d8f9b6af",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-factory-slash-commands/specs/cli-init/spec.md",
+      "bytes": 4326,
+      "blob": "628797b3212846524630c3279fc262ed68211fde",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-factory-slash-commands/specs/cli-update/spec.md",
+      "bytes": 3492,
+      "blob": "bfa2885169d2979eaf815fd7488711ec63268e90",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-10-22-add-factory-slash-commands/tasks.md",
+      "bytes": 858,
+      "blob": "886bb11a99eca30bf8a655ba59dd3051b74b4d8b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-11-06-add-shell-completions/design.md",
+      "bytes": 19524,
+      "blob": "4dac3e5dc5ae4628ab68dbd6b5be53c24dac57cf",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-11-06-add-shell-completions/proposal.md",
+      "bytes": 2083,
+      "blob": "198b0bd77607ae76276cec10d45391a6e2ec277e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-11-06-add-shell-completions/specs/cli-completion/spec.md",
+      "bytes": 13109,
+      "blob": "a531899232862ec704afc94261f75b5f6545d9ae",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-11-06-add-shell-completions/tasks.md",
+      "bytes": 5182,
+      "blob": "84589567a2141a0d87b1676da1a64993a20cc702",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-20-add-global-config-dir/design.md",
+      "bytes": 3164,
+      "blob": "3f6ec5be2608d479f78d5d6d2b7fc487f8259058",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-20-add-global-config-dir/proposal.md",
+      "bytes": 993,
+      "blob": "35cc14b564e2d28d4e6415064f10d5b25579d522",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-20-add-global-config-dir/specs/global-config/spec.md",
+      "bytes": 3395,
+      "blob": "87e0106d19a89561c823ea8630faa85d5a988c8f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-20-add-global-config-dir/tasks.md",
+      "bytes": 1170,
+      "blob": "240d5e88ad90f6d66d48657912a3f7fb1ab042fa",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-21-add-config-command/design.md",
+      "bytes": 2832,
+      "blob": "8d0703f7fd1a0d76699368dd049b182ba60e8f10",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-21-add-config-command/proposal.md",
+      "bytes": 2256,
+      "blob": "5a8056f34f95ed48ecdf87568603bbc308d301e9",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-21-add-config-command/specs/cli-config/spec.md",
+      "bytes": 6974,
+      "blob": "a856ecf5cd3abeddaed42284d8244ea21e6f0be2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-21-add-config-command/tasks.md",
+      "bytes": 1178,
+      "blob": "572e70e364d20ebe041ea64ca3c88f28acc1f160",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-23-extend-shell-completions/proposal.md",
+      "bytes": 750,
+      "blob": "dc0f3031d0aa8429ef7b8282c5c2920ad2d29cd1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-23-extend-shell-completions/specs/cli-completion/spec.md",
+      "bytes": 15720,
+      "blob": "029e23470bba12c96fd40b843d7d250e6ea303f7",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-23-extend-shell-completions/tasks.md",
+      "bytes": 3005,
+      "blob": "7fd5873d24894a3ca9c31929aee7ef11fa5bd5e8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-24-add-artifact-graph-core/design.md",
+      "bytes": 7433,
+      "blob": "0c1d49a00f157fe5dca087bdf39907dcd744f062",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-24-add-artifact-graph-core/proposal.md",
+      "bytes": 951,
+      "blob": "393d3311547e0d6272ca59bf6c39d3b96d7c94c6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-24-add-artifact-graph-core/specs/artifact-graph/spec.md",
+      "bytes": 4107,
+      "blob": "bc5898f5a7bb91ebc162fa87115b1206934eb6c9",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-24-add-artifact-graph-core/tasks.md",
+      "bytes": 3882,
+      "blob": "125f186cb8a080c55cf70169ae56cac54bdd0ea8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-25-add-change-manager/design.md",
+      "bytes": 2143,
+      "blob": "12e835141107cb05f4968bc137f548619b2a2ee6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-25-add-change-manager/proposal.md",
+      "bytes": 1267,
+      "blob": "047d46db6d3d45684fb167734eb1c879a4b00631",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-25-add-change-manager/specs/change-creation/spec.md",
+      "bytes": 2591,
+      "blob": "447bf78b0e187440dbf21c616403993ef83819bb",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-25-add-change-manager/tasks.md",
+      "bytes": 1210,
+      "blob": "d07177cd4ba3cd035fb6cbc1be5846a30316fb0c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-add-artifact-workflow-cli/design.md",
+      "bytes": 3473,
+      "blob": "ae7616fd02f24baaa755eeae055effaafc348f50",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-add-artifact-workflow-cli/proposal.md",
+      "bytes": 1689,
+      "blob": "93e54038987f3de40864aa5b9bfeb3cb0f2a586f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-add-artifact-workflow-cli/specs/cli-artifact-workflow/spec.md",
+      "bytes": 6358,
+      "blob": "dbf5d3d2d17b8205910d459aa7f460c04a5358d1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-add-artifact-workflow-cli/tasks.md",
+      "bytes": 1755,
+      "blob": "f1a3d4a17ed37190fc20366e3dc3bb4424221efc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-add-instruction-loader/design.md",
+      "bytes": 4122,
+      "blob": "332f2db48354adef7ad4f1c5d485e5267cc7db65",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-add-instruction-loader/proposal.md",
+      "bytes": 895,
+      "blob": "0112fb3b1c1bbfbf2ae29eb424e682796316ec88",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-add-instruction-loader/specs/instruction-loader/spec.md",
+      "bytes": 2807,
+      "blob": "7dbe61d55b2a0eeada94f41beb7ea423a4f0188d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-add-instruction-loader/tasks.md",
+      "bytes": 654,
+      "blob": "a4dbc3ac225b79543952b7d8b70fb4b256e437a5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-restructure-schema-directories/design.md",
+      "bytes": 3421,
+      "blob": "f49cc692c0f0cd3a28366b6fc0ca528adf6c3a49",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-restructure-schema-directories/proposal.md",
+      "bytes": 956,
+      "blob": "47fe8719ffc04815d5b695564640a9a6cf201c2b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-restructure-schema-directories/specs/artifact-graph/spec.md",
+      "bytes": 2089,
+      "blob": "1568765d16a21f0a0fe0dc1983f59a40fac82faf",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-28-restructure-schema-directories/tasks.md",
+      "bytes": 1319,
+      "blob": "dd18908dcf8dc1c1b93105c0288ce13ea0a50ebf",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-29-unify-change-state-model/design.md",
+      "bytes": 4408,
+      "blob": "1ffe3b3663e340e63433859258c8a0e0d9f7273a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-29-unify-change-state-model/proposal.md",
+      "bytes": 3745,
+      "blob": "37753adb052328c5746a6961f74a3d4d1bd182c4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-29-unify-change-state-model/specs/cli-artifact-workflow/spec.md",
+      "bytes": 4051,
+      "blob": "72270a5a676db433b5fa302857c095bfa25d3ed5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-29-unify-change-state-model/specs/cli-view/spec.md",
+      "bytes": 2033,
+      "blob": "40f6f7b413c5872f9332988d369a434a19f2a41a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-29-unify-change-state-model/tasks.md",
+      "bytes": 1234,
+      "blob": "d956b98e3e21fde4af8c02f817ec2c4962808414",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-30-add-antigravity-support/proposal.md",
+      "bytes": 1055,
+      "blob": "6ca49b453e3618a44a9e381cd99293c8e3d2dd58",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-30-add-antigravity-support/specs/cli-init/spec.md",
+      "bytes": 8479,
+      "blob": "5994b8f1e5ae8045179aba848da3b609a1ef69cc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-30-add-antigravity-support/specs/cli-update/spec.md",
+      "bytes": 6177,
+      "blob": "641688ec9584d6d90fdc9547c2115c2a365f1d36",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-30-add-antigravity-support/tasks.md",
+      "bytes": 1228,
+      "blob": "e58d7b020e4cd311211e8a79cd2c9b2843bc9aa8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-30-fix-cline-workflows-implementation/proposal.md",
+      "bytes": 1015,
+      "blob": "1d26b19165aa9bd4ad98ca4958f76005ddba189e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-30-fix-cline-workflows-implementation/specs/cli-init/spec.md",
+      "bytes": 8509,
+      "blob": "06951acb0bca8654377575b7a3937018f2c487d3",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-30-fix-cline-workflows-implementation/specs/cli-update/spec.md",
+      "bytes": 6187,
+      "blob": "2a49df1671294ef4dfc7b2de9e93107a826b682f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2025-12-30-fix-cline-workflows-implementation/tasks.md",
+      "bytes": 682,
+      "blob": "a023f820c6d73d79c4fcde6f28107cca1ed31f4f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-agent-schema-selection/proposal.md",
+      "bytes": 1174,
+      "blob": "97a2fe0237e29c0133f4f3d1e574491909966146",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-agent-schema-selection/tasks.md",
+      "bytes": 1292,
+      "blob": "6ee5eb44410b055f3f33f2153b54e8f62e0387c8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-per-change-schema-metadata/design.md",
+      "bytes": 4316,
+      "blob": "58671ff1215bafceb11a73ffca6f58ae0cec5bb2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-per-change-schema-metadata/proposal.md",
+      "bytes": 1500,
+      "blob": "524de584a11945ae918b73671f95ef528c88de70",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-per-change-schema-metadata/specs/cli-artifact-workflow/spec.md",
+      "bytes": 3590,
+      "blob": "a6f1db5bcab58f188bdafaf6e03fb64c912b9dc2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-per-change-schema-metadata/tasks.md",
+      "bytes": 1228,
+      "blob": "585313116bc05c51de49f785eca5d2e20dc3ef34",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-specs-apply-command/design.md",
+      "bytes": 3014,
+      "blob": "a3b255933464ff43e5b83c40882474f3ccc310f4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-specs-apply-command/proposal.md",
+      "bytes": 1506,
+      "blob": "22fccb65519b4efced7e72e5533c6a227257c457",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-specs-apply-command/specs/specs-sync-skill/spec.md",
+      "bytes": 2835,
+      "blob": "084b3f1cc71931ecac89c3b65db46423846043e2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-add-specs-apply-command/tasks.md",
+      "bytes": 1529,
+      "blob": "7af3bb04a57c4633fb2cfb6b6a5ab2956cf667d5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-make-apply-instructions-schema-aware/proposal.md",
+      "bytes": 4499,
+      "blob": "b9c86eda326998f4eb7626fb6a4abbabd7b84997",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-make-apply-instructions-schema-aware/specs/cli-artifact-workflow/spec.md",
+      "bytes": 2325,
+      "blob": "c1ac2472c7db76ba74aba51bb2f7f9e93d7680e6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-make-apply-instructions-schema-aware/tasks.md",
+      "bytes": 1312,
+      "blob": "29408bd91dab444fa42b57670807c048fa8fcb49",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-opsx-archive-command/design.md",
+      "bytes": 4360,
+      "blob": "7e01aea7cff3c719a4086f221cedb885dac1ba61",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-opsx-archive-command/proposal.md",
+      "bytes": 1584,
+      "blob": "263faaee251e4a80ad4438008848a32e6562bc5f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-opsx-archive-command/specs/opsx-archive-skill/spec.md",
+      "bytes": 4069,
+      "blob": "59891c6e54b27305dbcd1f0024a60e3347a23b48",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-06-opsx-archive-command/tasks.md",
+      "bytes": 1174,
+      "blob": "2b1582ab58270b4df0b2b910182ae6f25ccbbf55",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-07-add-nix-flake-support/design.md",
+      "bytes": 3866,
+      "blob": "ec4cba3b795f575048734ab684bd8dbda2f248e6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-07-add-nix-flake-support/proposal.md",
+      "bytes": 1137,
+      "blob": "77cb3973cd7eff2c43bea07ffa7a42a11505e123",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-07-add-nix-flake-support/specs/nix-flake-support/spec.md",
+      "bytes": 3068,
+      "blob": "8672490352f352464b93100fb8ce11764373e280",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-07-add-nix-flake-support/tasks.md",
+      "bytes": 1998,
+      "blob": "190d9ec4bdfd884e9e53c4cfae968f40f3b89da5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-add-flake-update-script/design.md",
+      "bytes": 3896,
+      "blob": "0cfb0d556dcd3fba360a3c8b56f1c8fb4d85ed0d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-add-flake-update-script/proposal.md",
+      "bytes": 982,
+      "blob": "a81b10db1fd19983daba6c72d43f3e37aa40f1a9",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-add-flake-update-script/specs/flake-update-script/spec.md",
+      "bytes": 3393,
+      "blob": "891869ecb24b3bcbbca1074e5b2a897ab5b53a1b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-add-flake-update-script/tasks.md",
+      "bytes": 1750,
+      "blob": "b9788765658872b7d8d21a052613a0c8bf7d16d3",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-add-posthog-analytics/design.md",
+      "bytes": 5055,
+      "blob": "eb5b3496b4a9e52109d201ed0c0789d7412c8b99",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-add-posthog-analytics/proposal.md",
+      "bytes": 1476,
+      "blob": "6b026514413c3905f092c13b9c2254c44d08f859",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-add-posthog-analytics/specs/global-config/spec.md",
+      "bytes": 987,
+      "blob": "77782dc040c013eb168240cbed17f3dac0a3281a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-add-posthog-analytics/specs/telemetry/spec.md",
+      "bytes": 4988,
+      "blob": "c47176fc7d793a8d3003d622a8d5954f72ac65b5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-add-posthog-analytics/tasks.md",
+      "bytes": 1988,
+      "blob": "972ffe9f54a13e9037663913b8398acb32f26a35",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-fix-codebuddy-frontmatter-fields/proposal.md",
+      "bytes": 1019,
+      "blob": "c4d56db3edb5b65dd4cf4185d6c322869bcb6e77",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-fix-codebuddy-frontmatter-fields/specs/cli-init/spec.md",
+      "bytes": 5910,
+      "blob": "50bfbc0cf0fecad36207849ddbdec5bf4d30d4a6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-fix-codebuddy-frontmatter-fields/specs/cli-update/spec.md",
+      "bytes": 3773,
+      "blob": "6b6f39d416b2bb9bf6e74e8c503eb2eeae11c9fd",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-09-fix-codebuddy-frontmatter-fields/tasks.md",
+      "bytes": 360,
+      "blob": "e45285fefabbf73a139b917043df68744857d53f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-15-add-nix-ci-validation/design.md",
+      "bytes": 8402,
+      "blob": "25cd6d2b6a91b676a5e26cca1d094243a7366cb4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-15-add-nix-ci-validation/proposal.md",
+      "bytes": 1013,
+      "blob": "c53b0e3ff24d9f1a1a2bb5cf93920dc8b369cb83",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-15-add-nix-ci-validation/specs/ci-nix-validation/spec.md",
+      "bytes": 3919,
+      "blob": "4bda1b8f40bb95bcc511aae646fdc76bbc3e089b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-15-add-nix-ci-validation/tasks.md",
+      "bytes": 2160,
+      "blob": "e1e759b589a40e05a780f5489a36275bcca447d1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-30-opencode-command-references/README.md",
+      "bytes": 99,
+      "blob": "db379ceebbe1986ce736f74e0c542256b52a8994",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-30-opencode-command-references/design.md",
+      "bytes": 3089,
+      "blob": "2bd9506eee690b1f24079c0444429475c94efce4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-30-opencode-command-references/proposal.md",
+      "bytes": 1539,
+      "blob": "d2f7742ab89b04f01098898f9b5c146ddfe001f9",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-30-opencode-command-references/specs/no-changes.md",
+      "bytes": 268,
+      "blob": "5a671a8e4462010d04d3345dcfb720874c87f07b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-01-30-opencode-command-references/tasks.md",
+      "bytes": 1454,
+      "blob": "56fa3a2f3e72612da830830ea5e46cdca3a63c1a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-feedback-command/proposal.md",
+      "bytes": 1020,
+      "blob": "c91a7ed0e8527347c915aec62914a1ceaeb66526",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-feedback-command/specs/cli-feedback/spec.md",
+      "bytes": 7087,
+      "blob": "1137e85dc55fbda70209bb4bba1950f2619d9707",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-feedback-command/tasks.md",
+      "bytes": 1372,
+      "blob": "e8c7a6c75a130ebb28e4f565c1f03f2de1c45f64",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-opsx-onboard-skill/design.md",
+      "bytes": 4889,
+      "blob": "505f94e9cc1944b2a8eb2b24cd92c1b800d1a207",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-opsx-onboard-skill/proposal.md",
+      "bytes": 1521,
+      "blob": "b280cc2de78a92f47a55b892936913cadacc52cf",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-opsx-onboard-skill/specs/opsx-onboard-skill/spec.md",
+      "bytes": 6269,
+      "blob": "ffb44743c37b81e840c2e0aebfc18b78b856573c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-opsx-onboard-skill/tasks.md",
+      "bytes": 1470,
+      "blob": "7671b329115df9093f04134d023f3b4f7534d905",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-verify-skill/design.md",
+      "bytes": 3600,
+      "blob": "523438e58826850e5edf25532b1fec813b7d3525",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-verify-skill/proposal.md",
+      "bytes": 2051,
+      "blob": "00f4919868e60f37f54050228e95b69e826c3a1a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-verify-skill/specs/opsx-verify-skill/spec.md",
+      "bytes": 6933,
+      "blob": "361fa4cefb1a44dc01ed6d3e6b2c44dfcc023450",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-add-verify-skill/tasks.md",
+      "bytes": 656,
+      "blob": "e7b591587e65e6611b58118890a813404be1002d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-merge-init-experimental/design.md",
+      "bytes": 9041,
+      "blob": "3701e3c2b642022b3f8b58c2df6fc201056e56e1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-merge-init-experimental/proposal.md",
+      "bytes": 2164,
+      "blob": "c7d25daddaea4370c6ab66a6a5ef29019f12fa63",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-merge-init-experimental/specs/cli-init/spec.md",
+      "bytes": 6210,
+      "blob": "db26a35dc096b82199aefe7675befc69e5271ee1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-merge-init-experimental/specs/legacy-cleanup/spec.md",
+      "bytes": 5733,
+      "blob": "97eff6fdbc3e81e64dfcfa8322f583b7c49f9a80",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-merge-init-experimental/tasks.md",
+      "bytes": 3728,
+      "blob": "c79e25d24a708bcae0726dbe898d0ab5a3a091bc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-multi-provider-skill-generation/design.md",
+      "bytes": 6431,
+      "blob": "c870aeae19dbec140a7e5617b9d59e60aca6c684",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-multi-provider-skill-generation/proposal.md",
+      "bytes": 2011,
+      "blob": "930c948c989a89aff35b6ec75c70d74004f606b4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-multi-provider-skill-generation/specs/ai-tool-paths/spec.md",
+      "bytes": 2101,
+      "blob": "7a0ded86828e0b58a1d45fd52eb8f2372ce3d9b7",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-multi-provider-skill-generation/specs/cli-artifact-workflow/spec.md",
+      "bytes": 2144,
+      "blob": "45d4850898b7c5ef8ae6820c4c26ec201e0b5690",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-multi-provider-skill-generation/specs/command-generation/spec.md",
+      "bytes": 3765,
+      "blob": "26e8602c1f7d8db0e0aaf645cb5bcd4f1733c169",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-multi-provider-skill-generation/tasks.md",
+      "bytes": 2823,
+      "blob": "3732f15d358e4b4b3a5dbcb560c8baf08fe739fc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-config/design.md",
+      "bytes": 23418,
+      "blob": "45e4a075db458dda15f4c9a2e2c1544d12b30c99",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-config/proposal.md",
+      "bytes": 29723,
+      "blob": "bd54915cd32f90c24fc78990b13f84ae3960a40e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-config/specs/config-loading/spec.md",
+      "bytes": 5249,
+      "blob": "cecf93c9dbe410f256a5f487ad65fe4692404206",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-config/specs/context-injection/spec.md",
+      "bytes": 2202,
+      "blob": "101e805d753c22c7808ddccd110ce2edad3ec771",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-config/specs/rules-injection/spec.md",
+      "bytes": 4567,
+      "blob": "7f7671817288af8313d7a7bb44d59bb138c8a19e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-config/specs/schema-resolution/spec.md",
+      "bytes": 4012,
+      "blob": "ed93c4c5bc43e2eabcdd8bc67dd700eede0abc39",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-config/tasks.md",
+      "bytes": 5037,
+      "blob": "540bc7ed9af2cbdadef00d10a55508a9970dc74f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-local-schemas/design.md",
+      "bytes": 5480,
+      "blob": "3c0dae684875de058415626210bc2387d43ed323",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-local-schemas/proposal.md",
+      "bytes": 4889,
+      "blob": "6d5ff3c52f6007cb6c45a8c4a02804d0af403bc1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-local-schemas/specs/schema-resolution/spec.md",
+      "bytes": 4617,
+      "blob": "201afc238e3c804509b255c217ef9b9f9866ca4c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-project-local-schemas/tasks.md",
+      "bytes": 1339,
+      "blob": "0a200956f3fb99e2a9bd6bf6545737d4ba27a2d1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-schema-management-cli/design.md",
+      "bytes": 6100,
+      "blob": "b7519e5dd4db3a077966e769d33e8e30408bb544",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-schema-management-cli/proposal.md",
+      "bytes": 2771,
+      "blob": "efa2c0920a394af6764df32238279f60e8a77ce7",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-schema-management-cli/specs/schema-fork-command/spec.md",
+      "bytes": 3284,
+      "blob": "3969b666a98ad01bce7a24c49e588af58a47a9b4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-schema-management-cli/specs/schema-init-command/spec.md",
+      "bytes": 3629,
+      "blob": "8a811fca2778f59ae9f988e776aed921cabed0e9",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-schema-management-cli/specs/schema-validate-command/spec.md",
+      "bytes": 4035,
+      "blob": "977fdfac8ec6fdd2f950fc4270110871b979f4e9",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-schema-management-cli/specs/schema-which-command/spec.md",
+      "bytes": 2886,
+      "blob": "3a3088bd8532c149a80b23a6b3edf1f7ed107723",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-02-17-schema-management-cli/tasks.md",
+      "bytes": 3694,
+      "blob": "6933ee0f87119ab4f042f6612e78c841546008e3",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-04-23-add-kimi-cli-skills-only-support/README.md",
+      "bytes": 107,
+      "blob": "335f01ef7469e4f0251199797336277e4ccafd0e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-04-23-add-kimi-cli-skills-only-support/design.md",
+      "bytes": 3622,
+      "blob": "f8827390e1d64b84f27e327dc2d70f1257f169b1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-04-23-add-kimi-cli-skills-only-support/proposal.md",
+      "bytes": 1968,
+      "blob": "f2f447ee3c5bc5eb4908f11de3f6ec5c2c216787",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-04-23-add-kimi-cli-skills-only-support/specs/ai-tool-paths/spec.md",
+      "bytes": 340,
+      "blob": "e981874b47a078298388d0c1bbb9e83ab6f744d4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-04-23-add-kimi-cli-skills-only-support/specs/cli-init/spec.md",
+      "bytes": 1527,
+      "blob": "193ff116a6730d3c0de19785b6ccd4f63b393094",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-04-23-add-kimi-cli-skills-only-support/tasks.md",
+      "bytes": 776,
+      "blob": "10a71dfb204e292f88cd4fa666adf2d3c839ac1a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-04-workspace-foundation/design.md",
+      "bytes": 8019,
+      "blob": "be148e8f204523f8abd862d0e8d667da88aa87a5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-04-workspace-foundation/proposal.md",
+      "bytes": 7490,
+      "blob": "ba788656e5dffb31a04d4a1bfaaaa1101b9e6952",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-04-workspace-foundation/specs/openspec-conventions/spec.md",
+      "bytes": 1734,
+      "blob": "2662fdc24c574da36dcfd9281d5b7698d561a409",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-04-workspace-foundation/specs/workspace-foundation/spec.md",
+      "bytes": 10819,
+      "blob": "2a1373ce360fc47d783a49a13e32f2ebd2a4379a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-04-workspace-foundation/tasks.md",
+      "bytes": 3945,
+      "blob": "551289431b9a1598c60d657c4d339ed23ec3ee13",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-create-and-register-repos/design.md",
+      "bytes": 14561,
+      "blob": "a1a4ae15c9ed729e063e434cf53b69cec6c28108",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-create-and-register-repos/proposal.md",
+      "bytes": 8009,
+      "blob": "79102b9437c8a55a08eeb4b604149f0408d1ee69",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-create-and-register-repos/specs/cli-artifact-workflow/spec.md",
+      "bytes": 1214,
+      "blob": "c2555ca00cb7dc9b1da5f98363b7fe4369b5622e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-create-and-register-repos/specs/workspace-foundation/spec.md",
+      "bytes": 1939,
+      "blob": "e93d993b82a2ac4c9df6f2f2d5a620f37069e855",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-create-and-register-repos/specs/workspace-links/spec.md",
+      "bytes": 19266,
+      "blob": "83e6d608cdaa385f59afa7854270a34f519c7de3",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-create-and-register-repos/tasks.md",
+      "bytes": 7832,
+      "blob": "12372706eb353f50043a9d5de5476a2798da02fe",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-open-agent-context/design.md",
+      "bytes": 12495,
+      "blob": "4934cebb3e8e6feb4981b47beb951d7dfcf0166a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-open-agent-context/proposal.md",
+      "bytes": 3340,
+      "blob": "dd5358b680d24a560238fb39e8943c8bf6c1a742",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-open-agent-context/specs/workspace-foundation/spec.md",
+      "bytes": 4220,
+      "blob": "3dfce21174437252d1ee227cafddd094567f365e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-open-agent-context/specs/workspace-open/spec.md",
+      "bytes": 10506,
+      "blob": "fc3e565aa3b08a632970434f240f98bf09503af4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-06-workspace-open-agent-context/tasks.md",
+      "bytes": 5858,
+      "blob": "497d63d8548993a43feaf433f4ba7de182b61906",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/design.md",
+      "bytes": 23575,
+      "blob": "7a297ed0d0b363830860b56c2911f7f95415b084",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/proposal.md",
+      "bytes": 5276,
+      "blob": "6f6442d84a46673de998b98ea5b586eef2250ba8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/specs/artifact-graph/spec.md",
+      "bytes": 2375,
+      "blob": "84b44f39d18f069bb41bc8e941795112e473b691",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/specs/change-creation/spec.md",
+      "bytes": 2387,
+      "blob": "b0191e073a9800cc3e6eb8b574b2afb3e54bc771",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/specs/cli-artifact-workflow/spec.md",
+      "bytes": 5858,
+      "blob": "5a1c912329d4a9d4b7d82ccf05825e7a3fbe8a2a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/specs/cli-config/spec.md",
+      "bytes": 3542,
+      "blob": "35695714636a592b82c7d2de80bda58613fe5892",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/specs/cli-update/spec.md",
+      "bytes": 1105,
+      "blob": "71b23422530357fe70f3ba0bc9a3d1169ed3b0cb",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/specs/openspec-conventions/spec.md",
+      "bytes": 1923,
+      "blob": "a18fc9ea5620ddc3ac3689a0af961cc1888da5ba",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/specs/schema-resolution/spec.md",
+      "bytes": 1271,
+      "blob": "434d1d07fd9c55da9995cf5a8ec4a7df4f320357",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/specs/workspace-change-planning/spec.md",
+      "bytes": 4068,
+      "blob": "2fa8525331eabfd52900b7e64cb0cb66cdcfa908",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/specs/workspace-links/spec.md",
+      "bytes": 9120,
+      "blob": "4e050dd9ec193d9dfa72e7ed6b097676b17fafd8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-05-14-workspace-change-planning/tasks.md",
+      "bytes": 13035,
+      "blob": "6710c2d2c464e8210c91c9330c5ffdca6f6d57db",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-07-11-add-grok-build-skills-only-support/design.md",
+      "bytes": 5138,
+      "blob": "54aed8cd8ffed2293071d95e1e5f670054472b7a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-07-11-add-grok-build-skills-only-support/proposal.md",
+      "bytes": 2094,
+      "blob": "e2abb22e6536868e1fa0e296ccb1ce0b20095b01",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-07-11-add-grok-build-skills-only-support/specs/ai-tool-paths/spec.md",
+      "bytes": 1007,
+      "blob": "903b2b15c6375b20327bed13901f6febb892c6d6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-07-11-add-grok-build-skills-only-support/specs/cli-init/spec.md",
+      "bytes": 1816,
+      "blob": "6177784f9d75c7a10485f257c0a56ef117450afe",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-07-11-add-grok-build-skills-only-support/tasks.md",
+      "bytes": 1422,
+      "blob": "332ddb5b6caaa184f1753a349824e1ba0830ea14",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-07-28-fix-schema-init-force-validation-order/design.md",
+      "bytes": 3880,
+      "blob": "c916fa64617c16916c2096806cdf3e5747f18902",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-07-28-fix-schema-init-force-validation-order/proposal.md",
+      "bytes": 1530,
+      "blob": "81645c6fee8eaf83c34c6d68a0803dd6e897bad5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-07-28-fix-schema-init-force-validation-order/specs/schema-init-command/spec.md",
+      "bytes": 1393,
+      "blob": "819ed0785c6509f6df5688ade7f4d345fd7ac0b8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-07-28-fix-schema-init-force-validation-order/tasks.md",
+      "bytes": 1593,
+      "blob": "6546729c5c74cfeb880b8cdf5c674de22dbe7100",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-08-15-add-dsh-support/design.md",
+      "bytes": 6831,
+      "blob": "1cdc211fd50417287cbb5bb2b01d73294866f7db",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-08-15-add-dsh-support/proposal.md",
+      "bytes": 1894,
+      "blob": "1b4b65c61e5025d9dfbeb22311f67d20ec3dfc26",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-08-15-add-dsh-support/specs/ai-tool-paths/spec.md",
+      "bytes": 1728,
+      "blob": "5203da94408ea2d53c175764c1087f8aad1acf1f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-08-15-add-dsh-support/tasks.md",
+      "bytes": 2897,
+      "blob": "0e7cc4bd9a6b07b73608f782417410080df8f944",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-amp-support/proposal.md",
+      "bytes": 1240,
+      "blob": "67b68da3c85839a0d2247b6402aeb9503bccb89f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-amp-support/specs/ai-tool-paths/spec.md",
+      "bytes": 1112,
+      "blob": "9257397bceb415e76a146efd34668b670acde613",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-amp-support/tasks.md",
+      "bytes": 692,
+      "blob": "813154ac9b2111ffe3f1f5dfc6031d770ff4f99c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-devin-desktop-support/proposal.md",
+      "bytes": 3383,
+      "blob": "e94310af23c6d2d50b16599af6f41a300a6d670b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-devin-desktop-support/specs/ai-tool-paths/spec.md",
+      "bytes": 7419,
+      "blob": "6b9b0d4a4d6a75af31887dd4e34bc8cbcb8dc5e0",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-devin-desktop-support/specs/cli-init/spec.md",
+      "bytes": 4086,
+      "blob": "6dcfab3d5c78d0d03bf03f0b8c76ce58c813ca30",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-devin-desktop-support/specs/cli-update/spec.md",
+      "bytes": 8126,
+      "blob": "04d35c6c437daf87a84be1910da55bdee6144be2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-devin-desktop-support/specs/command-generation/spec.md",
+      "bytes": 2697,
+      "blob": "5c0c1a5f933ef897e3fa9df232a05e71e7f37c2e",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-devin-desktop-support/tasks.md",
+      "bytes": 4111,
+      "blob": "c80e2e3280febb61dfb88c6a077b87e8898c506b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-init-agents-target/proposal.md",
+      "bytes": 2055,
+      "blob": "44d6fb57e6570e36fd2d2060387933b273b38b8f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-init-agents-target/specs/ai-tool-paths/spec.md",
+      "bytes": 849,
+      "blob": "53c86cbc115b162cb9e04e82be3652327cd4be4e",
+      "role": "archive",
+      "selection": "excerpt"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-init-agents-target/specs/cli-init/spec.md",
+      "bytes": 907,
+      "blob": "d053495c9b1ed7ec59c38f5c22e431bc2fa9ab11",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-init-agents-target/tasks.md",
+      "bytes": 1057,
+      "blob": "ad27c7436315c41126712d1252d84410525bf8cf",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-skill-cli-auto-approval/proposal.md",
+      "bytes": 2609,
+      "blob": "5b00f40eade0e5dfbdc1e435f68edee6d8a065e4",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-skill-cli-auto-approval/specs/cli-init/spec.md",
+      "bytes": 1271,
+      "blob": "750194870eae180adc185ffe0cca8f7b9d1e47cd",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-skill-cli-auto-approval/specs/command-generation/spec.md",
+      "bytes": 2288,
+      "blob": "9ee5a90023b4d0080bb534e18dd64d73ae523ca0",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-skill-cli-auto-approval/tasks.md",
+      "bytes": 1050,
+      "blob": "8650e3c50aa8c1e172364c83b8af3559a519a0bb",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-status-next-step/proposal.md",
+      "bytes": 2105,
+      "blob": "3b07aa2173ab6c7295d8630cb96011b3b90a53ed",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-status-next-step/specs/cli-artifact-workflow/spec.md",
+      "bytes": 2320,
+      "blob": "27447ef6cdbd3e3c97f8ac1af61e9495e07f2e70",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-status-next-step/tasks.md",
+      "bytes": 1014,
+      "blob": "507b923cad865f2486e6acb82c09084a763ba53a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-update-workflow/design.md",
+      "bytes": 13967,
+      "blob": "f49b105551c31e271a186eaea1fe3bc7a3989269",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-update-workflow/proposal.md",
+      "bytes": 8187,
+      "blob": "4bfc506bf852827f3580b5db9b2f9ac8afdd329b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-update-workflow/specs/opsx-update-skill/spec.md",
+      "bytes": 8881,
+      "blob": "212c6932c7bc2bd194cea09e84353578e9ba2ceb",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-update-workflow/tasks.md",
+      "bytes": 3498,
+      "blob": "c56308f0c78af59b1b32d0eb09482ff4b59e63fc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-validation-findings-report/design.md",
+      "bytes": 14530,
+      "blob": "65466ed97c04ea4f42d1b489579e86c6084b9f15",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-validation-findings-report/proposal.md",
+      "bytes": 2815,
+      "blob": "7369cef9c7a98d687225da93a8c2aeb3aa22f240",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-validation-findings-report/specs/cli-validate/spec.md",
+      "bytes": 15308,
+      "blob": "e52e9e9b0d1634b8817bd6d308d2aa2f13e5d252",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-validation-findings-report/tasks.md",
+      "bytes": 5872,
+      "blob": "646f10b34fdc0d87d82d59215304e7000f4b1090",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-version-command/design.md",
+      "bytes": 7664,
+      "blob": "0f6b1436e61278db45dfbd1c159b32c1c562ed37",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-version-command/proposal.md",
+      "bytes": 2087,
+      "blob": "96f7f6722a82b3b619821f05c2470f8fc2a97a5d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-version-command/specs/cli-version/spec.md",
+      "bytes": 5212,
+      "blob": "255f5145ed78f3153ede4bccc10199b347fd9704",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-add-version-command/tasks.md",
+      "bytes": 2110,
+      "blob": "a381d905542684a10e616e3d01e283ad559b0f8a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/design.md",
+      "bytes": 15171,
+      "blob": "ddf5bc4d3360eb876dc757112f050c39ec35c096",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/proposal.md",
+      "bytes": 7324,
+      "blob": "255bc36b01e36b5624bec147ece76164434211d1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/specs/cli-archive-instructions/spec.md",
+      "bytes": 2499,
+      "blob": "5682dccdce35c184c7ad19d4bc9b3a1674212613",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/specs/cli-artifact-workflow/spec.md",
+      "bytes": 1648,
+      "blob": "9093ebfbe54899f2b45df274b2629ded8019d526",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/specs/config-loading/spec.md",
+      "bytes": 1697,
+      "blob": "f9c32fb0c5a4263de9ba26d179eb5b8ea9f384b6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/specs/context-injection/spec.md",
+      "bytes": 2422,
+      "blob": "4be0cb9f7df2d7cd811aa601b7a1536f90220afa",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/specs/operation-guidance/spec.md",
+      "bytes": 3239,
+      "blob": "9c0e21f2ee4b0d98f5ba8907b0fa88b3b0ef5a67",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/specs/opsx-apply-skill/spec.md",
+      "bytes": 2665,
+      "blob": "0514456346623ed53aa6761bc5a39a03ca727fc1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/specs/opsx-archive-skill/spec.md",
+      "bytes": 6098,
+      "blob": "3a4268a2548a7ad12ca463b9a4f2e553097f2722",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/specs/opsx-bulk-archive-skill/spec.md",
+      "bytes": 4879,
+      "blob": "a326090a6a4d2dd1f0443742e3ec1b71e00120cf",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/specs/specs-sync-skill/spec.md",
+      "bytes": 2145,
+      "blob": "2b6c166f01283dc67434fa8dce27fc57ed8b8813",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-extend-config-injection-to-apply-archive/tasks.md",
+      "bytes": 6733,
+      "blob": "a8fe23ceceb977f4670bec6b861d56dd101bc406",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-feat-add-omp-tool-support/design.md",
+      "bytes": 4885,
+      "blob": "d5de2cad5a827cea3c1c586bdba9ea0f65b37074",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-feat-add-omp-tool-support/proposal.md",
+      "bytes": 2250,
+      "blob": "6bb5c80781e39b3c9c437beb14b303dd17f4f009",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-feat-add-omp-tool-support/specs/cli-init/spec.md",
+      "bytes": 915,
+      "blob": "82fe16cac5f0e4f4072089290f6a213a4718c0db",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-feat-add-omp-tool-support/specs/cli-update/spec.md",
+      "bytes": 837,
+      "blob": "2457ea6b47a6bbd83ade3d23349e8543a40f573f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-feat-add-omp-tool-support/specs/oh-my-pi-tool/spec.md",
+      "bytes": 3152,
+      "blob": "a7050e7a47d89d87e49051bdad4c0ca97a3f5444",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-feat-add-omp-tool-support/tasks.md",
+      "bytes": 2214,
+      "blob": "ea394c137e85a02daea9ece81fde1212a18778bb",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-archive-retirement-guidance/proposal.md",
+      "bytes": 2895,
+      "blob": "6da2dfac419aba94dc1ee11e8f775926f025df77",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-archive-retirement-guidance/specs/cli-archive/spec.md",
+      "bytes": 4699,
+      "blob": "a22182d47b89cd1bc7532d926a8b98ba42a78d17",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-archive-retirement-guidance/tasks.md",
+      "bytes": 739,
+      "blob": "c9863a1db0eb2229cdf86be55902b1276b3cbabd",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-cli-local-date-semantics/design.md",
+      "bytes": 3822,
+      "blob": "c8ee25e62cfc22f2294408b90a7730b8c6f09f4c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-cli-local-date-semantics/proposal.md",
+      "bytes": 1280,
+      "blob": "44eee1ffa638a7eabbdf3a0c67a7579a9978a84c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-cli-local-date-semantics/specs/change-creation/spec.md",
+      "bytes": 568,
+      "blob": "f606d30e9c9d37659e2ccfd565743707d290752d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-cli-local-date-semantics/specs/cli-archive/spec.md",
+      "bytes": 772,
+      "blob": "aa114e714681156797abaaf270c377cdc3e78ab2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-cli-local-date-semantics/tasks.md",
+      "bytes": 892,
+      "blob": "9bb6c7067edc9ec0e422706f7b1082840f97894f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-opencode-commands-directory/design.md",
+      "bytes": 3119,
+      "blob": "9be042ca8276a13e232b78a1112f300615890e02",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-opencode-commands-directory/proposal.md",
+      "bytes": 1214,
+      "blob": "ec41e01e562a1df7bcad082bba5c838457ca3244",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-opencode-commands-directory/specs/command-generation/spec.md",
+      "bytes": 3488,
+      "blob": "3109996be3d90e0447fed23b33107b9400b563fc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-opencode-commands-directory/tasks.md",
+      "bytes": 1002,
+      "blob": "bfe020764a16a1395372d09eed94b87784d52c55",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-schemas-root-selection/design.md",
+      "bytes": 6871,
+      "blob": "d3dafa37b5e924251f541f15aafff98f776aeb02",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-schemas-root-selection/proposal.md",
+      "bytes": 2466,
+      "blob": "7350e52560b6b1dd3bdba45e5980fe7c42bd3912",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-schemas-root-selection/specs/schema-resolution/spec.md",
+      "bytes": 4255,
+      "blob": "eedbba075859c78ed67c0774d6a99e03032b8721",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-schemas-root-selection/tasks.md",
+      "bytes": 3132,
+      "blob": "f15759e8aed4ecc14a18f2ae124c0065890cf43a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-spec-parser-fidelity/design.md",
+      "bytes": 9650,
+      "blob": "f9909941aa087709cab09ad508151989d2bd551b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-spec-parser-fidelity/proposal.md",
+      "bytes": 7371,
+      "blob": "f56cce97f7432870bbe209cedd048a1043e971d6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-spec-parser-fidelity/specs/cli-validate/spec.md",
+      "bytes": 6690,
+      "blob": "479180421822b3e459f406fafb02e0492b7b0e41",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-spec-parser-fidelity/tasks.md",
+      "bytes": 3758,
+      "blob": "0c9a3f28babb478064fb5f5a999600303e91bb59",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-validate-view-resolution-parity/design.md",
+      "bytes": 15500,
+      "blob": "4f0bc84e1698a3ee5e23b728040a5af1d779e162",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-validate-view-resolution-parity/proposal.md",
+      "bytes": 10374,
+      "blob": "d42af8dbb346404b6a4152a9776b8a354461baa8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-validate-view-resolution-parity/specs/cli-archive/spec.md",
+      "bytes": 2551,
+      "blob": "163241229a184c3f3f839c113a9852bd260569b2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-validate-view-resolution-parity/specs/cli-validate/spec.md",
+      "bytes": 8103,
+      "blob": "4241cb44d627281f7d30e96f9d1ba7a2ff3cae4a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-validate-view-resolution-parity/specs/cli-view/spec.md",
+      "bytes": 4259,
+      "blob": "de664bf8b9b6436341dfeab8b9326fe475050a3d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-validate-view-resolution-parity/tasks.md",
+      "bytes": 9907,
+      "blob": "ff105ed4b105f89708cba985b78a059e682b3c16",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-windows-archive-claim-release/proposal.md",
+      "bytes": 1104,
+      "blob": "56b6921b00b94481a748fbdc1491be08c4c20c04",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-windows-archive-claim-release/specs/cli-archive/spec.md",
+      "bytes": 1736,
+      "blob": "db1e3d97bb1ae7d7aadd2356683631b2ed4194bf",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-fix-windows-archive-claim-release/tasks.md",
+      "bytes": 474,
+      "blob": "86707d4e1c8a416b76a036c573425224fb301a96",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-graceful-status-no-changes/design.md",
+      "bytes": 3130,
+      "blob": "0d4d1b21c7f4750c570d0c7aeb9f4991a75533f5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-graceful-status-no-changes/proposal.md",
+      "bytes": 1527,
+      "blob": "dc24d61b8758c9d6687483d5e32aaa303d2146ed",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-graceful-status-no-changes/specs/graceful-status-empty/spec.md",
+      "bytes": 1967,
+      "blob": "7c5e390ad802189a089a7855b5dd72cb29a80727",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-graceful-status-no-changes/tasks.md",
+      "bytes": 870,
+      "blob": "bf00684a051e54468bf8209f8a4a24368e092636",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-make-codex-skills-only/design.md",
+      "bytes": 9651,
+      "blob": "05d8d16d62b0d221657c1a3734cdcb4d9fbb4a0f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-make-codex-skills-only/proposal.md",
+      "bytes": 2911,
+      "blob": "0db4549f6b46cd794dec1bdd54e15ac0af4829c3",
+      "role": "archive",
+      "selection": "excerpt"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-make-codex-skills-only/specs/ai-tool-paths/spec.md",
+      "bytes": 2768,
+      "blob": "37e9e31781bac34d20b19aed0d0b3feddc26e0cf",
+      "role": "archive",
+      "selection": "excerpt"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-make-codex-skills-only/specs/cli-init/spec.md",
+      "bytes": 4263,
+      "blob": "00d51f71d5b4154d202cc5ba23398768a4cf016f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-make-codex-skills-only/specs/cli-update/spec.md",
+      "bytes": 12078,
+      "blob": "18f18e8ba21766e12b6f28fa756992d6ac3c29c5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-make-codex-skills-only/specs/command-generation/spec.md",
+      "bytes": 3732,
+      "blob": "38f33fc783387ccb017312e244f87bc4844edc0c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-make-codex-skills-only/tasks.md",
+      "bytes": 5317,
+      "blob": "534ddf7072a4022508bd3a6f92e5867721d50629",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-rename-bob-to-ibm-bob/proposal.md",
+      "bytes": 792,
+      "blob": "e55e13bf4a14bed5d21915a9cef83de192f96e50",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-rename-bob-to-ibm-bob/specs/ai-tool-paths/spec.md",
+      "bytes": 418,
+      "blob": "6c701562eec7d7872010db8eabe9e71a85ee6cd6",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-rename-bob-to-ibm-bob/tasks.md",
+      "bytes": 289,
+      "blob": "36498df7bc63441dd111b4ea020c9fd310e58df8",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-spec-diffs/design.md",
+      "bytes": 6865,
+      "blob": "45de7a5c0928845fbac93556382ca459e4c479d0",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-spec-diffs/proposal.md",
+      "bytes": 4570,
+      "blob": "ccb6797386e5a10fc232127da85397b996d6d93c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-spec-diffs/specs/cli-show/spec.md",
+      "bytes": 6659,
+      "blob": "fee7a5dafe4005600454aad3a159db07cef112f0",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-spec-diffs/tasks.md",
+      "bytes": 5949,
+      "blob": "c791a272b91f12913add605dcaf73f74b54de070",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-suppress-telemetry-notice-in-json/proposal.md",
+      "bytes": 2179,
+      "blob": "579026b05cd61d2f6bfeedf64c1b275bae2b551c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-suppress-telemetry-notice-in-json/specs/telemetry/spec.md",
+      "bytes": 1411,
+      "blob": "8e1316eee2642e70af6e33d7233776c0de44cb7f",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-suppress-telemetry-notice-in-json/tasks.md",
+      "bytes": 451,
+      "blob": "b1af654c0dfb1c55e4c2b5a48af5882b30d1c8e3",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-warn-on-purpose-placeholder/design.md",
+      "bytes": 8033,
+      "blob": "393a10b1cdede1f6bf6ddda8913e93961c3d9d9c",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-warn-on-purpose-placeholder/proposal.md",
+      "bytes": 3338,
+      "blob": "7f5b1b161c05c3e658294ddb7afd0cf501390871",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-warn-on-purpose-placeholder/specs/cli-validate/spec.md",
+      "bytes": 5237,
+      "blob": "0c00fe1b5bc496d2e62bb6e61cd209d0c03e3140",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-10-19-warn-on-purpose-placeholder/tasks.md",
+      "bytes": 6633,
+      "blob": "a341c0bb1183e6813dfd7e183b6f7e66c6177bed",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-apply-lifecycle-checkpoints/proposal.md",
+      "bytes": 2043,
+      "blob": "b309d4af60ebfddef3213ad35b2ae9e3ba6890a1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-apply-lifecycle-checkpoints/specs/opsx-apply-skill/spec.md",
+      "bytes": 2548,
+      "blob": "af7309949b5bc3ed2664e8c456971943e89b39de",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-apply-lifecycle-checkpoints/specs/opsx-verify-skill/spec.md",
+      "bytes": 582,
+      "blob": "f4d32ac1b6549393500c7f5644192eb26dae2518",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-apply-lifecycle-checkpoints/tasks.md",
+      "bytes": 346,
+      "blob": "e7c0a9fb22fec372ab060acca9e862dd0a2bae22",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-create-archive-lifecycle-checkpoints/proposal.md",
+      "bytes": 2487,
+      "blob": "2f4c8d0b6d3be003a14f025a2eeb758a6db3924d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-create-archive-lifecycle-checkpoints/specs/lifecycle-actions/spec.md",
+      "bytes": 2164,
+      "blob": "f33c67482da7ff60155d35e1d134210d69a4434a",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-create-archive-lifecycle-checkpoints/specs/opsx-archive-skill/spec.md",
+      "bytes": 1295,
+      "blob": "ad3a3e98c230aa500eab56455187bf183eaa9c86",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-create-archive-lifecycle-checkpoints/specs/opsx-bulk-archive-skill/spec.md",
+      "bytes": 1117,
+      "blob": "5757cc49c7f9ac918751e05504fe007e64a4535b",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-create-archive-lifecycle-checkpoints/specs/opsx-new-skill/spec.md",
+      "bytes": 1572,
+      "blob": "efdea0ffbe248455d9e772960f981b4102d8d136",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-create-archive-lifecycle-checkpoints/specs/opsx-propose-skill/spec.md",
+      "bytes": 1912,
+      "blob": "5bec31f9dab488ab2f7e455e8614dcc23615d4fd",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-create-archive-lifecycle-checkpoints/tasks.md",
+      "bytes": 659,
+      "blob": "2a2c7cc905bf405da460e16e4ba5b4367d031f54",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-lifecycle-actions/design.md",
+      "bytes": 2940,
+      "blob": "d676aba2a458c823976e4f7b1e48c9efdc01bcc2",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-lifecycle-actions/proposal.md",
+      "bytes": 2328,
+      "blob": "7867e28a43090496f69f3b2b91b05419eb758061",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-lifecycle-actions/specs/lifecycle-actions/spec.md",
+      "bytes": 9163,
+      "blob": "3873fa5e0185793b93eafb797a57ea675ce17e17",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-27-add-lifecycle-actions/tasks.md",
+      "bytes": 1351,
+      "blob": "858da9ba241eaf0813998fb63ba5bd54239b736d",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-30-add-create-completed-checkpoint/design.md",
+      "bytes": 1760,
+      "blob": "3196e4c92203d18862d9e9ec33526d72c3779088",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-30-add-create-completed-checkpoint/proposal.md",
+      "bytes": 1559,
+      "blob": "ee6019679daa3ca040f1f8561c19367e7cd0d838",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-30-add-create-completed-checkpoint/specs/lifecycle-actions/spec.md",
+      "bytes": 5847,
+      "blob": "4ff750861799bbe71a5fe4f01f925159ed0fe5b7",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-30-add-create-completed-checkpoint/specs/opsx-archive-skill/spec.md",
+      "bytes": 1782,
+      "blob": "1bdb57a90543c9cb274380dbc03ef10b5cf8cb87",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-30-add-create-completed-checkpoint/specs/opsx-new-skill/spec.md",
+      "bytes": 1551,
+      "blob": "b93da44743f07b350b54ebde9a9cdfd66d85aef5",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-30-add-create-completed-checkpoint/specs/opsx-onboard-skill/spec.md",
+      "bytes": 960,
+      "blob": "76315b60dc808fe6de0cb3200962676961368ff0",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-30-add-create-completed-checkpoint/specs/opsx-propose-skill/spec.md",
+      "bytes": 1585,
+      "blob": "463d67fc7040e31f366b548ebe28301d13468092",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-30-add-create-completed-checkpoint/tasks.md",
+      "bytes": 1017,
+      "blob": "918ffdadc2a8627ccdd76bf114e55089ef51b115",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-10-add-dedicated-store-checkouts/design.md",
+      "bytes": 5905,
+      "blob": "a16d1c692ca4b9ce080bff1241f5ab98c6340316",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-10-add-dedicated-store-checkouts/proposal.md",
+      "bytes": 3528,
+      "blob": "730c63b442ad8ffb549629f8fa559e7d1c84bb07",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-10-add-dedicated-store-checkouts/specs/cli-init/spec.md",
+      "bytes": 966,
+      "blob": "77589824e4c01e1d8a2064135d6ee72097d60546",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-10-add-dedicated-store-checkouts/specs/store-checkout-binding/spec.md",
+      "bytes": 15343,
+      "blob": "3d9bfa45f2e195a4e730577a6cfe08e3055a60bc",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-10-add-dedicated-store-checkouts/tasks.md",
+      "bytes": 2450,
+      "blob": "394604850eaa7bd79a26b3419edf4844620437c1",
+      "role": "archive",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/install-skills-globally/design.md",
+      "bytes": 2459,
+      "blob": "411aef6e93ceed5e85e6de36784be39659fd56a7",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/install-skills-globally/proposal.md",
+      "bytes": 1354,
+      "blob": "4f043a1478afc7c4a89b5444609526f8c972df4b",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/install-skills-globally/specs/cli-init/spec.md",
+      "bytes": 1743,
+      "blob": "91cd553147076dec19293f892cd9e3f65fbbee0a",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/install-skills-globally/specs/cli-update/spec.md",
+      "bytes": 2694,
+      "blob": "48e494870c2236604372901ee004f767aae0dece",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/install-skills-globally/tasks.md",
+      "bytes": 804,
+      "blob": "ce074a70368fbe179dd6c9ab2044b8e67b2cce60",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/remove-skill-cli-fallbacks/proposal.md",
+      "bytes": 2206,
+      "blob": "d64c6cd55dd697017f19422552fc4aea9102c3f5",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/remove-skill-cli-fallbacks/specs/openspec-router-skill/spec.md",
+      "bytes": 1627,
+      "blob": "a0f3db6c9af0b99d0b18513a14855b9a95392a9f",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/remove-skill-cli-fallbacks/specs/opsx-onboard-skill/spec.md",
+      "bytes": 1341,
+      "blob": "5f2fd9da31fa92fde9e765ae1481fccbe5ac7c02",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/remove-skill-cli-fallbacks/tasks.md",
+      "bytes": 1027,
+      "blob": "47ca6b1b7e2485aa218c3d427b7c50af9220d086",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/share-skills-in-agents-folder/design.md",
+      "bytes": 6988,
+      "blob": "33b2ceddb6d5344069f2a7d5ec175e1209921092",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/share-skills-in-agents-folder/proposal.md",
+      "bytes": 3094,
+      "blob": "81d1a20e4450df9e34b571270754a46d9139f5d0",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/share-skills-in-agents-folder/specs/ai-tool-paths/spec.md",
+      "bytes": 3099,
+      "blob": "02d6511a73fe590a185e15189dc91b1cb14e55a5",
+      "role": "changes",
+      "selection": "excerpt"
+    },
+    {
+      "path": "openspec/changes/share-skills-in-agents-folder/specs/cli-artifact-workflow/spec.md",
+      "bytes": 2390,
+      "blob": "3450776345a31e0ddb1c2ea1a7fef8b93ead7e30",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/share-skills-in-agents-folder/specs/cli-config/spec.md",
+      "bytes": 729,
+      "blob": "794bca9fbe66dc06a4e5399a5b3e8fb3e95a5e7b",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/share-skills-in-agents-folder/specs/cli-init/spec.md",
+      "bytes": 2070,
+      "blob": "21578c6514e179b1954c1ef636dcf7c124c6080f",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/share-skills-in-agents-folder/specs/cli-update/spec.md",
+      "bytes": 4927,
+      "blob": "6a258cfb094c1a73e12b0d4610cc760a6bd616a2",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/share-skills-in-agents-folder/tasks.md",
+      "bytes": 2564,
+      "blob": "09d4d2fec5730e5fd932fde665aeda60ed5dcf15",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/simplify-skill-installation/design.md",
+      "bytes": 14246,
+      "blob": "a51ea919317148f3331e762408de13154cc24bf0",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/simplify-skill-installation/proposal.md",
+      "bytes": 7165,
+      "blob": "1a002ab641bfff4f43170ba7675e16d8ee012e6b",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/simplify-skill-installation/specs/cli-init/spec.md",
+      "bytes": 10162,
+      "blob": "b779e245d5fd4f8f2a7ebbdd12bb6b07afe28938",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/simplify-skill-installation/specs/cli-update/spec.md",
+      "bytes": 9886,
+      "blob": "3ee636dec3b6c2a3362f150af29f2aa5936d83c3",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/simplify-skill-installation/specs/profiles/spec.md",
+      "bytes": 7649,
+      "blob": "4b0d85c96252bc5900f13ead76df71b9600a7172",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/simplify-skill-installation/specs/propose-workflow/spec.md",
+      "bytes": 2368,
+      "blob": "90952d567f6b5e37a47714cfdb7e5c744b4987db",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/changes/simplify-skill-installation/tasks.md",
+      "bytes": 8809,
+      "blob": "899347427751d72df2e86d55435785dde1278cf4",
+      "role": "changes",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/explorations/explore-workflow-ux.md",
+      "bytes": 5055,
+      "blob": "081cedf12c23abea5aa1c6e12fd8f0c3a8b68c84",
+      "role": "explorations",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/explorations/workspace-architecture.md",
+      "bytes": 33095,
+      "blob": "0feffb231ca7ea1fd1c5ad4e5675458f4ec9f584",
+      "role": "explorations",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/explorations/workspace-roadmap.md",
+      "bytes": 10016,
+      "blob": "b4a2e8dcf9607a792fdfec47dd48088fa789f6be",
+      "role": "explorations",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/explorations/workspace-user-journeys.md",
+      "bytes": 52854,
+      "blob": "14709fa5c5fc2fb85ac0dd71f4a3b7cf962bab80",
+      "role": "explorations",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/explorations/workspace-ux-simplification.md",
+      "bytes": 11893,
+      "blob": "e1619daf752e6d43883c32ac0ef4ff3d73c57c73",
+      "role": "explorations",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/README.md",
+      "bytes": 1878,
+      "blob": "6574a7d4cad884a721a8dcfdbe19d6c9e4acfdc8",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/decisions.md",
+      "bytes": 10698,
+      "blob": "e2aa873d6ded6a17961ddc2a8367650f19ceda85",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/direction-git-native-work.md",
+      "bytes": 11595,
+      "blob": "a24b346d02c66bcfdedc8eaa25c1edd498f04c5b",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/direction.md",
+      "bytes": 13109,
+      "blob": "c7bf117d01b8b076048ff548db2f1f2b98560e1a",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/questions.md",
+      "bytes": 1033,
+      "blob": "79c42ebc8b8718f3d5c2b91cfafa6d549e3223ec",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/roadmap.md",
+      "bytes": 29434,
+      "blob": "1f8d345ce7cb5729ac5985497c39c03f1dea8bc1",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/tasks.md",
+      "bytes": 14439,
+      "blob": "1acbd6f60fb9555827525919ea44ab98bab0e931",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/01-lock-the-direction/evidence.md",
+      "bytes": 6355,
+      "blob": "d9483abe69827665a75751de0cb3fec9ca3a4da0",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/01-lock-the-direction/plan.md",
+      "bytes": 3077,
+      "blob": "05a15c5a8225077f0329fd2de8838ea12df1126d",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/01-lock-the-direction/tasks.md",
+      "bytes": 1933,
+      "blob": "d04b60a62013ef1b1236db911997204e6450d4b0",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/02-stabilize-workspace-as-local-view/evidence.md",
+      "bytes": 3080,
+      "blob": "85d0b0a03b45e3e852bb6485e2edbe94aec262a7",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/02-stabilize-workspace-as-local-view/plan.md",
+      "bytes": 2723,
+      "blob": "147b94556a87b81e83bffe2d98921e1f9b8f1b81",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/02-stabilize-workspace-as-local-view/tasks.md",
+      "bytes": 1229,
+      "blob": "5a07a1f5795ac69a61890e087f02c9a37eea60be",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/03-add-context-store-foundation/evidence.md",
+      "bytes": 1819,
+      "blob": "402c2f8fbeeea4bc99420323560a22193892d921",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/03-add-context-store-foundation/plan.md",
+      "bytes": 2575,
+      "blob": "2ea0c27afdbabf513b5b9a682c949613b3b88411",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/03-add-context-store-foundation/tasks.md",
+      "bytes": 827,
+      "blob": "4aeddc285dda74b97ca72693aaaaff275a732005",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/04-add-collection-foundation/evidence.md",
+      "bytes": 2884,
+      "blob": "fe751b6b9143b88a9ebea7e60020a8d958395ee2",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/04-add-collection-foundation/plan.md",
+      "bytes": 5775,
+      "blob": "6475df3a88991b43681a4baa87690b595c1af56a",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/04-add-collection-foundation/tasks.md",
+      "bytes": 666,
+      "blob": "215b8092da736dd303349836b3d2544dc512d38b",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/05-ship-initiative-mvp/evidence.md",
+      "bytes": 5221,
+      "blob": "7b9e7ab036bbe2d0aa32444110af1539d45b2c83",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/05-ship-initiative-mvp/plan.md",
+      "bytes": 8304,
+      "blob": "d6463765cbdab2abc973c7cab99c5bb14c438abc",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/05-ship-initiative-mvp/tasks.md",
+      "bytes": 1120,
+      "blob": "197a333bf16d76388bb73dfa5533f8038774108f",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/06-add-minimal-context-store-ux/evidence.md",
+      "bytes": 5370,
+      "blob": "6b0bc32b2ebc1d6efd8b607f9488f4101d3d083d",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/06-add-minimal-context-store-ux/plan.md",
+      "bytes": 11222,
+      "blob": "35f64ceb5c97142e4e5f344b8d573544d9fe0376",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/06-add-minimal-context-store-ux/tasks.md",
+      "bytes": 1649,
+      "blob": "e17b34dd7a5786adb3e59c65b0cd3ac331ca7bff",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/07-add-agent-first-initiative-discovery/evidence.md",
+      "bytes": 5235,
+      "blob": "a08d1fe17d40d7a89ed180473eaf88052c414e87",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/07-add-agent-first-initiative-discovery/plan.md",
+      "bytes": 6310,
+      "blob": "d59c23bc88632cd07ad8c4a26b28f0325726a785",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/07-add-agent-first-initiative-discovery/tasks.md",
+      "bytes": 1528,
+      "blob": "2bf8440d78c0008502a466bb34dbc2b65bb8c2c1",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/08-connect-repo-local-changes-to-initiatives/evidence.md",
+      "bytes": 8592,
+      "blob": "917c121652c5ca3484ad21eb181f5bc0e0d43953",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/08-connect-repo-local-changes-to-initiatives/plan.md",
+      "bytes": 9697,
+      "blob": "6019549f954ff1afa27c9804cf00529c4fc0089f",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/08-connect-repo-local-changes-to-initiatives/tasks.md",
+      "bytes": 1033,
+      "blob": "926e34ebbd691d6cadbd2559415cf37833bd66c6",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/decision-review.md",
+      "bytes": 1890,
+      "blob": "a7bf4c51a425634e67cee39dfa28b2544b32805f",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/evidence.md",
+      "bytes": 2973,
+      "blob": "26ce8ca83da5acbe3c2c3d1db8e234c4566e2b3e",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/plan.md",
+      "bytes": 4236,
+      "blob": "6a5a482f476ba6e1bd369cd721408cb5c26f7571",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/09-add-initiative-resolve/tasks.md",
+      "bytes": 878,
+      "blob": "f442d86bd92af3959170f35c5bad5fcdf56447b1",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/10-let-workspaces-open-initiatives/plan.md",
+      "bytes": 14456,
+      "blob": "42444b568bc613b94f9bc9f9c1ea3d19789cdaec",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/10-let-workspaces-open-initiatives/tasks.md",
+      "bytes": 1905,
+      "blob": "a44944c96cc6ed7e7d1e8d5b317f5bf50ffb169c",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/notes.md",
+      "bytes": 17952,
+      "blob": "317aaac69594a3592a3ae63085f4c5c645b7c316",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/plan.md",
+      "bytes": 906,
+      "blob": "93ca446d80ce6d117d8870abbcf5992306f981d1",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/11-manual-beta-reality-pass/tasks.md",
+      "bytes": 423,
+      "blob": "1d7f4133c05b2c53f98342a5ed62b44be9feeb36",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/evidence.md",
+      "bytes": 1807,
+      "blob": "214921ad2d762b27c6a00fd8bc876ebde9405491",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/plan.md",
+      "bytes": 6151,
+      "blob": "39b4326c3e01685591eb14d3650113049b5fc2a5",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/12-context-store-first-run-and-cleanup-ux/tasks.md",
+      "bytes": 1268,
+      "blob": "95245a14069f80fb706ba2e4c6d3f351be211031",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/13-agent-handoff-output-and-delivery-polish/evidence.md",
+      "bytes": 1679,
+      "blob": "40b8808512526666fb556a2e3d5118ef16220eeb",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/13-agent-handoff-output-and-delivery-polish/plan.md",
+      "bytes": 3416,
+      "blob": "af578e2de496d4bf31b5fa79f40dd6e85f02f8ee",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/13-agent-handoff-output-and-delivery-polish/tasks.md",
+      "bytes": 2057,
+      "blob": "243af6d1716d50f4080d3e4152ac7f5fd5904226",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/14-workspaces-beta-guide-split/plan.md",
+      "bytes": 1208,
+      "blob": "c4e1d8882e2f0097a2f5617a842ad358e18969c1",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/14-workspaces-beta-guide-split/tasks.md",
+      "bytes": 463,
+      "blob": "00d86c8c71297bf97445f48b972fbe868c3a36b9",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/15-context-store-project-roots-and-schema-led-initiatives/evidence.md",
+      "bytes": 5019,
+      "blob": "0d52781bba8439f02aabee40c9819868bfb3888f",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/15-context-store-project-roots-and-schema-led-initiatives/plan.md",
+      "bytes": 11594,
+      "blob": "22a01ff2fe539153d29e91accb44ce6fe438602a",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/15-context-store-project-roots-and-schema-led-initiatives/tasks.md",
+      "bytes": 2372,
+      "blob": "dace62c162abf7f1ca32089fe6bfd06825f6a7ad",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/16-add-escalation-ux/plan.md",
+      "bytes": 772,
+      "blob": "12ddd5d3bbdad722083bf25f318b48d9c0dedd95",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/16-add-escalation-ux/tasks.md",
+      "bytes": 308,
+      "blob": "6dcd4659151f9f5a87f064d031bc8cb70bfb549b",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/17-harden-team-shared-coordination/plan.md",
+      "bytes": 670,
+      "blob": "c36f9230f32c07bf248d194d78dc863d38d4f467",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/17-harden-team-shared-coordination/tasks.md",
+      "bytes": 324,
+      "blob": "fa51ad070a4e88a99bda4793917921c55737ed7c",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/18-explore-initiative-hosted-target-bound-change-artifacts/evidence.md",
+      "bytes": 13107,
+      "blob": "eaaea23940d7cc2ea92a23501819c0cb10ac2b03",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/18-explore-initiative-hosted-target-bound-change-artifacts/plan.md",
+      "bytes": 6844,
+      "blob": "9ae6faabcb4cd1021793df9f91ebd579d87c52c0",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/18-explore-initiative-hosted-target-bound-change-artifacts/tasks.md",
+      "bytes": 1607,
+      "blob": "6218f63bf1583b7c618cf12675c5a486d88dd0ff",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/19-review-workspace-beta-compatibility-before-public-release/plan.md",
+      "bytes": 2429,
+      "blob": "04c4354a4895d218db163f12ba0e2053c2138034",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/19-review-workspace-beta-compatibility-before-public-release/tasks.md",
+      "bytes": 718,
+      "blob": "4ef391fa8a0ad84c335e82b1043e64da7b04ac2e",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/proposed-initiative-next-agent-handoff-ux/evidence.md",
+      "bytes": 1775,
+      "blob": "884feca24dbc8e19885d5e9ba0e5c4e2ed00043a",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/proposed-initiative-next-agent-handoff-ux/plan.md",
+      "bytes": 3185,
+      "blob": "ca7b13b24becb8061f07de4c4258b3516a5b3ffd",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/initiatives/context-store-and-initiatives/work-items/proposed-initiative-next-agent-handoff-ux/tasks.md",
+      "bytes": 998,
+      "blob": "188dbe726ddaef1c467a8ba946c75c6f887ecda1",
+      "role": "initiatives",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/ai-tool-paths/spec.md",
+      "bytes": 14252,
+      "blob": "40ead1c7288f7819fb74560da9903ed8b688743a",
+      "role": "specs",
+      "selection": "excerpt"
+    },
+    {
+      "path": "openspec/specs/artifact-graph/spec.md",
+      "bytes": 9568,
+      "blob": "0d676e32d3f73c07d770d56d9b74f7306338aae0",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/change-creation/spec.md",
+      "bytes": 3264,
+      "blob": "970b3aef24cf3c05785c942d095e86cc085794c6",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/ci-nix-validation/spec.md",
+      "bytes": 4184,
+      "blob": "f9029b4ce9cbdea683619b6bc44d5448e4bad7b9",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-archive-instructions/spec.md",
+      "bytes": 2673,
+      "blob": "c69847368887cc93360b4d79a19da12f392888a5",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-archive/spec.md",
+      "bytes": 20479,
+      "blob": "83e82637dabd82ff648c4996f0c5b596ddef38c4",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-artifact-workflow/spec.md",
+      "bytes": 17677,
+      "blob": "aff9735b2c3a736ab9486ff7d0ae490577289027",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-change/spec.md",
+      "bytes": 3901,
+      "blob": "28092096091837344c1827cf610de098dc71f11a",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-completion/spec.md",
+      "bytes": 20766,
+      "blob": "a967d89cd21962e4e61eb3583e4b89912c47fe3b",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-config/spec.md",
+      "bytes": 9248,
+      "blob": "570b200d46a19ce6ad68eb2a10e7aa89d7643b06",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-feedback/spec.md",
+      "bytes": 8366,
+      "blob": "35da60e19f26a4c59f231cfe09047f65fb2819e0",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-init/spec.md",
+      "bytes": 24980,
+      "blob": "4cdf3f2baada0369b2497b277976fd92c5cdc52f",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-list/spec.md",
+      "bytes": 3695,
+      "blob": "b11ab49210904b07ff7a08b20ba8bf19778abfca",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-show/spec.md",
+      "bytes": 9323,
+      "blob": "1612ab91357e2cde393392eae730e7fd1ca9dec4",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-spec/spec.md",
+      "bytes": 3247,
+      "blob": "1277d8b9c394d80073ef2b139f858c7faa203a66",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-update/spec.md",
+      "bytes": 20736,
+      "blob": "f7fda081610a9c4bfab96448465f7a7d52af2607",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-validate/spec.md",
+      "bytes": 45506,
+      "blob": "4b33b931cd157ec8423fd5e17fbb8ec6ea7310ea",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-version/spec.md",
+      "bytes": 6127,
+      "blob": "df1563bf40f2cd199d1d3607386595a63f388486",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/cli-view/spec.md",
+      "bytes": 10543,
+      "blob": "630debd8a067771692121188d0f2ccc66b8251d8",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/command-generation/spec.md",
+      "bytes": 8931,
+      "blob": "749091c6ec07030b93f6c267cf0c9d36073853e1",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/config-loading/spec.md",
+      "bytes": 7911,
+      "blob": "a60da868b2612c70d8af5c7d12690516a79e8961",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/context-injection/spec.md",
+      "bytes": 4755,
+      "blob": "3510b724d3bde8fd2904ec6a8ae5e68090d06c6c",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/docs-agent-instructions/spec.md",
+      "bytes": 3996,
+      "blob": "8f2931fbdb92564aa035944ca2a017f1506f99fc",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/global-config/spec.md",
+      "bytes": 4859,
+      "blob": "9411fb690421f767ab45872f2a3ccfacdec7cf62",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/graceful-status-empty/spec.md",
+      "bytes": 2254,
+      "blob": "a28fa930da0bc0e885c5428284c67e4b3a6df479",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/instruction-loader/spec.md",
+      "bytes": 3103,
+      "blob": "d437d85489130220f3a5634c9e4874d1e665ccc2",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/legacy-cleanup/spec.md",
+      "bytes": 6302,
+      "blob": "d2fa448c32daa8ee4f70aa99c879267c8951dacb",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/lifecycle-actions/spec.md",
+      "bytes": 11387,
+      "blob": "02bd665c5270e2c7e840e6b780f971d28cd85c48",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/oh-my-pi-tool/spec.md",
+      "bytes": 3287,
+      "blob": "28a4bc5149d8e17fec4ac43c7f32a4e48f2728e9",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/openspec-conventions/spec.md",
+      "bytes": 11862,
+      "blob": "de9d3b5a0dbf3cbf60f208fd48da6a2bf716f56b",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/operation-guidance/spec.md",
+      "bytes": 3435,
+      "blob": "42234baab797d4dea46a5c681b7d9eaa0c047127",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/opsx-apply-skill/spec.md",
+      "bytes": 5355,
+      "blob": "f9a78c197ab859b813e21d62ac6c2c2feb9a577c",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/opsx-archive-skill/spec.md",
+      "bytes": 17071,
+      "blob": "e74811baa9e73df076fe9ee12ac93b74e0862d0b",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/opsx-bulk-archive-skill/spec.md",
+      "bytes": 6179,
+      "blob": "03019adaea5fb1ca108d5cf67d7bdd1f4049b601",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/opsx-new-skill/spec.md",
+      "bytes": 2402,
+      "blob": "8fa0ca109b9d29024021aae015c3805663583411",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/opsx-onboard-skill/spec.md",
+      "bytes": 6696,
+      "blob": "d4ab94b806663ea7dccc02948b7c0e362926a296",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/opsx-propose-skill/spec.md",
+      "bytes": 2749,
+      "blob": "f7ab8441b54b77ff1e6540efa2d4e88eeb94c28a",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/opsx-update-skill/spec.md",
+      "bytes": 9195,
+      "blob": "f18d63bfac484e420389f4a596169bbc32ed4139",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/opsx-verify-skill/spec.md",
+      "bytes": 14032,
+      "blob": "e9342cce4583336393da45a5c37f02c3cc0e5dab",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/rules-injection/spec.md",
+      "bytes": 4718,
+      "blob": "5efc540ddaf422474582af530ffd919a0b59c137",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/schema-fork-command/spec.md",
+      "bytes": 3452,
+      "blob": "27f29e484fd9fd42879452983d0605239e043545",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/schema-init-command/spec.md",
+      "bytes": 6430,
+      "blob": "12df38d29caf0b714e84c15e53fd22f604559f63",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/schema-resolution/spec.md",
+      "bytes": 13308,
+      "blob": "bf3ba2192fbfacaa1796dacac49e08fc47aefdd1",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/schema-validate-command/spec.md",
+      "bytes": 4200,
+      "blob": "c756709cb215763be06ec45ddbe428035731d853",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/schema-which-command/spec.md",
+      "bytes": 3040,
+      "blob": "3c037e446d97f0f051df716803ec42b1c3bca369",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/specs-sync-skill/spec.md",
+      "bytes": 8306,
+      "blob": "360444e5232e228988f9687219f2129a906eb47b",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/store-checkout-binding/spec.md",
+      "bytes": 15377,
+      "blob": "c709484ea6037ce657f58af24b6032260ab9bbb7",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/specs/telemetry/spec.md",
+      "bytes": 6066,
+      "blob": "8c41de591ce4a1befe8599402b957cf8f46136f7",
+      "role": "specs",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/AGENTS.md",
+      "bytes": 1343,
+      "blob": "01da7ee7fdc8c2fc26cc004a1486fd0520403ad3",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/README.md",
+      "bytes": 2679,
+      "blob": "4fedc486413e374284f15ef4a29eee6d342b0b23",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/capstone/gauntlet.md",
+      "bytes": 6803,
+      "blob": "d7da40cf5fcb6bb8eab219b07607194857a6def6",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/capstone/journeys.md",
+      "bytes": 2587,
+      "blob": "49ab7858737b35f8cc45259e63026124d85eb389",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/capstone/release-readiness.md",
+      "bytes": 7066,
+      "blob": "6781068248685fe3dea12da5961edf70c977a6ff",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/capstone/technical-audits.md",
+      "bytes": 3888,
+      "blob": "1d9647950044859903327fc50fb683912386fe4e",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/capstone/usability-audits.md",
+      "bytes": 3802,
+      "blob": "39d95e02c78c85684db9650dc9a3d2d5d25433be",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/goal.md",
+      "bytes": 3096,
+      "blob": "043911556d10dcbaf1ff2552fa23b777ac923ccb",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/roadmap.md",
+      "bytes": 111229,
+      "blob": "7cbb4020bd18308a7477f6d6bb1f347b0c00445d",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/runbook.md",
+      "bytes": 13983,
+      "blob": "284822dbb661e3015942080a2466ede446e0ecf3",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/assemble-working-context/plan.md",
+      "bytes": 970,
+      "blob": "d37e1ecc92f82326371477958bdddf9cb82ee262",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/assemble-working-context/spec.md",
+      "bytes": 4295,
+      "blob": "baaa0de354360980661b2cd54469369aacebf562",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/plan.md",
+      "bytes": 9596,
+      "blob": "0df7342d63e2f63a8cd090e53b900406a2d6e627",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/declared-store-fallback/spec.md",
+      "bytes": 12980,
+      "blob": "eab1be2b3c44fa2880abf889b67504ff9d8635bd",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/deletion-ledger.md",
+      "bytes": 4412,
+      "blob": "3ff337396706b8d55033f77875c6a8b8858c6188",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/plan.md",
+      "bytes": 10160,
+      "blob": "3c88923ccbd69712151cb87278b4e762cfe90348",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/remainder.md",
+      "bytes": 2654,
+      "blob": "9cec9014d6763336181fbc1233dfedb3d6bef1ee",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/delete-legacy-command-groups/spec.md",
+      "bytes": 16768,
+      "blob": "6277932ed07df9683da30272e05f6e0bcc0440b6",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/capstone-dogfood.md",
+      "bytes": 6605,
+      "blob": "df48702ad8bb97c8c9520649cab46244323250c6",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/plan.md",
+      "bytes": 18808,
+      "blob": "a71dfc20f255eef2d818203b7c0bdd2d74188de6",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/research.md",
+      "bytes": 20488,
+      "blob": "c301db5f0a4f8f88510254c2043d5542a3e5e14f",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/personal-worksets/spec.md",
+      "bytes": 34146,
+      "blob": "145e95012cc5a8ba0a9672a78b0d41bc8a018cfd",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/relationship-health/plan.md",
+      "bytes": 1086,
+      "blob": "15d4bdfcf841376daba04f26070663c2a7550195",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/relationship-health/spec.md",
+      "bytes": 4452,
+      "blob": "38f1542df130a000c7ea89e18f5243617be627b0",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/plan.md",
+      "bytes": 10696,
+      "blob": "3afc40d9407be4075049c3f4b526f299ff95f7c2",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-canonical-remote/spec.md",
+      "bytes": 15663,
+      "blob": "dca20a14d09763f02d8ab1f456c59f672007bd63",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/plan.md",
+      "bytes": 22382,
+      "blob": "0919737064f7b8ce1c63f9d38e4579a605706456",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-lifecycle-proof/spec.md",
+      "bytes": 17164,
+      "blob": "32398d1c084ed4590a1357aa72cb36d1d1a7e858",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-references/plan.md",
+      "bytes": 11035,
+      "blob": "5a898cb93f29e22f31e175e4a9e4c1ece6f4cd9c",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-references/spec.md",
+      "bytes": 15444,
+      "blob": "28b51e9ccbc8419a46a36b7eec27f5b97e60b44c",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/dogfood-transcript.md",
+      "bytes": 3338,
+      "blob": "4131b19b47775200a1b40573c6f197b1d19e3a29",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/plan.md",
+      "bytes": 22345,
+      "blob": "ef5fc3259372592e3252ae0f765b12978f6914ec",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-rename-and-guidance/spec.md",
+      "bytes": 24747,
+      "blob": "d31c887e353c3010ec5be6910c3de307a88d6786",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-root-parity/plan.md",
+      "bytes": 20976,
+      "blob": "a8a205e8086bd38113d44c7c69d33f69398f333e",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-root-parity/spec.md",
+      "bytes": 10865,
+      "blob": "b8592e816263ee799b026ac7e0696e10ac6c1cd1",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-root-selection/plan.md",
+      "bytes": 24943,
+      "blob": "f1b8d5a63625db796d05dcedf3553df3051d48a8",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/slices/store-root-selection/spec.md",
+      "bytes": 17092,
+      "blob": "189daea3b16d618490ad7ad05f1071637feb1874",
+      "role": "work",
+      "selection": "index only"
+    },
+    {
+      "path": "openspec/work/simplify-context-and-workspace-model/workset-direction.md",
+      "bytes": 4614,
+      "blob": "caf8624ef27af64e736b31124fa26f3643c7d07c",
+      "role": "work",
+      "selection": "index only"
+    }
+  ],
+  "excerpts": {
+    "delta": {
+      "path": "openspec/changes/archive/2026-10-19-make-codex-skills-only/specs/ai-tool-paths/spec.md",
+      "blob": "37e9e31781bac34d20b19aed0d0b3feddc26e0cf",
+      "start": 3,
+      "end": 9,
+      "text": "### Requirement: Codex skills path is the supported Codex integration path\nThe system SHALL identify `.codex/skills/` as the supported Codex OpenSpec workflow path.\n\n#### Scenario: Codex skills path defined\n- **WHEN** looking up the `codex` tool\n- **THEN** the system SHALL provide `.codex` as the Codex skills base directory\n- **AND** generated Codex skills SHALL be written under `<projectRoot>/.codex/skills/`"
+    },
+    "spec": {
+      "path": "openspec/specs/ai-tool-paths/spec.md",
+      "blob": "40ead1c7288f7819fb74560da9903ed8b688743a",
+      "start": 166,
+      "end": 173,
+      "text": "### Requirement: Codex skills path is the supported Codex integration path\nThe system SHALL identify `.agents/skills/` as the supported Codex OpenSpec workflow path, with `.codex/skills/` kept only as a legacy location.\n\n#### Scenario: Codex skills path defined\n- **WHEN** looking up the `codex` tool\n- **THEN** the system SHALL provide `.agents` as the Codex skills base directory, the shared root Codex reads\n- **AND** generated Codex skills SHALL be written under `<projectRoot>/.agents/skills/`\n- **AND** the system SHALL list `.codex` as a legacy skills root, used for detection and migrated to `.agents/skills/` after the replacement skills are written, leaving user-authored files in place"
+    },
+    "config": {
+      "path": "src/core/config.ts",
+      "blob": "8459ce01b5b5584548756876a20c2f4b54f738f6",
+      "start": 95,
+      "end": 95,
+      "text": "  { name: 'Codex', value: 'codex', available: true, successLabel: 'Codex', skillsDir: '.agents', legacySkillsDirs: ['.codex'], detectionPaths: ['.agents/skills', '.codex/skills'] },"
+    },
+    "scope": {
+      "path": "openspec/changes/archive/2026-10-19-make-codex-skills-only/proposal.md",
+      "blob": "0db4549f6b46cd794dec1bdd54e15ac0af4829c3",
+      "start": 18,
+      "end": 22,
+      "text": "### Modified Capabilities\n- `ai-tool-paths`: Codex path metadata changes from global prompt generation expectations to skills-first configuration expectations.\n- `cli-init`: Codex initialization no longer creates managed custom prompts and instead installs the supported skills-based workflow surface.\n- `cli-update`: Codex update behavior no longer refreshes deprecated custom prompts and instead manages skills plus legacy prompt cleanup.\n- `command-generation`: Codex is no longer treated as an active generated command-file target in the supported command adapter surface."
+    },
+    "vendor": {
+      "path": "openspec/changes/archive/2026-10-19-add-init-agents-target/specs/ai-tool-paths/spec.md",
+      "blob": "53c86cbc115b162cb9e04e82be3652327cd4be4e",
+      "start": 5,
+      "end": 12,
+      "text": "### Requirement: Shared .agents skills target\n\nOpenSpec SHALL provide a vendor-neutral `agents` tool target rooted at the shared `.agents` directory, for assistants that read skills from the shared location rather than a vendor-specific one.\n\n#### Scenario: Shared agents target paths defined\n\n- **WHEN** looking up the `agents` tool\n- **THEN** `skillsDir` SHALL be `.agents`"
+    },
+    "trial": {
+      "path": "openspec/changes/share-skills-in-agents-folder/specs/ai-tool-paths/spec.md",
+      "blob": "02d6511a73fe590a185e15189dc91b1cb14e55a5",
+      "start": 3,
+      "end": 5,
+      "text": "### Requirement: AIToolOption skillsDir field\n\nThe `AIToolOption` interface SHALL include an optional `skillsDir` field naming the tool's own project folder. Project skills SHALL be written once, to the shared `.agents/skills/` folder, for every tool with a `skillsDir`."
+    }
+  },
+  "license": "MIT License\n\nCopyright (c) 2025 FISSION AI INC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n"
+}
