@@ -1,5 +1,7 @@
 # Prepare a map with a coding agent
 
+For repeated local builds in Codex, Claude Code or BB, [install the offline skill](install-skill.md). You can also use this guide directly in the source checkout.
+
 Give the agent the project folder, the intended readers, the sources it may use and a new HTML output path. The following task can be copied into an agent session.
 
 > Prepare a map from the approved sources. Keep each decision, proposal and report distinct. Preserve the wording and scope of each claim, link it to the relevant input and flag unresolved questions. Check the project and render a local HTML file. Report the output path, review queue and any evidence you could not verify. Leave publication to the owner.

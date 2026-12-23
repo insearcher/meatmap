@@ -8,6 +8,15 @@ Meat Map turns linked Markdown articles into one interactive HTML file. Open it 
 
 The demo maps the development of Meat Map itself. Open the contents and choose **Try the two checks**. Read **A team review** and decide what to hand over to the next shift. Then compare your answer with **The walkthrough**.
 
+<details>
+<summary>Watch a question lead to a section of the review (15 seconds)</summary>
+
+![A question highlights one topic. Zooming in reveals three articles. The reader opens the team review and shares its After the decision section.](docs/images/reading.gif)
+
+The recording starts in **Overview** with **Semantic zoom** enabled in the map menu.
+
+</details>
+
 ## Where to start
 
 | I want to… | Start here |
@@ -16,7 +25,7 @@ The demo maps the development of Meat Map itself. Open the contents and choose *
 | Try the reader offline | [Open the ferry example](#open-the-example) |
 | Map my Markdown wiki | [Use the OKF converter](#build-a-map-from-your-wiki) |
 | Connect multiple repositories | [Try the two-repository example](okf/README.md#combine-repositories) |
-| Give the task to a coding agent | [Copy a prompt](#give-an-agent-the-task) |
+| Work with Codex, Claude Code or BB | [Install the offline skill](docs/install-skill.md) or [copy a one-time prompt](#give-an-agent-the-task) |
 | Check which revision an agent cited | [Look up an exact edition](#check-a-citation) |
 | Help improve the reader | [Try a first contribution](CONTRIBUTING.md#try-a-first-contribution) |
 
@@ -29,6 +38,14 @@ Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/hea
 3. Highlight **How many fares cover the boat?** to see which articles support the calculation.
 
 The left button in the header opens the contents. The right button opens the selected article. On wide screens you can keep both panels open. Press **Esc** to close a panel.
+
+### Share a reading position
+
+Select a card, then choose **… → Share a link**. Pick the article, a section, its topic or the highlighted question. **Open here** previews the destination. **Copy link** keeps the question highlighted when someone follows your link.
+
+On a website you get the map URL without its query string. In a local file or embedded preview you get just the part starting with `#`, so your computer’s path stays private. Append it to the address of the same map. For example, `#article/question/?section=trial-rule&question=budget` opens **Trial rule** in the ferry example.
+
+The link follows the current map. Renaming a heading can break a section link. To cite an exact revision, [keep a pin](#check-a-citation).
 
 ## Build your own map
 
@@ -62,6 +79,8 @@ Open `demo/index.html`. You should see four cards and three links. For your own 
 The optional [Pages workflow](okf/examples/pages.yml.example) builds the workshop demo. Review the inputs, credentials and destination before enabling it.
 
 ### Give an agent the task
+
+For repeated use, [install the standalone skill](docs/install-skill.md) with one prompt. It includes a local copy of the tools. For a single task in this checkout, use the prompt below.
 
 Replace `<path>` with the wiki directory your agent may read.
 
@@ -98,4 +117,4 @@ Run `node --test tests/*.test.mjs` for the reader and CLI. See [local checks and
 
 [MIT](LICENSE) covers the original code, documentation and fictional examples. See the [logo and distribution terms](NOTICE.md), [component origins](docs/provenance.md) and [third-party notices](THIRD_PARTY_NOTICES.txt).
 
-The screenshot shows an excerpt from [The story of Meat Map](https://github.com/insearcher/meatmap-history/tree/f57a0929f773ca9aca4f37988d023784a6fe4c81) by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The reader renders the original text as a graph and article.
+The screenshot and recording show excerpts from [The story of Meat Map](https://github.com/insearcher/meatmap-history/tree/f57a0929f773ca9aca4f37988d023784a6fe4c81) by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The reader renders the original text as a graph and articles.

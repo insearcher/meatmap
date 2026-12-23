@@ -1,6 +1,7 @@
 import React from 'react';
 
 const glyph = {
+  share: 'M10 13a5 5 0 0 0 7.5.5l4-4a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-4 4a5 5 0 0 0 7 7L12 19',
   back: 'M19 12H5m6-6-6 6 6 6',
   right: 'M5 12h14m-6-6 6 6-6 6',
   minus: 'M5 12h14',

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Meat Map Offline"
+  short_description: "Build a local, interactive map from project notes"
+  default_prompt: "Use $meatmap-offline to turn my wiki into an offline map and check its sources."

@@ -654,6 +654,17 @@
   flex: 1;
 }
 
+.mmDocuments .shareButtons {
+  display: flex;
+  gap: 6px;
+  margin: 3px 0 7px;
+}
+
+.mmDocuments .shareButtons button {
+  justify-content: center;
+  border: 1px solid var(--line);
+}
+
 .mmDocuments .actions button svg,
 .mmDocuments .actions small {
   color: var(--quiet);

@@ -19,6 +19,8 @@ import { ArticleSheet, usePhone } from './mobile-sheet.jsx';
 import { Canvas } from './canvas.jsx';
 import { atStep } from './stage.js';
 import { readArticle, Materials } from './article.jsx';
+import { Share } from './share.jsx';
+import { parseMapLink, questionTopic, sectionLinks } from './map-link.js';
 
 function History({ steps, step, time }) {
   const [filter, find] = useState(''),
@@ -209,6 +211,8 @@ function Connection({ wire, graph, by, view }) {
 
 const names = {
   menu: 'Map',
+  share: 'Share a link',
+  unavailable: 'Link unavailable',
   paths: 'Highlight a question',
   history: 'Reconstructed stages',
   contents: 'Contents',
@@ -233,7 +237,7 @@ function expandGroups(slice, groups, initial) {
   };
 }
 
-export function DocumentReader({ model }) {
+export function DocumentReader({ model, shareLinks = false }) {
   const map = model.frames[0];
   const vertical = useVertical();
   const {left:listOpen, right:articleOpen, last:lastSide, setSide} = useRails();
@@ -257,7 +261,10 @@ export function DocumentReader({ model }) {
   const desktop = !phone;
   const bottomReader = phone && !articleOpen;
   const [sheet, setSheet] = useState('closed');
+  const sheetPlace = useRef(null);
   const [destination, setDestination] = useState(null);
+  const [incoming, setIncoming] = useState(() =>
+    shareLinks && window.location.hash ? { hash: window.location.hash } : null);
   const root = useRef(null),
     main = useRef(null),
     header = useRef(null),
@@ -342,11 +349,19 @@ export function DocumentReader({ model }) {
     graph.current?.focus({ preventScroll: true });
   }, []);
   useLayoutEffect(() => {
-    if (!phone) setSheet('closed');
+    if (!phone) {
+      // When the sheet disappears on resize, keep a full article open in
+      // the sidebar. A peek should still return to the map.
+      if (sheet === 'full') setSide('right', true);
+      setSheet('closed');
+    }
     root.current.scrollTop = 0;
-  }, [phone, desktop]);
+  }, [phone]);
   useLayoutEffect(() => {
-    if (!bottomReader && main.current) main.current.scrollTop = 0;
+    if (bottomReader || !main.current) return;
+    const saved = sheet === 'full' && sheetPlace.current?.doc === n ? sheetPlace.current : null;
+    main.current.scrollTop = saved?.top ?? 0;
+    if (saved?.target) setDestination(saved.target);
   }, [bottomReader, n.id, n.revision]);
   function home() {
     close(false);
@@ -430,8 +445,13 @@ export function DocumentReader({ model }) {
     const area = main.current;
     area.scrollTop = to === article ? 0 : area.scrollTop + to.getBoundingClientRect().top -
       area.getBoundingClientRect().top - (match ? area.clientHeight * 0.22 : 16);
+    if (bottomReader) sheetPlace.current = { doc: n, top: area.scrollTop, target: destination };
     article.focus({ preventScroll: true });
   }, [destination]);
+  function rememberScroll(event) {
+    const top = event.currentTarget.scrollTop;
+    if (sheetPlace.current?.top !== top) sheetPlace.current = { doc: n, top };
+  }
   function jump(id) {
     if (!slice.available(id)) return;
     if (!view.ids.has(id)) resetView(0);
@@ -545,6 +565,58 @@ export function DocumentReader({ model }) {
     pathPicker.current?.focus({ preventScroll: true });
   }
 
+  // Restore explicit links only. Moving the camera or selecting another card
+  // should not add entries to browser history or change an embedded host.
+  useEffect(() => {
+    if (!shareLinks) return;
+    const changed = () => setIncoming({ hash: window.location.hash });
+    window.addEventListener('hashchange', changed);
+    return () => window.removeEventListener('hashchange', changed);
+  }, [shareLinks]);
+  function openLink(hash) {
+    if (window.location.hash === hash) setIncoming({ hash });
+    else window.location.hash = hash;
+  }
+  useLayoutEffect(() => {
+    if (!incoming) return;
+    // Let the active stage and its outline agree before resolving IDs.
+    if (!latest) { setPast(null); return; }
+    setIncoming(null);
+    const target = parseMapLink(incoming.hash);
+    const path = target?.question && slice.paths.find(p => p.id === target.question);
+    function unavailable() {
+      changeSheet('closed');
+      setPanel('unavailable');
+    }
+    if (!target || (target.question && !path)) return unavailable();
+    const { kind, key, section } = target;
+    const entry = kind === 'topic' ? 'group:' + key : key;
+    const item = tree.entries.get(entry);
+    if ((kind === 'article' || kind === 'topic') && !item) return unavailable();
+    let heading;
+    if (section) {
+      const doc = by.get(key);
+      heading = sectionLinks(readArticle(doc.body, doc).outline).find(h => h.key === section);
+      if (!heading) return unavailable();
+    }
+    setPathHistory(path ? [path.id] : []);
+    if (kind === 'article') {
+      // Keep neighboring cards in view when landing inside a topic. For a
+      // top-level article, focus the individual card on the larger map.
+      visit(item.parents.at(-1) ?? key, 'fit', { document: key });
+      seek(heading?.i);
+      return;
+    }
+    setSide('right', false);
+    const topic = kind === 'topic' ? entry : path && questionTopic(tree, path.members);
+    if (topic) visit(topic, 'fit');
+    else {
+      resetView(0);
+      choose(path ? path.members[0] : map.initial);
+      home();
+    }
+  }, [incoming, latest]);
+
   useLayoutEffect(() => {
     if (connection && connection.view !== view) close(false);
   }, [connection, view]);
@@ -586,7 +658,7 @@ export function DocumentReader({ model }) {
     );
   }
   const articleArea = (
-    <div className="articleArea" ref={main}>
+    <div className="articleArea" ref={main} onScroll={bottomReader ? rememberScroll : undefined}>
       <article className="text" data-selected={n.id} data-edition={n.revision} key={n.id} tabIndex={-1}>
         {provenance(n) && <div className="provenance">{provenance(n)}</div>}
         {review(n) && (
@@ -768,6 +840,11 @@ export function DocumentReader({ model }) {
               </button>
             </div>
             <div className="actions">
+              {panel === 'unavailable' && (
+                <p role="status">This destination is missing from the current map. Open the contents to find another topic.</p>
+              )}
+              {panel === 'menu' && shareLinks && latest && next('share', 'share')}
+              {panel === 'share' && <Share doc={n} tree={tree} path={readingPath} outline={outline} open={openLink} />}
               {panel === 'connection' && connection?.view === view && (
                 <Connection wire={connection.wire} graph={slice.graph} by={by} view={view} />
               )}
