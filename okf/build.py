@@ -79,7 +79,7 @@ def existing(out):
     return current
 
 
-def build(value, destination, renderer, export=False, snapshot=None, root=None):
+def build(value, destination, renderer, export=False, snapshot=None, root=None, citation_policy=None):
     need(not destination.is_symlink(), 'invalid output path')
     out = destination.resolve()
     renderer = renderer.resolve()
@@ -107,7 +107,8 @@ def build(value, destination, renderer, export=False, snapshot=None, root=None):
         folder=stage/'project'
         info=project(spec,sources,folder)
         run_node(renderer,'check',folder,'--json')
-        run_node(renderer,'render',folder,stage/'index.html')
+        policy = ['--citation-policy', str(citation_policy.absolute())] if citation_policy else []
+        run_node(renderer,'render',folder,stage/'index.html',*policy)
         tested=json.loads(run_node(HERE/'check-layout.mjs',renderer,stage/'index.html'))
         need(tested['nodes']==info['documents'] and tested['edges']==info['links'], 'render changed the graph')
         if not export:
@@ -142,9 +143,10 @@ def main():
     parser.add_argument('--root',help='select repository-relative OKF folder if ambiguous')
     parser.add_argument('--snapshot',type=Path,help='offline snapshot JSON, no HTTP fallback')
     parser.add_argument('--project',action='store_true',help='also keep the meatmap/1 input folder')
+    parser.add_argument('--citation-policy',type=Path,help='trusted, local list of exact Git citations to check')
     args=parser.parse_args()
     try:
-        result=build(args.input,args.out,args.map,args.project,args.snapshot,args.root)
+        result=build(args.input,args.out,args.map,args.project,args.snapshot,args.root,args.citation_policy)
         print(json.dumps(result,ensure_ascii=False))
     except (Error, OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError) as exc:
         message=str(exc) if isinstance(exc,Error) else 'invalid input or operation failed ('+type(exc).__name__+')'

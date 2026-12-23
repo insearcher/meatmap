@@ -15,7 +15,7 @@ const origins = new Set(['reconstructed', 'recorded', 'example']);
 
 // Native JSON errors may contain private text. JSON.parse also silently accepts
 // repeated keys. After grammar validation, compare decoded keys in each object.
-function decode(raw) {
+export function parseUniqueJSON(raw) {
   let value;
   try {
     value = JSON.parse(raw);
@@ -70,7 +70,7 @@ export function unpack(md, keys) {
   for (const line of clean.slice(4, stop).split('\n')) {
     const row = /^([A-Za-z][A-Za-z0-9]*): (.+)$/s.exec(line);
     check(row && !Object.hasOwn(h, row[1]), 'Duplicate or invalid field');
-    h[row[1]] = decode(row[2]);
+    h[row[1]] = parseUniqueJSON(row[2]);
   }
   if (keys) fields(h, keys);
   const body = clean.slice(stop + 5);
@@ -82,7 +82,7 @@ export function unpack(md, keys) {
 
 // Keep lab/1 pins stable. A new review or author changes the exact edition,
 // whereas the claim depends on Markdown (including H1) and the set of inputs.
-export function basis({ id, role, uses = [], materials, textKind }, body) {
+export function basis({ id, role, uses = [], materials, textKind, citations, openQuestions }, body) {
   return hash(
     JSON.stringify([
       'mm/basis-1',
@@ -95,6 +95,8 @@ export function basis({ id, role, uses = [], materials, textKind }, body) {
       ...(materials ? [materials.map(({ kind, ref }) => [kind, ref])] : []),
       // Reclassifying an original as a summary changes what a reviewer relied on.
       ...(textKind ? [textKind] : []),
+      ...(citations ? [['citations', ...citations.map(c => [c.id, c.resource])]] : []),
+      ...(openQuestions ? [['openQuestions', ...openQuestions.map(q => [q.id, q.question, q.reason])]] : []),
     ]),
   );
 }
@@ -102,6 +104,30 @@ export function basis({ id, role, uses = [], materials, textKind }, body) {
 function checkLabels(labels) {
   for (const field of ['short', 'tiny']) {
     check(labels[field] === undefined || text(labels[field]), 'Invalid label');
+  }
+}
+
+function checkAttribution({ citations, openQuestions }) {
+  const line = s => text(s) && !/[\r\n]/.test(s);
+  if (citations !== undefined) {
+    check(Array.isArray(citations) && citations.length > 0, 'Invalid citations');
+    const seen = new Set();
+    for (const item of citations) {
+      fields(item, ['id', 'resource', 'title']);
+      check(line(item.resource) && (item.title === undefined || line(item.title)), 'Invalid citation');
+      if (item.id === undefined) continue;
+      check(text(item.id) && !/[\s\]]/.test(item.id) && !seen.has(item.id), 'Invalid or duplicate citation ID');
+      seen.add(item.id);
+    }
+  }
+  if (openQuestions !== undefined) {
+    check(Array.isArray(openQuestions) && openQuestions.length > 0, 'Invalid open questions');
+    for (const q of openQuestions) {
+      fields(q, ['id', 'question', 'reason']);
+      check(id(q.id) && line(q.question) && line(q.reason), 'Invalid open question');
+    }
+    check(unique(openQuestions.map(q => q.id)), 'Duplicate open question');
+    check(unique(openQuestions.map(q => q.question)), 'Ambiguous open question');
   }
 }
 
@@ -113,6 +139,8 @@ export function document(md) {
     'step',
     'sources',
     'materials',
+    'citations',
+    'openQuestions',
     'links',
     'uses',
     'state',
@@ -124,6 +152,7 @@ export function document(md) {
   ]);
   const { step = 1, sources = [], links = [], uses = [] } = h;
   check(h.materials === undefined || validMaterials(h.materials), 'Invalid document materials');
+  checkAttribution(h);
   check(
     id(h.id) && text(h.by) && positive(step) && (text(note) || (note === '' && h.materials)),
     'Invalid document identity or body',
@@ -162,7 +191,8 @@ export function document(md) {
   return {
     ...h,
     step,
-    sources: h.materials ? [...new Set([...h.materials.map((m) => m.ref), ...sources])] : sources,
+    sources: [...new Set([...(h.materials || []).map(m => m.ref), ...sources,
+      ...(h.citations || []).map(c => c.resource)])],
     links,
     uses,
     title,

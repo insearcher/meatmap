@@ -3,6 +3,8 @@ import { marked } from 'marked';
 import { sourceLink } from './links.js';
 import { materialUrl, validMaterials } from '../core/materials.mjs';
 import { Icon } from './document-icon.jsx';
+import { annotate } from './citations.js';
+import { CitationMark, OtherSources, SourceBlock, SourceGap } from './source-notes.jsx';
 
 // Render a fixed set of Markdown tokens. No document text becomes an element name,
 // HTML attribute or resource URL. Images retain their alternative text.
@@ -14,6 +16,8 @@ function markdown(tokens, top = false) {
   return tokens.map((t, i) => {
     const children = () => (t.tokens ? markdown(t.tokens) : t.text);
     switch (t.type) {
+      case 'citation':
+        return <CitationMark key={i} mark={t.mark}/>;
       case 'heading': {
         const Heading = 'h' + t.depth;
         return (
@@ -138,7 +142,13 @@ export function readArticle(body, node) {
   const outline = tokens.flatMap((t, i) =>
     t.type === 'heading' && t.depth > 1 ? [{ i, depth: t.depth, title: plain(t.tokens) }] : [],
   );
+  const { blocks, gaps, questions, uncited } = annotate(tokens, node);
   const content = markdown(tokens, true);
+  for (const [i, marks] of blocks)
+    content[i] = <SourceBlock key={i} marks={marks}>{content[i]}</SourceBlock>;
+  for (const [i, gap] of gaps) content[i] = <SourceGap key={i} gap={gap}/>;
+  for (const gap of questions) content.push(<SourceGap key={'gap-' + gap.id} gap={gap}/>);
+  if (uncited.length) content.push(<OtherSources key="uncited" items={uncited}/>);
   const items = node?.materials;
   if (items && validMaterials(items) && items.every((m, i) => m.ref === node.sources[i]))
     content.splice(1, 0, <Materials key="originals" items={items} />);

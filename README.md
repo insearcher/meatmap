@@ -4,9 +4,20 @@ Meat Map turns linked Markdown articles into one interactive HTML file. Open it 
 
 **[Live demo](https://insearcher.github.io/meatmap-history/)** · [Build your own](#build-your-own-map) · [Agent guide](docs/agent-guide.md)
 
+[![A fictional ferry chat becomes five linked Markdown notes. The map traces a four-trip trial back to 24 requests per sailing. A request is not a ticket sale.](docs/images/chat-to-map.gif)](#open-the-example)
+
+In the [ferry example](#open-the-example), the team agrees to try four Saturday trips. Where did the estimate of 24 passengers come from? Open the ticket desk report to see what the team actually counted.
+
+You or your agent write the linked notes. Meat Map reads those files. The chat in the animation is fictional.
+
+<details>
+<summary>Explore a real project in the browser</summary>
+
 [![The handover exercise in Meat Map. A selected card leads to the team review and walkthrough, with the article open beside the graph.](docs/images/handover.jpg)](https://insearcher.github.io/meatmap-history/)
 
 The demo maps the development of Meat Map itself. Open the contents and choose **Try the two checks**. Read **A team review** and decide what to hand over to the next shift. Then compare your answer with **The walkthrough**.
+
+</details>
 
 <details>
 <summary>Watch a question lead to a section of the review (15 seconds)</summary>
@@ -103,6 +114,8 @@ node map.mjs lookup example ferry/question@128d56a8ff72
 
 Both commands only read local files. A pin identifies a revision. Keep a copy of the cited file in the project archive if you need to open it after an edit.
 
+For a claim about a line of code, [cite the file and commit beside the sentence](okf/README.md#cite-a-source-beside-a-claim). With an explicit list of permitted sources, the builder can check the local Git objects and embed the selected lines for offline reading. Readers can expand **Source needed** to see which questions are still open.
+
 ## Contribute
 
 [Follow development](https://github.com/insearcher/meatmap-history) to see how experiments shaped the reader, what remains open and how to continue a check.
@@ -113,8 +126,12 @@ Try [switching articles on an iPhone](https://github.com/insearcher/meatmap-hist
 
 Run `node --test tests/*.test.mjs` for the reader and CLI. See [local checks and builds](CONTRIBUTING.md#local-checks-and-builds) for converter tests and how to rebuild the template.
 
+## Acknowledgements
+
+Thanks to Andrey Shibaev for advising on Meat Map.
+
 ## License
 
 [MIT](LICENSE) covers the original code, documentation and fictional examples. See the [logo and distribution terms](NOTICE.md), [component origins](docs/provenance.md) and [third-party notices](THIRD_PARTY_NOTICES.txt).
 
-The screenshot and recording show excerpts from [The story of Meat Map](https://github.com/insearcher/meatmap-history/tree/f57a0929f773ca9aca4f37988d023784a6fe4c81) by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The reader renders the original text as a graph and articles.
+The ferry animation illustrates the fictional example included in the repository. The development map screenshot and the recording of the team review show excerpts from [The story of Meat Map](https://github.com/insearcher/meatmap-history/tree/f57a0929f773ca9aca4f37988d023784a6fe4c81) by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The reader renders the original text as a graph and articles.

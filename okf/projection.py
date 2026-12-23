@@ -29,6 +29,42 @@ def line(text):
     return text.strip()
 
 
+def attribution(meta):
+    """Keep authored references separate from the page's own origin and from Git checks."""
+    header = {}
+    entries = meta.get('sources', [])
+    if entries is None:
+        entries = []
+    if isinstance(entries, dict):
+        entries = [entries]
+    need(isinstance(entries, list), 'expected OKF sources')
+    citations, ids = [], set()
+    for entry in entries:
+        need(isinstance(entry, dict), 'invalid OKF source')
+        # Do not forward arbitrary extensions, local configuration or claimed verification.
+        item = {'resource': line(entry.get('resource'))}
+        if 'id' in entry:
+            label = entry['id']
+            need(type(label) in (str, int) and re.fullmatch(r'[^\s\]]+', str(label)), 'invalid source id')
+            item['id'] = str(label)
+            need(item['id'] not in ids, 'duplicate source id')
+            ids.add(item['id'])
+        if 'title' in entry:
+            item['title'] = line(entry['title'])
+        citations.append(item)
+    if citations:
+        header['citations'] = citations
+    questions = meta.get('x-open-questions', [])
+    need(isinstance(questions, list), 'expected a list of open questions')
+    for question in questions:
+        fields(question, 'id status question reason', 'open question')
+        need(question.get('status') == 'source-needed', 'unsupported open question status')
+        header.setdefault('openQuestions', []).append({
+            k: line(question.get(k)) for k in ('id', 'question', 'reason')
+        })
+    return header
+
+
 def parse(raw):
     body = raw.decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n').strip()
     meta = {}
@@ -70,7 +106,7 @@ TOKEN = re.compile(r'(`+).*?\1|\]\(([^\s)]+)\)')
 BLOB = re.compile(r'https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/blob/([^/]+)/([^?#]+)(?:[#?].*)?')
 
 
-def transform(body, visit):
+def transform(body, visit, check_prose=None):
     def sub(match):
         if not match[2]:
             return match[0]
@@ -83,7 +119,12 @@ def transform(body, visit):
                 fence = marker[1]
             elif marker[1].startswith(fence) and not row[marker.end():].strip():
                 fence = ''
-        out.append(row if marker or fence else TOKEN.sub(sub, row))
+        if marker or fence:
+            out.append(row)
+            continue
+        if check_prose and '[^' in row and not row.startswith(('    ', '\t')):
+            check_prose(TOKEN.sub('', row))
+        out.append(TOKEN.sub(sub, row))
     return '\n'.join(out)
 
 
@@ -99,6 +140,7 @@ class Page:
         fields(config, 'id title short parent why role files', 'page')
         meta, h1, self.body = parse(src.docs[path])
         self.meta = meta
+        self.attribution = attribution(meta)
         if 'okf_version' in meta:
             need(meta['okf_version'] == '0.3', 'expected OKF 0.3: '+path)
         self.title = line(config.get('title') or h1 or meta.get('title') or posix.basename(path)[:-3])
@@ -145,11 +187,17 @@ class Page:
             if not self.src.repo:
                 return url
             return self.src.blob(dest)+('?' + p.query if p.query else '')+('#' + p.fragment if p.fragment else '')
-        self.body = transform(self.body, visit)
+        known = {c.get('id') for c in self.attribution.get('citations', [])}
+        def check_prose(row):
+            for label in re.findall(r'(?<!\\)\[\^([^\]\s]+)\]', row):
+                if label not in known:
+                    warnings.add(f'missing citation in {self.src.name}/{self.path}: {label}')
+        self.body = transform(self.body, visit, check_prose)
 
     def write(self, folder):
         header = dict(id=self.id, role=self.role, by=self.src.repo or self.src.name, short=self.short,
                       origin='recorded',links=self.links)
+        header.update(self.attribution)
         if self.materials:
             header['materials'] = self.materials
         else:

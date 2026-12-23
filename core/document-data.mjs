@@ -54,6 +54,8 @@ export function documentData(model) {
       uses: d.uses,
       sources: d.sources,
       ...(d.materials && { materials: d.materials }),
+      ...(d.citations && { citations: d.citations }),
+      ...(d.openQuestions && { openQuestions: d.openQuestions }),
       body: d.body,
       freshness: status.get(d.id),
     };

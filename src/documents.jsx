@@ -19,6 +19,7 @@ import { ArticleSheet, usePhone } from './mobile-sheet.jsx';
 import { Canvas } from './canvas.jsx';
 import { atStep } from './stage.js';
 import { readArticle, Materials } from './article.jsx';
+import { SourceContext, useSourceState } from './source-notes.jsx';
 import { Share } from './share.jsx';
 import { parseMapLink, questionTopic, sectionLinks } from './map-link.js';
 
@@ -324,6 +325,7 @@ export function DocumentReader({ model, shareLinks = false }) {
   const stepsInTopic = !view.groups.has(n.id)
     ? slice.views[grouped]?.groups.get(n.id) : null;
   const { content, outline } = useMemo(() => readArticle(n.body, n), [n]);
+  const sourceState = useSourceState(n);
   const latest = step === map.steps.length;
   const sources = [...slice.sources.get(n.id)];
   const openCounter = React.useCallback((id, key, trigger) => {
@@ -667,7 +669,7 @@ export function DocumentReader({ model, shareLinks = false }) {
             <Icon name="right" />
           </button>
         )}
-        {content}
+        <SourceContext value={sourceState}>{content}</SourceContext>
         {stepsInTopic && (
           <nav className="topicSteps" aria-label="Steps in this topic">
             {stepsInTopic.map((id) => (

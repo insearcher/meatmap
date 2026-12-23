@@ -185,6 +185,50 @@ x-nsz-root: wiki/
     assert [(e['a'],e['b']) for e in frame(dest)['graph'] if e['rel']=='refs']==[('desk-manual','guide-index')]
     assert not publish(catalog/'sources.json',cache=catalog/'snapshot.json',target=dest)['changed']
     passed.append('portable-multiple-repositories')
+
+    demo = tmp/'source-case'
+    shutil.copytree(BASE/'examples/workshop',demo)
+    page = demo/'wiki/check.md'
+    sample = page.read_text().replace('type: Question', '''type: Question
+sources:
+  - id: timing
+    title: Workshop timings
+    resource: https://example.org/timings
+    match: false
+    x-repository: do-not-import
+  - resource: All operators on the morning shift
+x-open-questions:
+  - id: reason
+    status: source-needed
+    question: Who chose the interval?
+    reason: No log identifies the author.''') + '\nUse the recorded timings.[^timing]\n'
+    page.write_text(sample)
+    publish(demo)
+    note = next(n for n in frame(out)['nodes'] if n['id']=='check')
+    assert note['citations'] == [dict(id='timing', title='Workshop timings', resource='https://example.org/timings'),
+                                 dict(resource='All operators on the morning shift')]
+    assert note['openQuestions']==[dict(id='reason',question='Who chose the interval?',
+                                         reason='No log identifies the author.')]
+    assert '[^timing]' in note['body'] and 'do-not-import' not in (out/'index.html').read_text()
+    assert frame(out)['graph']==f['graph']
+    passed.append('source-attribution-and-visible-gap')
+    page.write_text(sample+'\n`[^inline]` and \\[^escaped]\n\n```\n[^fenced]\n```\n\n| Key |\n| --- |\n| [^gap] |\n')
+    assert publish(demo)['warnings']==1
+    assert s.load(out/'report.json')['warnings']==['missing citation in local/wiki/check.md: gap']
+    passed.append('missing-citation-in-table')
+    page.write_text(sample.replace('  - resource:', '  - id: timing\n    resource:'))
+    denied('duplicate-citation','duplicate source id',demo)
+    page.write_text(sample.replace('status: source-needed', 'status: verified'))
+    denied('unrecognized-question-status','unsupported open question status',demo)
+    page.write_text(sample)
+    old = tree(out)
+    try:
+        build.build(str(demo),out,renderer,citation_policy=tmp/'unavailable.json')
+    except s.Error as exc:
+        assert 'Cannot verify citations' in str(exc) and tree(out)==old
+    else:
+        raise AssertionError('missing policy accepted')
+    passed.append('failed-citation-check-preserves-site')
     return passed
 
 

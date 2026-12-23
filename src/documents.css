@@ -946,3 +946,53 @@
   pointer-events: none;
 }
 
+
+/* A source belongs to its paragraph, table or list. */
+.mmDocuments .text {
+  --verified:light-dark(#166249,#79d8b8); --missing:light-dark(#875006,#f0c071);
+  --cite:light-dark(#185ba4,#87bcff); --shade:color-mix(in srgb,var(--cite) 6%,var(--paper));
+}
+.mmDocuments .text .sourceMark {
+  border-radius:6px; background:var(--shade); color:var(--cite); vertical-align:2px;
+  width:23px; height:23px; margin:0 2px 0 3px; font-size:12px; font-weight:650;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
+}
+.mmDocuments .text .sourceMark[aria-expanded=true] {background:var(--cite); color:var(--paper)}
+.mmDocuments .text .sourceMark:hover {outline:1px solid var(--cite)}
+.mmDocuments .sourceNote {margin-block:8px 12px; padding:8px 13px 3px; background:var(--shade); border-radius:11px; border:1px solid color-mix(in srgb,var(--cite) 23%,transparent)}
+.mmDocuments .sourceTop,.mmDocuments .sourceRevision,.mmDocuments .sourceActions {display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap}
+.mmDocuments .sourceTop .sourceFile {font-size:14px; font-weight:630;}
+.mmDocuments .sourceTop .sourceFile span {font-weight:450; color:var(--quiet)}
+.mmDocuments .sourceTop button {width:32px;height:32px;margin-right:-7px}
+.mmDocuments .sourceRevision {line-height:1.5; font-size:12px; margin-top:-1px}
+.mmDocuments .sourceCommit {font:12px ui-monospace,monospace; color:var(--quiet)}
+.mmDocuments .sourceState {display:flex; gap:4px;align-items:center;color:var(--verified);font-weight:550;}
+.mmDocuments .sourceSample {display:flex; gap:10px; align-items:baseline; margin:10px 0 3px; background:var(--paper); border:1px solid var(--line);border-radius:7px; padding:10px;font-size:13px}
+.mmDocuments .sourceSample > span {flex:none;white-space:nowrap;color:var(--quiet); font:12px ui-monospace,monospace; user-select:none;}
+.mmDocuments .sourceSample code,.mmDocuments .sourceFallback code {background:transparent; padding:0; font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;min-width:0; overflow-wrap:anywhere;letter-spacing:0}
+.mmDocuments .sourceFallback {font-size:12px; margin-bottom:9px}
+.mmDocuments .sourceFallback code {display:block;user-select:all; margin-top:5px}
+.mmDocuments .sourceSample em {color:var(--quiet)}
+.mmDocuments .sourceActions :is(a,button) {color:var(--cite); min-height:36px; display:inline-flex; align-items:center; font-size:12px; gap:4px; font-weight:550; text-decoration:none;}
+.mmDocuments .sourceActions button {padding-inline:6px;margin-right:-6px}
+.mmDocuments .sourceActions a:hover {text-decoration:underline}
+.mmDocuments .sourceGap {margin-bottom:16px; padding-block:8px; border-bottom:1px solid var(--line)}
+.mmDocuments .sourceGap summary {cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; justify-content:space-between; font-size:14px}
+.mmDocuments .sourceGap summary::-webkit-details-marker {display:none}
+.mmDocuments .sourceGap b {color:var(--missing);display:inline-flex;align-items:center;gap:4px;font-size:12px; font-weight:590;}
+.mmDocuments .sourceGap b svg {transition:transform .12s}
+.mmDocuments .sourceGap[open] b svg {transform:rotate(90deg)}
+.mmDocuments .sourceGap div {margin-top:5px; font-size:13px; color:var(--quiet)}
+@media (width < 760px) {
+  .mmDocuments .text .sourceMark {width:29px;height:29px}
+  .mmDocuments .sourceActions :is(a,button), .mmDocuments .sourceGap summary {min-height:44px}
+}
+
+.mmDocuments .text .sourceMissing {
+  color:var(--missing); font-size:12px; padding:4px 6px; margin-inline:3px;
+  background:color-mix(in srgb,var(--missing) 8%,transparent);
+}
+.mmDocuments .text .otherSources summary {cursor:pointer; font-size:14px;}
+.mmDocuments .sourceBlock {margin-bottom:11px;}
+.mmDocuments .sourceNote .sourceFallback {margin:4px 0;}
+.mmDocuments .sourceFile {min-width:0;}

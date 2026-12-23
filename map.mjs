@@ -2,6 +2,7 @@ import { documentStory } from './adapters/document-view.mjs';
 import { projectFiles } from './adapters/project-files.mjs';
 import { parseProject, pin, resolve } from './core/documents.mjs';
 import { render, saveHtml } from './cli/html.mjs';
+import { matchCitations } from './cli/citations.mjs';
 
 function check(frame, json) {
   const nodes = frame.nodes.map(({ id, title, kind, by, state, freshness, revision }) => ({
@@ -39,13 +40,15 @@ try {
   const valid = action === 'check'
     ? arg === undefined || arg === '--json'
     : ['render', 'pin', 'lookup'].includes(action) && arg && !arg.startsWith('--');
-  if (!project || extra.length || !valid)
-    throw Error('Usage: node map.mjs check <project> [--json] | render <project> <file.html> | pin <project> <id> | lookup <project> <project-id>/<id>@<revision>');
+  const withPolicy = action === 'render' && extra.length === 2 && extra[0] === '--citation-policy';
+  if (!project || (extra.length && !withPolicy) || !valid)
+    throw Error('Usage: node map.mjs check <project> [--json] | render <project> <file.html> [--citation-policy FILE] | pin <project> <id> | lookup <project> <project-id>/<id>@<revision>');
   if (action === 'pin' || action === 'lookup') readEdition(action, project, arg);
   else {
     const model = documentStory(project);
     if (action === 'check') check(model.frames[0], arg === '--json');
     else {
+      if (withPolicy) matchCitations(model.frames[0].nodes, extra[1]);
       const bytes = saveHtml(arg, render(model));
       console.log(arg, '· 1 snapshot ·', bytes, 'bytes');
     }
