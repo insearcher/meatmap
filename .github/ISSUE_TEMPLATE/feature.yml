@@ -1,0 +1,29 @@
+name: Feature request
+description: Explain a task the reader or converter could handle better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. Use a public or fictional example and omit private data.
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Describe who is using the map and what they need to understand or decide.
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: Where do you get stuck today?
+      description: Walk through a small example. Mention any workaround you tried.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful result look like?
+      description: Give one way to check that the change solves the problem.
+    validations:
+      required: true

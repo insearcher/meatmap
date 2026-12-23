@@ -1,22 +1,38 @@
-# Meat Map
+# <img src="brand/mm.svg" width="48" alt=""> Meat Map
 
-Meat Map turns a folder of Markdown articles into a single interactive HTML file. Follow a decision back to its inputs, read the articles and inspect the links between them.
+Meat Map turns linked Markdown articles into one interactive HTML file. Open it offline to trace a decision back to your team's notes and the reports your AI agents wrote.
 
-**[Map your Wiki](#build-a-map-from-your-wiki)** · [Agent instructions](docs/agent-guide.md) · [Combine repositories](okf/README.md#combine-repositories) · [Pages template](okf/examples/pages.yml.example)
+**[Live demo](https://insearcher.github.io/meatmap-history/)** · [Build your own](#build-your-own-map) · [Agent guide](docs/agent-guide.md)
 
-[Follow development](https://github.com/insearcher/meatmap-history) to see how experiments shaped the reader, what remains open and how to continue a check.
+[![The handover exercise in Meat Map. A selected card leads to the team review and walkthrough, with the article open beside the graph.](docs/images/handover.jpg)](https://insearcher.github.io/meatmap-history/)
+
+The demo maps the development of Meat Map itself. Open the contents and choose **Try the two checks**. Read **A team review** and decide what to hand over to the next shift. Then compare your answer with **The walkthrough**.
+
+## Where to start
+
+| I want to… | Start here |
+| --- | --- |
+| Pick up a project after a break | [Try the handover exercise](https://github.com/insearcher/meatmap-history/blob/main/wiki/try.md) |
+| Try the reader offline | [Open the ferry example](#open-the-example) |
+| Map my Markdown wiki | [Use the OKF converter](#build-a-map-from-your-wiki) |
+| Connect multiple repositories | [Try the two-repository example](okf/README.md#combine-repositories) |
+| Give the task to a coding agent | [Copy a prompt](#give-an-agent-the-task) |
+| Check which revision an agent cited | [Look up an exact edition](#check-a-citation) |
+| Help improve the reader | [Try a first contribution](CONTRIBUTING.md#try-a-first-contribution) |
 
 ## Open the example
 
-Download the repository ZIP from the Code menu, extract it and open **[viewer.html](viewer.html)** in a modern browser. It works offline without a server or a package install. The example asks whether a harbour should add a Saturday ferry.
+Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/heads/main.zip), extract it and open `viewer.html` in a browser. The file includes a fictional harbour's decision about a Saturday ferry. It works offline without a server or a package install. See [Releases](https://github.com/insearcher/meatmap/releases) for versioned downloads.
 
 1. Select **Run four Saturday trips** and follow its incoming link to the estimate. On a phone, tap a card to preview the article, then tap **Read**.
-2. Return to the map and choose **Overview** to fold the two estimates into one card. Choose **Details** to reopen the full map.
-3. Use the map menu to find a topic or the question picker to highlight the cost calculation.
+2. Choose **Overview** to fold the two estimates into one card. Choose **Details** to reopen the full map.
+3. Highlight **How many fares cover the boat?** to see which articles support the calculation.
 
-Use the left button in the header to open the contents and the right button to read the selected article. Both panels slide in and make room beside the map. At widths of 1040 pixels or more, you can keep both panels open. In a narrower window, opening one closes the other. Press **Esc** to close a panel.
+The left button in the header opens the contents. The right button opens the selected article. On wide screens you can keep both panels open. Press **Esc** to close a panel.
 
-## Export a map
+## Build your own map
+
+### Export a map
 
 From the repository root, use Node.js 22 or later. These commands use only Node and the included template.
 
@@ -25,11 +41,37 @@ node map.mjs check example
 node map.mjs render example ferry.html
 ```
 
-Open `ferry.html` in your browser. Keep `viewer.html` beside `map.mjs` for future exports. Replace `example` with a project folder and choose a separate output file. Rendering again can replace a previous export.
+The check should report **5 documents, 5 links and 0 needing review**. Open `ferry.html` in your browser. The file contains the reader and the articles.
 
-To make a map, copy [example/](example/), edit `project.md` and the articles in `docs/`, then adjust `views/main.md`. Each article has a stable ID. A link on the receiving article names its input in `from`. See the [agent guide](docs/agent-guide.md) for a minimal article, source links and machine-readable checks.
+To create your own project, copy [example/](example/), edit `project.md` and the articles in `docs/`, then adjust `views/main.md`. Each article has a stable ID. A link on the receiving article names its input in `from`. See the [agent guide](docs/agent-guide.md) for a minimal article, source links and machine-readable checks.
+
+Replace `example` in both commands with your project folder. Use a separate output file. Rendering again can replace a previous export. Keep `viewer.html` beside `map.mjs` for future exports.
 
 **Review every article before sharing.** An export includes the current texts, names, source addresses and links, even inside folded groups. Opening an external link requires access to the original. The viewer does not grant that access.
+
+### Build a map from your Wiki
+
+The converter supports a [subset of Open Knowledge Format 0.3](okf/README.md#bring-a-wiki). With Node.js 22+, Python 3.10+ and PyYAML available, run the workshop example from the repository root.
+
+```sh
+python3 -IB okf/build.py okf/examples/workshop --map ./map.mjs -o demo
+```
+
+Open `demo/index.html`. You should see four cards and three links. For your own wiki, replace `okf/examples/workshop` with its folder and use a new output directory outside the input. Check warnings in `report.json` and keep that report local. The [OKF guide](okf/README.md) explains which files enter the export and how to combine repositories.
+
+The optional [Pages workflow](okf/examples/pages.yml.example) builds the workshop demo. Review the inputs, credentials and destination before enabling it.
+
+### Give an agent the task
+
+Replace `<path>` with the wiki directory your agent may read.
+
+```text
+Use this Meat Map checkout. Read docs/agent-guide.md and okf/README.md.
+Build a local map using only my wiki at <path> as input.
+Use a fresh output directory outside the wiki. Show me the HTML, article
+and link counts, and any unresolved references. Leave the source files
+and publishing settings unchanged. Keep the result local.
+```
 
 ## Check a citation
 
@@ -42,28 +84,18 @@ node map.mjs lookup example ferry/question@128d56a8ff72
 
 Both commands only read local files. A pin identifies a revision. Keep a copy of the cited file in the project archive if you need to open it after an edit.
 
-## Build a map from your Wiki
+## Contribute
 
-Use Node.js 22+, Python 3.10+ and PyYAML in the selected Python environment. Run this local example from the repository root.
+[Follow development](https://github.com/insearcher/meatmap-history) to see how experiments shaped the reader, what remains open and how to continue a check.
 
-```sh
-python3 -IB okf/build.py okf/examples/workshop --map ./map.mjs -o demo
-```
-
-Open `demo/index.html`. For your own Wiki, replace `okf/examples/workshop` with the path to its Markdown folder and use a new output directory outside the input. The [OKF guide](okf/README.md) lists the supported subset of OKF 0.3, the files included and the steps for combining repositories.
-
-Or give your agent this task.
-
-> Use this checkout of Meat Map to build a local map of my Wiki at <path>. Read docs/agent-guide.md and okf/README.md. Use only that folder. Show me the HTML, how many articles and links it contains and any unresolved references. Leave the original files and publishing settings unchanged.
-
-The optional [Pages workflow](okf/examples/pages.yml.example) builds the workshop demo. Review the inputs, credentials and destination before enabling it.
+Try [switching articles on an iPhone](https://github.com/insearcher/meatmap-history/blob/main/wiki/phone-test.md) or look for a [good first issue](https://github.com/insearcher/meatmap/labels/good%20first%20issue). The [contribution guide](CONTRIBUTING.md) explains how to report a result and propose a change.
 
 ## Test and rebuild
 
-Write interface text, examples, documentation and release notes in English. Keep the same language in the published project history, including navigation, link titles and the exported HTML. Documents you load into the reader can use any language.
-
-Run `node --test tests/*.test.mjs` to test the viewer. To rebuild the template from source, use a development copy with the packages pinned in `bun.lock` and esbuild 0.28.2 on PATH. With Bun available, run `bun install --frozen-lockfile --ignore-scripts` to populate a flat `node_modules` tree, then `node build.mjs`. The build recreates `viewer.html` and `THIRD_PARTY_NOTICES.txt`.
+Run `node --test tests/*.test.mjs` for the reader and CLI. See [local checks and builds](CONTRIBUTING.md#local-checks-and-builds) for converter tests and how to rebuild the template.
 
 ## License
 
 [MIT](LICENSE) covers the original code, documentation and fictional examples. See the [logo and distribution terms](NOTICE.md), [component origins](docs/provenance.md) and [third-party notices](THIRD_PARTY_NOTICES.txt).
+
+The screenshot shows an excerpt from [The story of Meat Map](https://github.com/insearcher/meatmap-history/tree/f57a0929f773ca9aca4f37988d023784a6fe4c81) by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The reader renders the original text as a graph and article.

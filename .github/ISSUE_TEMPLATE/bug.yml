@@ -1,0 +1,42 @@
+name: Bug report
+description: Describe an unexpected result in the reader, CLI or wiki converter.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. Use a bundled example or a small fictional input.
+        Public HTML exports can expose private articles. Leave out maps with private content, build reports and credentials.
+  - type: input
+    id: version
+    attributes:
+      label: Version or source
+      description: Give the release, commit, or public demo and date you tried.
+      placeholder: "e.g. viewer.html at 9d7ea7c"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the device, OS and browser, or Node.js and Python versions for commands. Mention emulation if applicable.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Which example did you start from? Which cards, commands or gestures did you use?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the smallest public example that shows the problem, if available.
+    validations:
+      required: true

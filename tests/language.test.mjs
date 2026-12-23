@@ -13,7 +13,7 @@ function shipped(directory) {
   for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
     const child = join(directory, entry.name);
     if (entry.isDirectory()) names.push(...shipped(child));
-    else if (entry.isFile() && !child.endsWith('.pyc')) names.push(child);
+    else if (entry.isFile() && !/\.(pyc|jpg)$/i.test(child)) names.push(child);
   }
   return names;
 }
@@ -28,8 +28,8 @@ function unexpected(text) {
 }
 
 test('shipped labels, instructions, examples and viewer use English', () => {
-  const dirs = ['src', 'core', 'adapters', 'cli', 'docs', 'example', 'brand', 'scripts', 'tests', 'okf', 'licenses'];
-  const files = ['viewer.html', 'README.md', 'LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.txt',
+  const dirs = ['src', 'core', 'adapters', 'cli', 'docs', 'example', 'brand', 'scripts', 'tests', 'okf', 'licenses', '.github'];
+  const files = ['viewer.html', 'README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.txt',
     'package.json', 'bun.lock', 'map.mjs', 'build.mjs', ...dirs.flatMap(shipped)];
   assert.deepEqual(files.filter(f => unexpected(f + '\n' + readFileSync(join(root, f), 'utf8'))), []);
   const page = readFileSync(join(root, 'viewer.html'), 'utf8');
