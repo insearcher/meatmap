@@ -128,7 +128,7 @@ Run `node --test tests/*.test.mjs` for the reader and CLI. See [local checks and
 
 ## Acknowledgements
 
-Thanks to Andrey Shibaev for advising on Meat Map.
+Thanks to [@andrw-sh](https://github.com/andrw-sh) for advising on Meat Map.
 
 ## License
 
