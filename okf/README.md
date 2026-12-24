@@ -53,6 +53,37 @@ Use stable article IDs in `from` and give a reason for each relationship. Choose
 
 The optional page fields `origin`, `state` and `textKind` follow the native article format. For example, mark a finished summary of a reconstructed check with `"origin": "reconstructed"`, `"state": "done"` and `"textKind": "summary"`. Completion applies only to the check described.
 
+### Record it on the page
+
+You can keep the same information in the wiki, without a descriptor. These optional fields are Meat Map extensions to OKF. Put them on the page that relies on the evidence.
+
+```yaml
+type: decision
+x-id: interval
+x-editor: Night shift
+x-work-state: done
+x-evidence:
+  - target: notes/trial
+    role: answers
+    reason: The trial measured the interval.
+x-materials:
+  - kind: document
+    label: Measurements
+    ref: https://example.org/data.csv
+```
+
+| Field | What the map shows |
+| --- | --- |
+| `type` | `goal`, `question`, `task`, `idea`, `report`, `decision`, `synthesis` or `topic`. Other types become topics. |
+| `x-editor` | The author on the card. Without it, the card names the repository or local source. |
+| `x-work-state` | `active`, `pause`, `cancel`, `done`, `me`, `them` or `idea`. |
+| `x-evidence` | An arrow from `target`, a path from the wiki root with or without `.md`. Choose `input`, `answers`, `follows`, `reviews`, `supports`, `opposes` or `disputes` as the `role` and give a `reason`. |
+| `x-materials` | Links to originals. The build copies HTTPS addresses as written, even if the site is private. It leaves out any other address with its label and shows how many originals were left out. The build never edits the text. If the text repeats such an address, the report warns and the HTML still contains it. |
+| `x-origin`, `x-textkind` | The same values as `origin` and `textKind` above. |
+| `x-uses` | Used pages by `id`, with the `edition` and `basis` seen at the time. The report warns if both differ from the `x-record-sha256` and `x-basis` now on that page. |
+
+A page with recorded evidence gets no section link from the index, unless you declare its parent. The index still sets its place in the reading order. The build stops on a missing target, an unknown role or state, and a cycle. A descriptor overrides the state, origin and text kind on the page.
+
 ### Check for a stale export
 
 Run this [local example](examples/review.json) from the product root. It has four articles and five links.

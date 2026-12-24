@@ -24,6 +24,12 @@ class Header(yaml.SafeLoader):
         return result
 
 
+ROLES = ('goal', 'question', 'report', 'topic', 'synthesis', 'task', 'decision', 'idea')
+STATES = ('active', 'pause', 'cancel', 'done', 'me', 'them', 'idea')
+RELATIONS = ('input', 'answers', 'follows', 'reviews', 'supports', 'opposes', 'disputes')
+KINDS = ('meeting', 'transcript', 'document', 'commit', 'link')
+
+
 def line(text):
     need(isinstance(text, str) and text.strip() and not re.search(r'[\r\n\x00]', text),
          'expected one nonempty line')
@@ -66,6 +72,39 @@ def attribution(meta):
     return header
 
 
+def records(meta, key, allowed):
+    entries = meta.get(key, [])
+    need(isinstance(entries, list), 'expected a list in '+key)
+    for entry in entries:
+        fields(entry, allowed, key)
+        for name in ('edition', 'basis'):
+            need(name not in entry or re.fullmatch('[0-9a-f]{64}', str(entry[name])), 'invalid '+name+' in '+key)
+    return entries
+
+
+def authored(meta):
+    """Read the relationships an author recorded on the receiving page."""
+    result = []
+    for entry in records(meta, 'x-evidence', 'target role reason edition'):
+        need(entry.get('role') in RELATIONS, 'unknown role in x-evidence')
+        result.append((line(entry.get('target')), entry['role'], line(entry.get('reason'))))
+    return result
+
+
+def originals(meta):
+    """Copy HTTPS addresses. Keep the others aside so that the page can say they exist."""
+    public, withheld = [], []
+    for entry in records(meta, 'x-materials', 'kind label ref'):
+        item = {key: line(entry.get(key)) for key in ('kind', 'label', 'ref')}
+        if not re.fullmatch(r'https://[^\s/\\@?#]+(?:[/?#][^\s\\]*)?', item['ref'], re.I):
+            withheld.append(item['ref'])
+            continue
+        if item['kind'] not in KINDS:
+            item['kind'] = 'link'
+        public.append(item)
+    return public, withheld
+
+
 def parse(raw):
     body = raw.decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n').strip()
     meta = {}
@@ -103,7 +142,7 @@ def pack(path, fields, body):
 
 
 # Deliberately narrow inline-link syntax. Never follow URLs or execute input Markdown.
-TOKEN = re.compile(r'(`+).*?\1|\]\(([^\s)]+)\)')
+TOKEN = re.compile(r'(`+).*?\1|\]\((<[^<>\n]*>|[^\s)]+)\)')
 BLOB = re.compile(r'https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/blob/([^/]+)/([^?#]+)(?:[#?].*)?')
 
 
@@ -111,7 +150,10 @@ def transform(body, visit, check_prose=None):
     def sub(match):
         if not match[2]:
             return match[0]
-        return '](' + visit(match[2]) + ')'
+        href = match[2]
+        if href.startswith('<'):
+            return '](<' + visit(href[1:-1]) + '>)'
+        return '](' + visit(href) + ')'
     out, fence = [], ''
     for row in body.split('\n'):
         marker = re.match(r'^\s*(`{3,}|~{3,})', row)
@@ -142,6 +184,11 @@ class Page:
         meta, h1, self.body = parse(src.docs[path])
         self.meta = meta
         self.attribution = attribution(meta)
+        self.evidence = authored(meta)
+        self.uses = records(meta, 'x-uses', 'id edition basis')
+        self.by = line(meta['x-editor']) if 'x-editor' in meta else src.repo or src.name
+        self.state = meta.get('x-work-state')
+        need(self.state is None or self.state in STATES, 'unknown work state: '+path)
         if 'okf_version' in meta:
             need(meta['okf_version'] == '0.3', 'expected OKF 0.3: '+path)
         self.title = line(config.get('title') or h1 or meta.get('title') or posix.basename(path)[:-3])
@@ -152,7 +199,7 @@ class Page:
         self.id = config.get('id', ident(src.prefix+self.local_id))
         need(ID.fullmatch(self.id) and self.id != 'constructor', 'invalid page id')
         kind = str(meta.get('type','')).lower()
-        self.role = config.get('role', kind if kind in ('question','report','topic','synthesis') else 'topic')
+        self.role = config.get('role', kind if kind in ROLES else 'topic')
         self.parent, self.links, self.urls, self.targets = None, [], [], []
         self.materials = []
         if src.repo:
@@ -163,6 +210,10 @@ class Page:
         for extra in extras:
             need(extra not in src.docs and src.repo, 'attachments need a public non-page object')
             self.materials.append(dict(kind='link',label=extra,ref=src.blob(extra)))
+        recorded, self.withheld = originals(meta)
+        for item in recorded:
+            if item['ref'] not in {m['ref'] for m in self.materials}:
+                self.materials.append(item)
         if not self.body and not self.materials:
             self.body = meta.get('description') or 'This page has only a heading.'
 
@@ -196,27 +247,53 @@ class Page:
         self.body = transform(self.body, visit, check_prose)
 
     def write(self, folder):
-        header = dict(id=self.id, role=self.role, by=self.src.repo or self.src.name, short=self.short,
-                      origin=self.config.get('origin','recorded'),links=self.links)
+        header = dict(id=self.id, role=self.role, by=self.by, short=self.short,
+                      origin=self.config.get('origin',self.meta.get('x-origin','recorded')),links=self.links)
         header.update(self.attribution)
         if self.materials:
             header['materials'] = self.materials
-        else:
-            header['sources'] = [self.src.name+'/'+self.path+'@sha256:'+digest(self.src.docs[self.path])]
+        places = [] if self.src.repo else [self.src.name+'/'+self.path+'@sha256:'+digest(self.src.docs[self.path])]
+        if self.withheld:
+            places.append('Originals without a public address: '+str(len(self.withheld)))
+        if places:
+            header['sources'] = places
         # Native validation checks the permitted values before rendering.
-        for key in ('state','textKind'):
-            if key in self.config:
-                header[key] = self.config[key]
+        for key, value in (('state',self.state),('textKind',self.meta.get('x-textkind'))):
+            value = self.config.get(key, value)
+            if value is not None:
+                header[key] = value
         pack(folder/'docs'/(self.id+'.md'), header, '# '+self.title+'\n\n'+self.body)
+
+
+def check_editions(items, warnings):
+    """Report an input that changed after use. A new edition with the same basis is still current."""
+    known = {(q.src.name,q.meta['x-id']):q for q in items.values() if 'x-id' in q.meta}
+    for page in items.values():
+        for use in page.uses:
+            source = known.get((page.src.name,use.get('id')))
+            need(source and source is not page, 'missing used page on '+page.id+': '+str(use.get('id')))
+            current = [source.meta.get(key) for key in ('x-record-sha256','x-basis')]
+            if None not in current and current[0] != use.get('edition') and current[1] != use.get('basis'):
+                warnings.add('input changed since use: '+source.id+' -> '+page.id)
 
 
 def attach_links(items):
     # Prose and navigation can refer back. The authored chain of evidence cannot.
     evidence = graphlib.TopologicalSorter()
+    located = {(q.src.name,q.path):q.id for q in items.values()}
     for page in items.values():
         links = page.config.get('links', [])
         need(isinstance(links, list), 'expected a list of links on '+page.id)
         seen = set()
+        for target, relation, why in page.evidence:
+            path = posix.normpath(posix.join(page.src.root, target if target.endswith('.md') else target+'.md'))
+            source = located.get((page.src.name,path))
+            need(source and source != page.id, 'missing evidence on '+page.id+': '+target)
+            # Several editions of one input still make one arrow.
+            if (source, relation) not in seen:
+                seen.add((source, relation))
+                evidence.add(page.id, source)
+                page.links.append({'from':source, 'rel':relation, 'why':why})
         for link in links:
             fields(link, 'from rel why', 'page link')
             source = line(link.get('from'))
@@ -361,9 +438,17 @@ def project(spec, sources, folder):
             why = re.sub(r'\{(parent|child)\}', lambda m: names[m[1]], line(pattern))
             if declared:
                 why=spec.get('parent_reason','x-nsz-parent → {parent}').replace('{parent}',declared)
-            p.links.append({'from':parent, 'rel':'section','why':line(p.config.get('why', why))})
+            # A page with recorded inputs already has its place. The index still sets the order.
+            if not p.evidence or 'parent' in p.config or declared:
+                p.links.append({'from':parent, 'rel':'section','why':line(p.config.get('why', why))})
     attach_references(items,spec.get('references',[]),warnings)
     attach_links(items)
+    check_editions(items,warnings)
+    # The author owns the text. Say that it repeats an address the field left out.
+    private = {ref for p in items.values() for ref in p.withheld}
+    repeated = sum(any(ref in p.body for ref in private) for p in items.values())
+    if repeated:
+        warnings.add('addresses left out of x-materials remain in the text of pages: '+str(repeated))
     order,walk=linearize(items)
     title=line(spec.get('title') or items[order[0]].title)
     pack(folder/'project.md', {'schema':'meatmap/1','id':spec.get('id','okf')},'# '+title)
@@ -385,6 +470,7 @@ def project(spec, sources, folder):
         pack(folder/'views'/(key+'.md'),header,'# '+line(view.get('title') or (title if key=='main' else items[start].short)))
     return {'documents':len(items), 'links':sum(len(p.links) for p in items.values()),
             'materials':sum(len(p.materials) for p in items.values()),
+            'withheld':sum(len(p.withheld) for p in items.values()),
             'paths':len(views['main'].get('paths',[])), 'view_files':len(views),
             'warnings':sorted(warnings),
             'pages':{key:dict(source=p.src.name,path=p.path,parent=p.parent,sha256=digest(p.src.docs[p.path]))

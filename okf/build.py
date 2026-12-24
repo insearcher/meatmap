@@ -131,8 +131,8 @@ def build(value, destination, renderer, export=False, snapshot=None, root=None, 
                     backup.rename(out)
                 raise
         return dict(changed=changed, sources=len(sources), documents=info['documents'],links=info['links'],
-                    files=sum(len(s.files) for s in sources), materials=info['materials'], views=tested['views'],
-                    paths=info['paths'], warnings=len(info['warnings']), html_sha256=info['outputs']['index.html'])
+                    files=sum(len(s.files) for s in sources), materials=info['materials'], withheld=info['withheld'],
+                    views=tested['views'], paths=info['paths'], warnings=len(info['warnings']), html_sha256=info['outputs']['index.html'])
 
 
 def main():

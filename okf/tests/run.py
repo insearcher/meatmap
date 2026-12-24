@@ -299,6 +299,94 @@ x-open-questions:
     (target/'index.html').write_text('Manual changes')
     verify(1)
     passed.append('check-refuses-invalid-or-edited-output')
+
+    # Records written on the page itself, without a descriptor.
+    told, site = tmp/'told', tmp/'told-site'
+    (told/'notes').mkdir(parents=True)
+    old, new, claim = 'a'*64, 'b'*64, 'c'*64
+    (told/'index.md').write_text('---\nokf_version: "0.3"\n---\n# Print shop\n\n* [Trial](notes/trial.md)\n'
+                                 '* [Choice](<notes/choice.md>)\n')
+    trial = '''---
+type: report
+x-id: trial
+x-editor: Night shift
+x-work-state: done
+x-textkind: summary
+x-record-sha256: %s
+x-basis: %s
+x-materials:
+  - {kind: reply, label: Full report, ref: "chat:room-7/message-12"}
+  - {kind: reply, label: Public copy, ref: "https://example.org/report"}
+  - {kind: document, label: Measurements, ref: "https://example.org/data.csv"}
+---
+# Trial
+
+See [the choice](<choice.md>) and [a missing page](<gone.md>).
+'''
+    (told/'notes/trial.md').write_text(trial % (new, claim))
+    choice = '''---
+type: decision
+x-id: choice
+x-origin: reconstructed
+x-work-state: me
+x-evidence:
+  - {target: notes/trial, role: answers, reason: The trial measured the interval.}
+  - {target: notes/trial, role: input, reason: Read before choosing., edition: %s}
+  - {target: notes/trial, role: input, reason: Read again., edition: %s}
+x-uses:
+  - {id: trial, edition: %s, basis: %s}
+---
+# Choice
+'''
+    page = told/'notes/choice.md'
+    good = choice % (old, new, old, claim)
+    page.write_text(good)
+    result = publish(told, target=site)
+    assert (result['documents'],result['links'],result['materials'],result['withheld'])==(3,3,2,1)
+    data = frame(site)
+    assert [(e['a'],e['b'],e['rel'],e['txt']) for e in data['graph']]==[
+        ('index','trial','section','“Print shop” includes “Trial”.'),
+        ('trial','choice','answers','The trial measured the interval.'),
+        ('trial','choice','input','Read before choosing.')]
+    first, second = (next(n for n in data['nodes'] if n['id']==k) for k in ('trial','choice'))
+    assert (first['kind'],first['by'],first['state'],first['origin'],first['textKind'])==(
+        'report','Night shift','done','recorded','summary')
+    assert (second['kind'],second['by'],second['state'],second['origin'])==('decision','local','me','reconstructed')
+    passed.append('recorded-links-states-and-authors')
+    assert first['materials']==[dict(kind='link',label='Public copy',ref='https://example.org/report'),
+                                dict(kind='document',label='Measurements',ref='https://example.org/data.csv')]
+    assert first['sources'][-1]=='Originals without a public address: 1'
+    assert all(b'room-7' not in content for content,_ in tree(site).values())
+    passed.append('private-original-counted-not-exported')
+    (told/'notes/trial.md').write_text(trial % (new, claim)+'\nSee `chat:room-7/message-12`.\n')
+    publish(told, target=site)
+    assert s.load(site/'report.json')['warnings'][0]=='addresses left out of x-materials remain in the text of pages: 1'
+    (told/'notes/trial.md').write_text(trial % (new, claim))
+    publish(told, target=site)
+    passed.append('repeated-private-address')
+    assert '[the choice](<choice.md>)' in first['body']
+    assert s.load(site/'report.json')['warnings']==['unresolved relative link in local/notes/trial.md: gone.md']
+    passed.append('angle-bracket-links')
+    (told/'notes/trial.md').write_text(trial % (new, 'd'*64))
+    publish(told, target=site)
+    assert s.load(site/'report.json')['warnings'][0]=='input changed since use: trial -> choice'
+    passed.append('changed-input')
+    for test, before, after, reason in [
+        ('missing-evidence','notes/trial, role: answers','notes/gone, role: answers','missing evidence'),
+        ('self-evidence','notes/trial, role: answers','notes/choice, role: answers','missing evidence'),
+        ('unknown-evidence-role','role: answers','role: section','unknown role'),
+        ('evidence-without-reason','The trial measured the interval.','" "','nonempty line'),
+        ('invalid-edition',old,'today','invalid edition'),
+        ('missing-used-page','{id: trial','{id: gone','missing used page'),
+        ('unknown-work-state','x-work-state: me','x-work-state: soon','unknown work state'),
+    ]:
+        page.write_text(good.replace(before, after))
+        denied(test,reason,told,target=site)
+    page.write_text(good)
+    (told/'notes/trial.md').write_text((trial % (new, claim)).replace('x-editor:','''x-evidence:
+  - {target: notes/choice, role: follows, reason: Printed after the choice.}
+x-editor:'''))
+    denied('cyclic-evidence','cycle in page links',told,target=site)
     return passed
 
 
