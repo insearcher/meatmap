@@ -865,7 +865,7 @@
 }
 
 .mmDocuments[data-frame] {
-  --trail: var(--mm-accent);
+  --trail: light-dark(#06685c, #61e4c8);
   --rest: color-mix(in srgb, var(--ink) 32%, var(--base));
 }
 .mmDocuments[data-frame] .questionBar {

@@ -5,7 +5,7 @@ import { ArrowDown, ArrowRight, Layers } from 'lucide-react';
 const Direction = createContext(null);
 
 export function DirectionProvider({ children }) {
-  const state = useState(false);
+  const state = useState(true); // vertical, as in the BB tab
   return <Direction.Provider value={state}>{children}</Direction.Provider>;
 }
 

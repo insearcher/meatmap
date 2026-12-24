@@ -134,7 +134,7 @@ export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, insp
   const inset = edgeToEdge ? 0 : controls;
   const copy = presentation?.labels;
   const [canvasHeight, measureHeight] = useState(0);
-  const NH = compact ? 102 : phone ? (canvasHeight < 510 ? 180 : 208) : 178;
+  const NH = compact ? 102 : phone ? (canvasHeight < 510 ? 180 : 208) : cardSize.height;
   const DY = (NH + 24) / 1.22;
   const [rf, connect] = useState(null);
   const [scale, saveScale] = useState(1);

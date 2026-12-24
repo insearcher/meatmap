@@ -1,38 +1,29 @@
-/* Match the reader's two native surfaces. Keep paths distinct by weight and dashes. */
+/* The desktop reader keeps the compact cards and colors of the BB tab.
+   Phones scale the labels with the map. */
 :root {
-  --mm-accent:light-dark(#282828,#ededed);
   --contents-wire:light-dark(#868686,#979797);
   accent-color:var(--mm-accent);
 }
 .mmDocuments[data-frame] .diagram {background:var(--base);}
-/* Leave --cardFill, --stamp, --badge, --ring and --cardStatus to the viewer. */
-.mmDocuments[data-frame] .mapCard[data-path=lit] {
-  --cardFill: light-dark(#fff,#292a2c);
-  --cardLine: light-dark(#939da9,#606267);
-}
-.mmDocuments[data-frame] .mapCard[data-path=lit].chosen { --cardLine: var(--ring); }
-.mmDocuments[data-frame] .mapCard[data-path=lit]::after {border:1.75px solid var(--cardLine);}
-.mmDocuments[data-frame] .mapCard[data-path=lit]:not(.chosen):hover {--cardLine: light-dark(#556174,#a2a4a9);}
-.mmDocuments[data-frame] .mapCard[data-path=context].chosen {--cardLine:var(--ring);}
 .mmDocuments[data-frame] .text a{text-underline-offset:.18em;}
 .mmDocuments[data-frame] ::selection{background:light-dark(#d5d5d5,#565656);color:var(--mm-accent);}
-.mmDocuments[data-frame] .item.mapCard:not(.mini){
+.mmDocuments[data-phone] .item.mapCard:not(.mini){
   --titleSize:clamp(18px,calc(15.5px / var(--readScale)),29px);
   --metaSize:clamp(14px,calc(12px / var(--readScale)),20px);
   grid-template-rows:30px minmax(0,1fr) 30px;
   padding:12px 15px 11px;
 }
-.mmDocuments[data-frame] .item.mapCard:not(.mini) .short{
+.mmDocuments[data-phone] .item.mapCard:not(.mini) .short{
   font-size:var(--titleSize);line-height:1.11;letter-spacing:-.028em;
 }
-.mmDocuments[data-frame] .item.mapCard:not(.mini) :is(.cardMeta,.cardFooter,.cardCue) {
+.mmDocuments[data-phone] .item.mapCard:not(.mini) :is(.cardMeta,.cardFooter,.cardCue) {
   font-size:var(--metaSize);gap:.32em;
 }
-.mmDocuments[data-frame] .item.mapCard:not(.mini) :is(.cardMeta,.cardFooter) svg{
+.mmDocuments[data-phone] .item.mapCard:not(.mini) :is(.cardMeta,.cardFooter) svg{
   width:1.1em;height:1.1em;
 }
 .mmDocuments .mapCard .cardMeta .roleName{min-width:0;}
-.mmDocuments[data-frame] .item.mapCard .cardCount {gap:.22em;padding-inline:.18em;}
+.mmDocuments[data-phone] .item.mapCard .cardCount {gap:.22em;padding-inline:.18em;}
 .mmDocuments .mapCard .cardStatus {gap:.2em;}
 .mmDocuments .mapCard .cardCount[data-empty]{opacity:.64;}
 .mmDocuments .questionBar .stepNav {display:flex;align-items:center;gap:3px;flex-shrink:0;color:var(--ink);font:500 12px var(--typestyle);font-variant-numeric:tabular-nums;}
@@ -40,7 +31,6 @@
 .mmDocuments .questionBar .stepNav button:disabled{opacity:.34}
 .mmDocuments .questionBar .stepNav+.questionStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .mmDocuments[data-frame] .articleArea .provenance{color:var(--sub);font:500 12px/1.5 var(--typestyle);margin-bottom:12px;}
-.mmDocuments[data-frame] .articleArea article.text a{color:var(--mm-accent);}
 .mmDocuments[data-frame] .articleArea article.text{font-size:15px;line-height:1.58;}
 .mmDocuments[data-frame] .articleArea article.text table{font-size:13px;line-height:1.45;}
 .mmDocuments[data-phone] .questionBar .stepNav {gap:0;}
@@ -74,9 +64,9 @@
   .mmDocuments[data-phone] .articleSheet[data-sheet="peek"] .provenance {display:none;}
   .mmDocuments[data-phone] .articleSheet[data-sheet="peek"] article.text>h1 {font-size:17px;margin-top:0;}
 }
-.mmDocuments[data-frame] .item.mapCard:not(.mini) .short{line-height:1.21; padding-block: .04em;}
-.mmDocuments[data-frame] .item.mapCard:not(.mini) .cardMeta,
-.mmDocuments[data-frame] .item.mapCard:not(.mini) .cardFooter{line-height:1.25;}
+.mmDocuments[data-phone] .item.mapCard:not(.mini) .short{line-height:1.21; padding-block: .04em;}
+.mmDocuments[data-phone] .item.mapCard:not(.mini) .cardMeta,
+.mmDocuments[data-phone] .item.mapCard:not(.mini) .cardFooter{line-height:1.25;}
 @media (max-height:665px) {
   .mmDocuments[data-phone] .item.mapCard:not(.mini){padding-block:7px;grid-template-rows:28px minmax(0,1fr) 28px;}
   .mmDocuments[data-phone] .item.mapCard.bundle:not(.mini){padding-top:18px;}
@@ -84,13 +74,13 @@
 
 /* The released stack uses two 7px diagonal offsets. Counter-scale the offsets
    on small displays, keeping both sheets within the measured box. */
-.mmDocuments[data-frame] .item.mapCard.bundle {
+.mmDocuments[data-phone] .item.mapCard.bundle {
   --leaf: clamp(7px, calc(7px / var(--readScale)), 12px);
   --depth: calc(2 * var(--leaf));
   --keyline:clamp(1px,calc(1.1px / var(--readScale)),2.25px);
   --under:light-dark(#939da9,#777a81);
 }
-.mmDocuments[data-frame] .item.mapCard.bundle::before {
+.mmDocuments[data-phone] .item.mapCard.bundle::before {
   inset:var(--depth) var(--depth) 0 0;
   box-shadow:var(--lift),
     var(--leaf) calc(-1 * var(--leaf)) 0 calc(-1 * var(--keyline)) light-dark(white,#262729),
@@ -98,18 +88,18 @@
     var(--depth) calc(-1 * var(--depth)) 0 calc(-1 * var(--keyline)) light-dark(white,#222325),
     var(--depth) calc(-1 * var(--depth)) 0 0 var(--under);
 }
-.mmDocuments[data-frame] .item.mapCard.bundle[data-path=lit]::after {
+.mmDocuments[data-phone] .item.mapCard.bundle[data-path=lit]::after {
   inset:var(--depth) var(--depth) 0 0; border-radius:13px;
 }
-.mmDocuments[data-frame] .item.mapCard.bundle:not(.mini){
+.mmDocuments[data-phone] .item.mapCard.bundle:not(.mini){
   padding:calc(8px + var(--depth)) calc(12px + var(--depth)) 9px 12px;
 }
 .mmDocuments[data-frame] .mapCard .cardStatus {flex-shrink:0;}
 .mmDocuments[data-frame] .mapCard .cardStatus:not([data-state=done],[data-state=cancel]) {
   padding:.25em .48em; border-radius:1em;
 }
-.mmDocuments[data-frame] .item.mapCard:not(.mini) .cardMeta .kindMark{stroke-width:2;}
-.mmDocuments[data-frame] .item.mapCard .memberAmount {
+.mmDocuments[data-phone] .item.mapCard:not(.mini) .cardMeta .kindMark{stroke-width:2;}
+.mmDocuments[data-phone] .item.mapCard .memberAmount {
   font-size:clamp(12px,calc(10px / var(--readScale)),19px);
   padding:0 .36em; min-width:1.55em; line-height:1.55; border-radius:1em;
   top:-.16em; right:-.16em;
@@ -117,23 +107,23 @@
 @media (max-height:665px) {
   .mmDocuments[data-phone] .item.mapCard.bundle:not(.mini){padding-block:calc(var(--depth) + 3px) 6px;}
 }
-.mmDocuments[data-frame] .item.mapCard.bundle:not(.mini) .cardMeta:has(.cardStatus) {
+.mmDocuments[data-phone] .item.mapCard.bundle:not(.mini) .cardMeta:has(.cardStatus) {
   font-size:clamp(14px,calc(10.3px / var(--readScale)),15px);
   gap:.24em;
 }
-.mmDocuments[data-frame] .item.mapCard:not(.mini)[data-tone=waiting] .cardMeta,
-.mmDocuments[data-frame] .item.mapCard:not(.mini):not(.bundle) .cardMeta:has(.reviewMark) {
+.mmDocuments[data-phone] .item.mapCard:not(.mini)[data-tone=waiting] .cardMeta,
+.mmDocuments[data-phone] .item.mapCard:not(.mini):not(.bundle) .cardMeta:has(.reviewMark) {
   font-size:clamp(14px,calc(11.25px / var(--readScale)),18.5px);
 }
-.mmDocuments[data-frame] .item.mapCard .cardMeta:has(.cardStatus:not([data-state=done]),.reviewMark) .serial {display:none;}
+.mmDocuments[data-phone] .item.mapCard .cardMeta:has(.cardStatus:not([data-state=done]),.reviewMark) .serial {display:none;}
 .mmDocuments[data-phone] .item.mapCard.bundle:not(.mini) .cardMeta:has(.cardStatus) {
   font-size:clamp(17px,calc(10px / var(--readScale)),19px);
 }
-.mmDocuments[data-phone] .item.mapCard.bundle .cardMeta:has(.cardStatus) .countUnit {display:none;}
 .mmDocuments[data-phone] .item.mapCard.bundle .cardMeta:has(.cardStatus) .roleName {flex:none;font-weight:650;}
-.mmDocuments[data-frame] .item.mapCard.bundle .cardMeta .cardStatus {padding-inline:.4em;}
-.mmDocuments[data-frame] .mapCard[data-path=context]:not(.chosen,:hover,:focus-within) {--cardLine:light-dark(#a6aeb9,#606267);}
-.mmDocuments[data-frame] .item.mapCard.bundle .cardMeta:has(.cardStatus) .roleName{flex:none}
+.mmDocuments[data-phone] .item.mapCard.bundle .cardMeta .cardStatus {padding-inline:.4em;}
+.mmDocuments[data-phone] .item.mapCard.bundle .cardMeta:has(.cardStatus) .roleName{flex:none}
 /* The reading panel stays neutral even when the map flags a stale input. */
 .mmDocuments[data-frame] .articleArea {--mm-warning:var(--ink); --mm-success:var(--ink);}
-.mmDocuments[data-frame] .articleArea article.text>h1 {color:light-dark(#171717,#f5f5f5);}
+
+/* Leave room for the whole status. The stack already says that it holds articles. */
+.mmDocuments .item.mapCard.bundle .cardMeta:has(.cardStatus) .countUnit {display:none;}
