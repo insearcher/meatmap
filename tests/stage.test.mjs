@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { atStep } from '../src/stage.js';
+import { atStep, cardFor, foldedView } from '../src/stage.js';
+
+test('a map opens on its topics only when there is something to fold', () => {
+  const view = (id, ids, groups = []) => ({ id, ids: new Set(ids), groups: new Map(groups), ns: ids.map(id => ({ id })) });
+  const full = view('main', ['a', 'b', 'c']);
+  const topics = { ...view('main:fold', ['a', 'b'], [['b', ['c']]]), initial: 'a' };
+  assert.equal(foldedView([full, topics]), 1);
+  assert.equal(foldedView([full]), -1);
+  // At an early stage the topic can have no members yet, or no view at all.
+  assert.equal(foldedView([full, view('main:fold', ['a', 'b'])]), -1);
+  assert.equal(foldedView([full, null]), -1);
+  assert.equal(cardFor(topics, 'a'), 'a');
+  assert.equal(cardFor(topics, 'c'), 'b');
+  assert.equal(cardFor(topics, 'gone'), 'a');
+  assert.equal(cardFor({ ...topics, initial: 'c' }, 'gone'), 'a');
+});
 
 test('a folded wire keeps only the evidence available at the selected step', () => {
   const map = {

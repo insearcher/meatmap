@@ -321,7 +321,7 @@ x-materials:
 ---
 # Trial
 
-See [the choice](<choice.md>) and [a missing page](<gone.md>).
+See [the choice](<choice.md>), [its reasons](choice.md#why-now%%3F) and [a missing page](<gone.md>).
 '''
     (told/'notes/trial.md').write_text(trial % (new, claim))
     choice = '''---
@@ -364,9 +364,10 @@ x-uses:
     (told/'notes/trial.md').write_text(trial % (new, claim))
     publish(told, target=site)
     passed.append('repeated-private-address')
-    assert '[the choice](<choice.md>)' in first['body']
+    assert '[the choice](<#article/choice/>), [its reasons](#article/choice/?section=why-now%3F)' in first['body']
+    assert '[a missing page](<gone.md>)' in first['body']
     assert s.load(site/'report.json')['warnings']==['unresolved relative link in local/notes/trial.md: gone.md']
-    passed.append('angle-bracket-links')
+    passed.append('links-open-articles-on-the-map')
     (told/'notes/trial.md').write_text(trial % (new, 'd'*64))
     publish(told, target=site)
     assert s.load(site/'report.json')['warnings'][0]=='input changed since use: trial -> choice'

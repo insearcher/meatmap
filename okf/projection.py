@@ -6,7 +6,7 @@ import graphlib
 import json
 import posixpath as posix
 import re
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 import yaml
 
@@ -217,7 +217,7 @@ class Page:
         if not self.body and not self.materials:
             self.body = meta.get('description') or 'This page has only a heading.'
 
-    def normalize(self, warnings):
+    def normalize(self, located, warnings):
         def visit(url):
             p = urlsplit(url)
             if p.scheme or p.netloc:
@@ -231,6 +231,9 @@ class Page:
                 dest = posix.join(dest,'index.md')
             if dest in self.src.docs and dest != self.path:
                 self.targets.append(dest)
+                # The reader opens this address as an article on the same map.
+                section = '?section='+quote(unquote(p.fragment),safe='') if p.fragment else ''
+                return '#article/'+located[self.src.name,dest].id+'/'+section
             if dest not in self.src.files:
                 if posix.basename(self.path)=='index.md' and rel.lower().endswith('.md'):
                     raise Error('missing index target in '+self.src.name+'/'+self.path)
@@ -399,7 +402,8 @@ def project(spec, sources, folder):
             p = Page(source,path,options.pop(key,{}))
             need(p.id not in all_pages, 'duplicate id: '+p.id)
             all_pages[p.id], paths[source.name,path] = p,p
-            p.normalize(warnings)
+    for p in all_pages.values():
+        p.normalize(paths,warnings)
     need(not options, 'configured page absent from selected sources')
     need(0<len(all_pages)<=1000, 'expected 1..1000 documents')
     items = {}

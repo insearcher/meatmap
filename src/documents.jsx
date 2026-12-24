@@ -18,11 +18,11 @@ import { roles, relations, states, label, no, provenance, review } from './docum
 import { Icon } from './document-icon.jsx';
 import { ArticleSheet, usePhone } from './mobile-sheet.jsx';
 import { Canvas } from './canvas.jsx';
-import { atStep } from './stage.js';
-import { readArticle, Materials } from './article.jsx';
+import { atStep, cardFor, foldedView } from './stage.js';
+import { readArticle, ArticleLinks, Materials } from './article.jsx';
 import { SourceContext, useSourceState } from './source-notes.jsx';
 import { Share } from './share.jsx';
-import { mapFragment, openingLink, parseMapLink, questionTopic, sectionLinks } from './map-link.js';
+import { articleTarget, findSection, mapFragment, openingLink, parseMapLink, questionTopic, sectionLinks } from './map-link.js';
 
 function History({ steps, step, time }) {
   const [filter, find] = useState(''),
@@ -247,16 +247,12 @@ export function DocumentReader({ model, shareLinks = false }) {
   const [pathHistory, setPathHistory] = useState([]);
   const pathPicker = useRef(null);
   const readCamera = useRef(null);
-  // The reader owns the initial detail level, including for snapshots that
-  // carry the old startFolded hint. A new snapshot opens all its documents.
-  const [past, setPast] = useState(null),
-    [picked, choose] = useState(map.initial);
+  const [past, setPast] = useState(null);
   const step = past && past <= map.steps.length ? past : map.steps.length;
   const stage = (i) => setPast(i === map.steps.length ? null : i);
   const [panel, setPanel] = useState('');
   const [connection, setConnection] = useState(null);
   const dialogTrigger = useRef(null);
-  const [{ mode, semantic }, setMode] = useState({ mode: 0, semantic: false });
   const [partial, savePartial] = useState(null);
   const [foldError, setFoldError] = useState(false);
   const phone = usePhone();
@@ -276,6 +272,13 @@ export function DocumentReader({ model, shareLinks = false }) {
   const by = useMemo(() => new Map(map.nodes.map((d) => [d.id, d])), [map]);
   const slice = useMemo(() => atStep(map, by, step), [map, by, step]);
   const tree = useMemo(() => documentOutline(slice, vertical), [slice, vertical]);
+  // The reader owns the initial detail level, including for snapshots that
+  // carry the old startFolded hint. A map with topics opens on them. An
+  // explicit link opens the full map and then finds its own place.
+  const grouped = foldedView(slice.views);
+  const start = Math.max(0, grouped);
+  const [{ mode, semantic }, setMode] = useState({ mode: incoming ? 0 : start, semantic: false });
+  const [picked, choose] = useState(() => cardFor(slice.views[mode], map.initial));
   const search = useMemo(() => ({
     ...documentSearch(slice, marked.lexer),
     role: (doc) => label(roles, doc.kind),
@@ -319,7 +322,6 @@ export function DocumentReader({ model, shareLinks = false }) {
     } catch { return base; }
   }, [partial, base, slice, navigation]);
   const highlight = useMemo(() => markPath(readingPath, view, slice.graph), [readingPath, view, slice.graph]);
-  const grouped = slice.views.findIndex((v) => v?.id === 'main:fold' && v.groups.size);
   const n = by.get(view.ids.has(picked) ? picked : view.ns[0].id);
   const currentRow = navigation?.view === view && navigation.document === n.id
     ? navigation.key : view.groups.has(n.id) ? 'group:' + n.id : n.id;
@@ -566,10 +568,7 @@ export function DocumentReader({ model, shareLinks = false }) {
     }
     const named = 'group:' + next.id;
     if (k > 0 && tree.entries.get(named)?.mode === k) return locate(named);
-    if (!next.ids.has(n.id)) {
-      const group = [...next.groups].find(([, members]) => members.includes(n.id));
-      choose(group?.[0] || (next.ids.has(next.initial) ? next.initial : next.ns[0].id));
-    }
+    if (!next.ids.has(n.id)) choose(cardFor(next, n.id));
     resetView(k, semantic);
     home();
   }
@@ -593,6 +592,25 @@ export function DocumentReader({ model, shareLinks = false }) {
   function openLink(hash) {
     if (window.location.hash === hash) setIncoming({ hash });
     else window.location.hash = hash;
+  }
+  function linkedArticle(href) {
+    const target = articleTarget(href, slice.available);
+    if (!target) return null;
+    const { key, question, section } = target;
+    // Keep the highlighted question while the reader stays on its path.
+    const shared = (id) => readingPath?.members.includes(id) ? readingPath.id : undefined;
+    const address = (heading) => mapFragment('article', key, question ?? shared(key), heading);
+    function open() {
+      const doc = by.get(key);
+      const heading = section && findSection(readArticle(doc.body, doc).outline, section);
+      const hash = address(heading?.key);
+      if (!shareLinks) return setIncoming({ hash });
+      // Back returns to the article that holds the link, not to the start.
+      const here = mapFragment('article', n.id, shared(n.id));
+      window.history.replaceState(null, '', window.location.href.split('#')[0] + here);
+      openLink(hash);
+    }
+    return { key, hash: address(), open };
   }
   useLayoutEffect(() => {
     if (!incoming) return;
@@ -624,7 +642,8 @@ export function DocumentReader({ model, shareLinks = false }) {
         home();
       } else {
         const level = incoming.overview ? '' : (item.parents.at(-1) ?? key);
-        visit(level, path || incoming.overview ? 'reading' : 'fit', { document: key });
+        // Keep the card readable. A long topic fits only as a row of dots.
+        visit(level, 'reading', { document: key });
       }
       if (bottomReader && incoming.overview) {
         close(false);
@@ -639,8 +658,9 @@ export function DocumentReader({ model, shareLinks = false }) {
     const topic = kind === 'topic' ? entry : path && questionTopic(tree, path.members);
     if (topic) visit(topic, 'fit');
     else {
-      resetView(0);
-      choose(path ? path.members[0] : map.initial);
+      const level = kind === 'home' ? start : 0;
+      resetView(level);
+      choose(path ? path.members[0] : cardFor(slice.views[level], map.initial));
       home();
     }
   }, [incoming, latest]);
@@ -700,7 +720,9 @@ export function DocumentReader({ model, shareLinks = false }) {
             <Icon name="right" />
           </button>
         )}
-        <SourceContext value={sourceState}>{content}</SourceContext>
+        <SourceContext value={sourceState}>
+          <ArticleLinks.Provider value={linkedArticle}>{content}</ArticleLinks.Provider>
+        </SourceContext>
         {stepsInTopic && (
           <nav className="topicSteps" aria-label="Steps in this topic">
             {stepsInTopic.map((id) => (

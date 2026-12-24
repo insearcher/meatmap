@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mapFragment, parseMapLink, questionTopic, sectionLinks, shareAddress } from '../src/map-link.js';
+import { articleTarget, findSection, mapFragment, parseMapLink, questionTopic, sectionLinks, shareAddress } from '../src/map-link.js';
+import { sourceLink } from '../src/links.js';
 
 test('article links preserve a highlighted question and support existing short addresses', () => {
   const frag = mapFragment('article', 'try', 'two-checks', 'your-assignment');
@@ -27,6 +28,22 @@ test('unknown, repeated and conflicting destinations fail closed', () => {
     '#article/id/?a=b', '#article/id/?question=', '#topic/id/?section=3',
     '#question/try/?question=b', '#article/id/?question=q&question=w', '#article/id/?question=x%23y'])
     assert.equal(parseMapLink(value), null, value);
+});
+
+test('text can open an available article and nothing else', () => {
+  const available = (key) => key === 'try';
+  assert.equal(articleTarget(mapFragment('article', 'try', 'budget', 'cost'), available).section, 'cost');
+  for (const href of ['#article/later/', '#topic/try/', '#question/try/', '#cost', '', 'try.md', '../docs/try.md',
+    'javascript:alert(1)', 'file:///docs/try.md', 'https://example.org/#article/try/', '#article/try/?next=evil'])
+    assert.equal(articleTarget(href, available), null, href);
+  assert.equal(sourceLink(mapFragment('article', 'try')), null);
+});
+
+test('an anchor written for another tool finds the same heading', () => {
+  const outline = ['Cost', 'What’s next?', 'Fuel — crew', 'Café, menu'].map((title, i) => ({ title, i }));
+  for (const [anchor, i] of [['cost', 0], ['whats-next', 1], ['what-s-next', 1], ['fuel--crew', 2], ['café-menu', 3]])
+    assert.equal(findSection(outline, anchor)?.i, i, anchor);
+  for (const anchor of ['gone', '', '-', null]) assert.equal(findSection(outline, anchor), undefined);
 });
 
 test('sharing omits local paths, private preview URLs and page query parameters', () => {

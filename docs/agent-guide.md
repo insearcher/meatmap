@@ -43,6 +43,8 @@ materials: [{"kind":"document","label":"Pilot report","ref":"https://example.org
 
 5. Choose the initial article, groups and reading paths in `views/main.md`. Check that every link points from an input to its continuation. Fold a group and verify that the map still explains its incoming and outgoing dependencies.
 
+To mention another article in the text, link to its address on the map, such as `[the estimate](#article/estimate/)`. To open a section, append its heading, such as `?section=cost`. The OKF converter writes these addresses for you. Such a link is for navigation. Record a dependency in `links`.
+
 ## Check the result
 
 Run these commands from the viewer root, substituting your project and output paths.

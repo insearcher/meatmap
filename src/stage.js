@@ -2,6 +2,16 @@ import { viewFlowsRight } from '../core/direction.mjs';
 import { cardSize } from '../core/card-data.mjs';
 import { pathsAtStep } from './path-view.js';
 
+// The author's topics, or -1 when this stage has nothing to fold.
+export const foldedView = (views) => views.findIndex((v) => v?.id === 'main:fold' && v.groups.size > 0);
+
+// The card that stands for a document in a view, even when a topic hides it.
+export function cardFor(view, id) {
+  if (view.ids.has(id)) return id;
+  const topic = [...view.groups].find(([, members]) => members.includes(id));
+  return topic?.[0] ?? (view.ids.has(view.initial) ? view.initial : view.ns[0].id);
+}
+
 // A reconstructed stage limits visibility inside one snapshot. Neither an
 // aggregated wire nor a folded group may expose a later document.
 export function atStep(map, by, step) {

@@ -44,6 +44,22 @@ export function parseMapLink(hash) {
   return { kind, key, question: kind === 'question' ? key : question, section };
 }
 
+// Text may point to another article with the address that Copy link gives.
+// Anything else that is relative stays plain text, as does a later document.
+export function articleTarget(href, available) {
+  const target = parseMapLink(href);
+  return target?.kind === 'article' && available(target.key) ? target : null;
+}
+
+// Other tools build heading anchors with their own punctuation. Compare the
+// words, and let an outdated anchor open the article from the top.
+export function findSection(outline, anchor) {
+  const words = (s) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+  if (!anchor || !words(anchor)) return undefined;
+  const sections = sectionLinks(outline);
+  return sections.find((s) => s.key === anchor) ?? sections.find((s) => words(s.title) === words(anchor));
+}
+
 // A question can span multiple branches. Fit the shared topic when one
 // exists, otherwise highlight its articles on the full map.
 export function questionTopic(tree, members) {

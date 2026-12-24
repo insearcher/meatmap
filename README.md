@@ -37,8 +37,10 @@ In this single offline exercise, the map grew from 11 articles and 13 links to 1
 Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/heads/main.zip), extract it and open `viewer.html` in a browser. The example follows a fictional harbour as it decides whether to run a Saturday ferry. You can read it offline without starting a server or installing packages. See [Releases](https://github.com/insearcher/meatmap/releases) for versioned downloads.
 
 1. Select **Run four Saturday trips** and follow its incoming link to the estimate. On a phone, tap a card to preview the article, then tap **Read**.
-2. Choose **Overview** to fold the two estimates into one card, then **Details** to reopen the full map.
+2. The two estimates start folded into one card. Choose **Details** to see the full map, then **Overview** to fold them again.
 3. Highlight **How many fares cover the boat?** to see which articles support the calculation.
+
+A map with topics opens in **Overview**. A link in the text to another article opens it on the map, and your browser’s Back button returns to the article you came from.
 
 Maps open from left to right. Use the down arrow beside the zoom controls for a top-to-bottom view. **Full map** fits the entire graph on screen. When you highlight a question, use the arrows beside the step count to read the articles in order.
 

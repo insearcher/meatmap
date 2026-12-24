@@ -1,10 +1,28 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { marked } from 'marked';
 import { sourceLink } from './links.js';
 import { materialUrl, validMaterials } from '../core/materials.mjs';
 import { Icon } from './document-icon.jsx';
 import { annotate } from './citations.js';
 import { CitationMark, OtherSources, SourceBlock, SourceGap } from './source-notes.jsx';
+
+// Resolves an address in the text to another article on this map.
+export const ArticleLinks = React.createContext(() => null);
+
+function ArticleLink({ href, children }) {
+  const target = useContext(ArticleLinks)(href);
+  if (!target) return children;
+  // Leave a modified click to the browser. It can open the article in a new tab.
+  return (
+    <a href={target.hash} data-article={target.key} onClick={(e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      target.open();
+    }}>
+      {children}
+    </a>
+  );
+}
 
 // Render a fixed set of Markdown tokens. No document text becomes an element name,
 // HTML attribute or resource URL. Images retain their alternative text.
@@ -66,7 +84,7 @@ function markdown(tokens, top = false) {
             {children()}
           </a>
         ) : (
-          <React.Fragment key={i}>{children()}</React.Fragment>
+          <ArticleLink key={i} href={t.href}>{children()}</ArticleLink>
         );
       }
       case 'list': {

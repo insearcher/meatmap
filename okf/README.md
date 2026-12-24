@@ -28,7 +28,7 @@ This reader supports a subset of OKF 0.3. Write UTF-8 Markdown with YAML front m
 
 The builder includes all Markdown under the selected root, even unlisted pages. By default, it skips hidden entries and `log.md`. It rejects local symlinks.
 
-The index sets the order. Unless you specify a parent, each page belongs to its nearest enclosing index. Repeated links and fragments do not create duplicate cards. Ordinary links do not establish dependencies. Check the report for unresolved links. The builder does not copy local attachments.
+The index sets the order. Unless you specify a parent, each page belongs to its nearest enclosing index. Repeated links and fragments do not create duplicate cards. Ordinary links do not establish dependencies. In the finished map, a link to another page of the same source opens that article. Check the report for unresolved links. The builder does not copy local attachments.
 
 Optional profile fields include `x-id`, `x-nsz-parent` (an unambiguous ID or relative Markdown path) and `x-nsz-short`.
 
@@ -207,7 +207,7 @@ The descriptor also accepts the following optional keys.
 
 - `pages`, keyed by `name/path.md`, with overrides such as `id`, `parent` and `why`
 - `first` for ordered IDs
-- `views`, including `main`. List `synthesis` page IDs under `groups` to fold their pages in Overview. Each needs at least two pages under it
+- `views`, including `main`. List `synthesis` page IDs under `groups` to fold their pages. The map then opens in Overview. Each needs at least two pages under it
 - `section_reason`, with placeholders `{parent}` and `{child}`
 - `parent_reason`, with the declared `{parent}`
 
