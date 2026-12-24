@@ -273,11 +273,16 @@ export function DocumentReader({ model, shareLinks = false }) {
   const slice = useMemo(() => atStep(map, by, step), [map, by, step]);
   const tree = useMemo(() => documentOutline(slice, vertical), [slice, vertical]);
   // The reader owns the initial detail level, including for snapshots that
-  // carry the old startFolded hint. A map with topics opens on them. An
-  // explicit link opens the full map and then finds its own place.
+  // carry the old startFolded hint. A map with topics opens on them, also
+  // before a link finds its topic. A question needs the full map, because its
+  // articles can belong to several topics.
   const grouped = foldedView(slice.views);
   const start = Math.max(0, grouped);
-  const [{ mode, semantic }, setMode] = useState({ mode: incoming ? 0 : start, semantic: false });
+  const [{ mode, semantic }, setMode] = useState({
+    mode: incoming && parseMapLink(incoming.hash)?.question ? 0 : start, semantic: false,
+  });
+  // A linked card in the full map can be a few pixels tall. Show it up close.
+  const [linked, setLinked] = useState(false);
   const [picked, choose] = useState(() => cardFor(slice.views[mode], map.initial));
   const search = useMemo(() => ({
     ...documentSearch(slice, marked.lexer),
@@ -467,6 +472,7 @@ export function DocumentReader({ model, shareLinks = false }) {
   }
   function resetView(k, semantic = false) {
     navigate(null);
+    setLinked(false);
     setMode({ mode: k, semantic });
     setPartial(null);
     setFoldError(false);
@@ -640,6 +646,7 @@ export function DocumentReader({ model, shareLinks = false }) {
       if (grouped > 0 && view === slice.views[0]) {
         choose(key);
         home();
+        if (!incoming.step) setLinked(!incoming.overview);
       } else {
         const level = incoming.overview ? '' : (item.parents.at(-1) ?? key);
         // Keep the card readable. A long topic fits only as a row of dots.
@@ -662,6 +669,8 @@ export function DocumentReader({ model, shareLinks = false }) {
       resetView(level);
       choose(path ? path.members[0] : cardFor(slice.views[level], map.initial));
       home();
+      // The first step of a question that spans topics.
+      if (path) setLinked(true);
     }
   }, [incoming, latest]);
 
@@ -708,7 +717,7 @@ export function DocumentReader({ model, shareLinks = false }) {
   const pos = readingPath?.members.indexOf(n.id) ?? -1;
   function goStep(delta) {
     const id = readingPath?.members[pos + delta];
-    if (id) setIncoming({ hash: mapFragment('article', id, readingPath.id) });
+    if (id) setIncoming({ hash: mapFragment('article', id, readingPath.id), step: true });
   }
   const articleArea = (
     <div className="articleArea" ref={main} onScroll={bottomReader ? rememberScroll : undefined}>
@@ -834,6 +843,7 @@ export function DocumentReader({ model, shareLinks = false }) {
               desktop={desktop}
               listOpen={listOpen}
               navigation={navigation}
+              linked={linked}
               highlight={highlight?.marked.size ? highlight : null}
               readCamera={readCamera}
               view={view}

@@ -5,6 +5,7 @@ import { materialUrl, validMaterials } from '../core/materials.mjs';
 import { Icon } from './document-icon.jsx';
 import { annotate } from './citations.js';
 import { CitationMark, OtherSources, SourceBlock, SourceGap } from './source-notes.jsx';
+import { tableWidth } from './table-width.js';
 
 // Resolves an address in the text to another article on this map.
 export const ArticleLinks = React.createContext(() => null);
@@ -101,7 +102,6 @@ function markdown(tokens, top = false) {
         );
       }
       case 'table': {
-        const cols = t.header.length;
         const row = (cells, Cell) =>
           cells.map((cell, j) => (
             <Cell key={j} style={{ textAlign: t.align[j] || undefined }}>
@@ -110,7 +110,7 @@ function markdown(tokens, top = false) {
           ));
         return (
           <div key={i} tabIndex={0} role="region" aria-label="Table" className="tableBox">
-            <table style={{ minWidth: cols <= 3 ? 0 : Math.min(990, cols * 134) }}>
+            <table style={{ minWidth: tableWidth(t.header, t.rows) }}>
               <thead>
                 <tr>{row(t.header, 'th')}</tr>
               </thead>

@@ -1,11 +1,22 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState, useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowRight, Layers } from 'lucide-react';
 
 // Keep the choice above keyed snapshots, scoped to this reader instance.
 const Direction = createContext(null);
 
+// A tall window has room for more ranks from top to bottom, a wide one from
+// left to right. Without a media query keep the layout of the BB tab.
+const portrait = globalThis.matchMedia?.('(orientation: portrait)');
+function follow(notify) {
+  portrait?.addEventListener?.('change', notify);
+  return () => portrait?.removeEventListener?.('change', notify);
+}
+
+// Follow the window until the reader picks a direction by hand.
 export function DirectionProvider({ children }) {
-  const state = useState(true); // vertical, as in the BB tab
+  const tall = useSyncExternalStore(follow, () => portrait?.matches ?? true);
+  const [chosen, choose] = useState(null);
+  const state = useMemo(() => [chosen ?? tall, choose], [chosen, tall]);
   return <Direction.Provider value={state}>{children}</Direction.Provider>;
 }
 

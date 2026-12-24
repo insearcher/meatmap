@@ -117,7 +117,7 @@ function Boundary({ ports, vertical }) {
   );
 }
 
-export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, phone = false, desktop = false }) {
+export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, linked = false, phone = false, desktop = false }) {
   const compact = !!presentation && !!slice.paths.length && !!view.boundary && !view.groups.size && view.ns.length > 5;
 
   const vertical = useVertical();
@@ -420,14 +420,16 @@ export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, insp
           if (z >= 0.62) camera = { zoom: z, x: (size - (left + right) * z) / 2, y: 20 - top * z };
         }
       }
-      if (expanded && !node && phone && sheet === 'peek') {
+      // Follow a link up to its card until the reader moves the map.
+      const close = linked && zoom < 0.38 && cameraChoice.current?.view !== view;
+      if (expanded && !node && (close || (phone && sheet === 'peek'))) {
         const area = { width: size, height: height - controls, top: inset };
-        camera = readingFit(nodes, selected, area, phone, vertical, sheet, true) ?? camera;
+        camera = readingFit(nodes, selected, area, phone, vertical, sheet, !close) ?? camera;
       }
       rf.setViewport(camera);
       saveScale(camera.zoom);
     }
-  }, [rf, x, y, zoom, view, size, height, vertical, navigation, phone, desktop, inset, selected, sheet]);
+  }, [rf, x, y, zoom, view, size, height, vertical, navigation, linked, phone, desktop, inset, selected, sheet]);
 
   function startMove(event, v) {
     // Fit, resize and layout changes also emit move events without a source.
