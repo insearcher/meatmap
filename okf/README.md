@@ -82,7 +82,7 @@ x-materials:
 | `x-origin`, `x-textkind` | The same values as `origin` and `textKind` above. |
 | `x-uses` | Used pages by `id`, with the `edition` and `basis` seen at the time. The report warns if both differ from the `x-record-sha256` and `x-basis` now on that page. |
 
-A page with recorded evidence gets no section link from the index, unless you declare its parent. The index still sets its place in the reading order. The build stops on a missing target, an unknown role or state, and a cycle. A descriptor overrides the state, origin and text kind on the page.
+A page gets no section link if some of its evidence comes from the same section. The index still sets its place in the reading order. A parent set in the descriptor always keeps its link. The build stops on a missing target, an unknown role or state, and a cycle. A descriptor overrides the state, origin and text kind on the page.
 
 ### Check for a stale export
 
@@ -207,7 +207,7 @@ The descriptor also accepts the following optional keys.
 
 - `pages`, keyed by `name/path.md`, with overrides such as `id`, `parent` and `why`
 - `first` for ordered IDs
-- `views`, including `main`
+- `views`, including `main`. List `synthesis` page IDs under `groups` to fold their pages in Overview. Each needs at least two pages under it
 - `section_reason`, with placeholders `{parent}` and `{child}`
 - `parent_reason`, with the declared `{parent}`
 
@@ -221,7 +221,7 @@ python3 -IB okf/tests/run.py --map ./map.mjs
 
 The tests use temporary directories, synthetic snapshots and a transport double. For each build, they run the stock checker and renderer, verify directed routes and use the renderer's layout functions to check compatible folds and reopening. The projection test checks the geometry on both axes at five scales without automating a browser.
 
-Limits include 32 sources, 1,000 documents, 2 MiB per document, 32 MiB of Markdown per source and ten declared groups for exhaustive folding.
+Limits include 32 sources, 1,000 documents, 2 MiB per document, 32 MiB of Markdown per source and 30 declared groups. The build checks every folding combination of up to ten groups. With more, it checks each group and pair on its own, all groups but one, and all of them together.
 
 The [Pages example](examples/pages.yml.example) is inactive. It shows how to publish from a repository containing this distribution, either manually or after a push to `main`. The workflow prepares a temporary Python environment and uploads only the generated HTML.
 

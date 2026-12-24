@@ -60,9 +60,15 @@ function verify(v) {
 }
 for (const v of frame.views) verify(v);
 const all = frame.views.flatMap(v => v.groups || []);
-assert(all.length <= 10, 'too many groups for exhaustive checks (max 10)');
+assert(all.length <= 30, 'too many groups to check (max 30)');
+// Try every combination of up to ten groups. Beyond that, try none, one, two, all but one and all.
+const bits = all.map((_, i) => 1 << i);
+const full = bits.reduce((sum, bit) => sum + bit, 0);
+const masks = all.length <= 10
+  ? Array.from({ length: 2 ** all.length }, (_, i) => i)
+  : [0, ...bits, ...bits.flatMap((a, i) => bits.slice(i + 1).map(b => a + b)), ...bits.map(b => full - b), full];
 let groupings = 0;
-for (let mask = 0; mask < 2 ** all.length; mask++) {
+for (const mask of masks) {
   const groups = all.filter((_, i) => mask & (1 << i));
   const members = groups.flatMap(g => [g.id,...g.members]);
   if (new Set(members).size !== members.length) continue;

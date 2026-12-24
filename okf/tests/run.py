@@ -387,6 +387,38 @@ x-uses:
   - {target: notes/choice, role: follows, reason: Printed after the choice.}
 x-editor:'''))
     denied('cyclic-evidence','cycle in page links',told,target=site)
+
+    # Topics hold dated events. An event keeps its section link only if nothing else in the topic leads to it.
+    base, site = tmp/'dated', tmp/'dated-site'
+    for name in ('topics','events'):
+        (base/'wiki'/name).mkdir(parents=True)
+    subjects = ['subject-%02d' % n for n in range(12)]
+    (base/'wiki/index.md').write_text('---\nokf_version: "0.3"\n---\n# Shop\n\n'+
+                                      ''.join('* [%s](topics/%s.md)\n' % (k,k) for k in subjects))
+    (base/'wiki/log.md').write_text('# Log\n')
+    def event(name, topic, *evidence):
+        rows = ''.join('  - {target: events/%s, role: follows, reason: Next step.}\n' % e for e in evidence)
+        (base/'wiki/events'/(name+'.md')).write_text(
+            '---\ntype: report\nx-id: %s\nx-nsz-parent: %s\n%s---\n# %s\n' % (
+                name, topic, 'x-evidence:\n'+rows if rows else '', name))
+    for n, k in enumerate(subjects):
+        (base/'wiki/topics'/(k+'.md')).write_text('---\ntype: synthesis\nx-id: %s\n---\n# %s\n' % (k,k))
+        event('first-%02d' % n, k)
+        event('other-%02d' % n, k, 'first-%02d' % n)
+    event('elsewhere','subject-01','first-00')
+    config = tmp/'dated.json'
+    save(config,{'format':1,'sources':[{'name':'shop','local':'dated/wiki'}],
+                 'views':{'main':{'groups':subjects}}})
+    publish(config,target=site)
+    sections = {(e['a'],e['b']) for e in frame(site)['graph'] if e['rel']=='section'}
+    assert ('subject-00','first-00') in sections and ('subject-01','elsewhere') in sections
+    assert ('subject-00','other-00') not in sections and len(sections)==25
+    passed.append('section-link-only-where-needed')
+    # None, twelve alone, 66 pairs, twelve times all but one, all.
+    assert s.load(site/'report.json')['layout']['groupings']==92
+    passed.append('more-than-ten-groups')
+    (base/'wiki/events/other-05.md').unlink()
+    denied('group-of-one','at least two pages: subject-05',config,target=site)
     return passed
 
 

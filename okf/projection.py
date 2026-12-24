@@ -200,7 +200,7 @@ class Page:
         need(ID.fullmatch(self.id) and self.id != 'constructor', 'invalid page id')
         kind = str(meta.get('type','')).lower()
         self.role = config.get('role', kind if kind in ROLES else 'topic')
-        self.parent, self.links, self.urls, self.targets = None, [], [], []
+        self.parent, self.section, self.links, self.urls, self.targets = None, None, [], [], []
         self.materials = []
         if src.repo:
             self.materials.append(dict(kind='document', label=src.repo.split('/')[1]+' / '+path,
@@ -275,6 +275,13 @@ def check_editions(items, warnings):
             current = [source.meta.get(key) for key in ('x-record-sha256','x-basis')]
             if None not in current and current[0] != use.get('edition') and current[1] != use.get('basis'):
                 warnings.add('input changed since use: '+source.id+' -> '+page.id)
+
+
+def inputs(page, items):
+    located = {(q.src.name,q.path):q for q in items.values()}
+    paths = (posix.normpath(posix.join(page.src.root, target if target.endswith('.md') else target+'.md'))
+             for target, _, _ in page.evidence)
+    return [located[page.src.name,path] for path in paths if (page.src.name,path) in located]
 
 
 def attach_links(items):
@@ -438,9 +445,12 @@ def project(spec, sources, folder):
             why = re.sub(r'\{(parent|child)\}', lambda m: names[m[1]], line(pattern))
             if declared:
                 why=spec.get('parent_reason','x-nsz-parent → {parent}').replace('{parent}',declared)
-            # A page with recorded inputs already has its place. The index still sets the order.
-            if not p.evidence or 'parent' in p.config or declared:
-                p.links.append({'from':parent, 'rel':'section','why':line(p.config.get('why', why))})
+            p.section = {'from':parent, 'rel':'section','why':line(p.config.get('why', why))}
+    for p in items.values():
+        # An input from the same section already leads here. The index still sets the order.
+        near = any(q.parent==p.parent or q.id==p.parent for q in inputs(p,items))
+        if p.section and ('parent' in p.config or not near):
+            p.links.append(p.section)
     attach_references(items,spec.get('references',[]),warnings)
     attach_links(items)
     check_editions(items,warnings)
@@ -463,7 +473,8 @@ def project(spec, sources, folder):
         need(start in items,'missing initial document')
         visible=order if key=='main' else walk(start)
         groups=[dict(id=g,members=walk(g)[1:]) for g in view.get('groups',[])]
-        need(all(g['id'] in items and g['members'] for g in groups),'unknown or empty group')
+        for g in groups:
+            need(len(g['members'])>1,'a group needs at least two pages: '+g['id'])
         header=dict(id=key,initial=start,order=visible,groups=groups)
         if 'paths' in view:
             header['paths']=view['paths']
