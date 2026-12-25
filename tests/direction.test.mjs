@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutView } from '../core/overview.mjs';
 import { routeAdvances, viewFlowsRight } from '../core/direction.mjs';
-import { screenAxes, topicCurve } from '../src/orientation.js';
+import { opensDown, screenAxes, topicCurve } from '../src/orientation.js';
 
 const link = (a, b, type = 'refs') => ({ a, b, type });
 const chain = ['n33', 'n34', 'n35', 'n36', 'n37'];
@@ -107,3 +107,18 @@ test('all fold combinations retain every link and a rightward fork and join', ()
   }
 });
 
+test('a crowded rank stacks in a tall window and shares a row in a wide one', () => {
+  const view = (id, ranks, groups = []) => ({ id, groups, ns: ranks.flatMap((n, x) => Array.from({ length: n }, () => ({ x }))) });
+  const chain = [view('main', [1, 3, 2])], broad = [view('main', [1, 4, 2])];
+  assert.equal(opensDown(true, broad), false);
+  assert.equal(opensDown(false, broad), true);
+  assert.equal(opensDown(true, chain), true);
+  assert.equal(opensDown(false, chain), false);
+  // A map opens on its topics, so the full view behind them has no say.
+  const folded = [view('main', [1, 9]), view('main:fold', [1, 2], [{ id: 'a' }])];
+  assert.equal(opensDown(true, folded), true);
+  assert.equal(opensDown(true, [view('main', [1, 9]), view('main:fold', [1, 2])]), false);
+  // An empty map or an unknown window shape still gets a direction.
+  assert.equal(opensDown(true, []), true);
+  assert.equal(opensDown(undefined, broad), true);
+});

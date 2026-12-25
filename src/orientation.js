@@ -26,3 +26,14 @@ export function topicCurve(x, y, X, Y, via, vertical) {
   }
   return path;
 }
+
+// Four or more cards on one rank read best as a column in a tall window and as
+// a row in a wide one. A map without such a rank runs along the longer side.
+// The topics decide when the map has them. Without a window shape point down.
+export function opensDown(tall, views) {
+  if (tall === undefined) return true;
+  const view = views.find((v) => v?.id === 'main:fold' && v.groups.length) ?? views[0];
+  const ranks = new Map();
+  for (const { x } of view?.ns ?? []) ranks.set(x, (ranks.get(x) ?? 0) + 1);
+  return tall !== (Math.max(0, ...ranks.values()) > 3);
+}

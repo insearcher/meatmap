@@ -107,7 +107,9 @@ export function projectViewport(nodes, selected, size, fit, vertical = false, to
   const span = vertical ? 'height' : 'width';
   const gaps = nodes.map(n => Math.abs(n.position[key] - focus.position[key])).filter(gap => gap > 0);
   const pair = (size[span] - 24) / (focus[span] + Math.min(...gaps));
-  const zoom = Math.min(pair >= 0.61 ? pair : 0.84, 0.84,
+  // A narrow panel still shows the first card beside its column of topics.
+  const least = vertical ? 0.61 : 0.44;
+  const zoom = Math.min(pair >= least ? pair : 0.84, 0.84,
     (size.width - 16) / focus.width, (size.height - 16) / focus.height);
   if (zoom <= fit.zoom) return fit;
   const axis = (key, span, extent) => {

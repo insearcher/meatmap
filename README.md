@@ -42,7 +42,7 @@ Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/hea
 
 A map with topics opens in **Overview**. A link in the text to another article opens it on the map, and your browser’s Back button returns to the article you came from.
 
-In a wide window, maps open from left to right. In a tall one, they open from top to bottom. Use the arrows beside the zoom controls to choose a direction yourself. **Full map** fits the entire graph on screen. When you highlight a question, use the arrows beside the step count to read the articles in order.
+The opening layout follows the window. When four or more cards share a level, they stack in a column in a tall window and form a row in a wide one. A map with smaller levels runs along the longer side. Use the arrows beside the zoom controls to choose a direction yourself. **Full map** fits the entire graph on screen. When you highlight a question, use the arrows beside the step count to read the articles in order.
 
 Use the buttons at either end of the header to open the contents on the left or the selected article on the right. On wide screens you can keep both panels open. Press **Esc** to close a panel.
 

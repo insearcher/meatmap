@@ -106,3 +106,15 @@ test('a project tab opens on the active work and fits its real neighboring colum
     assert.deepEqual(projectViewport(spaced, 'current', size, readable), readable);
   }
 });
+
+test('a narrow panel opens the first card together with its column of topics', () => {
+  const card = (id, x, y) => ({ id, position: { x, y }, width: 280, height: 134 });
+  const rows = [card('index', 0, 780), ...Array.from({ length: 11 }, (_, i) => card('topic-' + i, 433, i * 156))];
+  for (const width of [360, 400, 552, 760]) {
+    const size = { width, height: 760 };
+    const view = projectViewport(rows, 'index', size, { zoom: 0.2 });
+    const left = view.x, right = (433 + 280) * view.zoom + view.x;
+    assert.ok(left >= 0 && right <= width, width + ': ' + left + ' to ' + right);
+    assert.ok(view.zoom >= 0.44);
+  }
+});
