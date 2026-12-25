@@ -2,6 +2,7 @@ import { goalPaths, marksPath } from '../core/goals.mjs';
 import { GoalBox, PathSteps } from './goals.jsx';
 import { useRails, ArticleToggle, Rail } from './rails.jsx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { PanelRight } from 'lucide-react';
 import { marked } from 'marked';
 import { sourceLink } from './links.js';
 import { layoutView } from '../core/overview.mjs';
@@ -24,6 +25,19 @@ import { readArticle, ArticleLinks, Materials } from './article.jsx';
 import { SourceContext, useSourceState } from './source-notes.jsx';
 import { Share } from './share.jsx';
 import { articleTarget, findSection, mapFragment, openingLink, parseMapLink, questionTopic, sectionLinks } from './map-link.js';
+
+// A saved map with several snapshots stores each text once.
+export const bodyOf = (model, n) => model.version === 4 ? model.articles?.[n.article] : n.body;
+
+// What the reader takes from the page around it. A page of its own needs only
+// the saved text. The BB tab in src/bb adds text on demand, its own
+// side panel, file previews, snapshots of a project and Git coverage.
+const ownPage = {
+  useArticle(model, frame, n) {
+    const body = bodyOf(model, n);
+    return useMemo(() => readArticle(body, n), [body, n]);
+  },
+};
 
 function History({ steps, step, time }) {
   const [filter, find] = useState(''),
@@ -72,12 +86,23 @@ function History({ steps, step, time }) {
   );
 }
 
-function Links({ n, by, view, graph, jump, available, direction }) {
+function Links({ n, by, view, graph, jump, available, frames, frame, changeFrame, direction }) {
   const members = view.groups.get(n.id) || [];
   const scope = new Set([n.id, ...members]);
+  // Only an explicitly embedded, earlier snapshot can supply an old title or
+  // article. A link never grants access to the project archive.
+  const history = useMemo(() => {
+    const index = new Map();
+    for (let i = 0; i < frame; i++) {
+      if (frames[i].key !== frames[frame].key) continue;
+      for (const doc of frames[i].nodes) index.set(doc.id + '@' + doc.revision, { doc, frame: i });
+    }
+    return index;
+  }, [frames, frame]);
   function source(id, edition) {
-    const doc = by.get(id);
-    if (doc && (!edition || doc.revision === edition)) return { doc };
+    const current = by.get(id);
+    if (!edition || current?.revision === edition) return { doc: current, frame };
+    return history.get(id + '@' + edition);
   }
   // Use the original records even if a wire is reversed for layout, hidden
   // inside the group or merged with several other relationships.
@@ -102,6 +127,7 @@ function Links({ n, by, view, graph, jump, available, direction }) {
         </p>
       );
     const d = target.doc;
+    const older = target.frame !== frame;
     return (
       <button
         key={id}
@@ -109,11 +135,12 @@ function Links({ n, by, view, graph, jump, available, direction }) {
         className="line"
         data-target={id}
         data-edition={d.revision}
-        onClick={() => jump(id)}
+        onClick={() => older ? changeFrame({ frame: target.frame, focus: id, read: true }) : jump(id)}
       >
         <small>{no(d)}</small>
         <span>
           <strong>{d.title}</strong>
+          {older && <span className="edition">Earlier snapshot · {d.revision.slice(0, 12)}</span>}
           {hint}
         </span>
       </button>
@@ -218,6 +245,7 @@ const names = {
   unavailable: 'Link unavailable',
   paths: 'Highlight a question',
   history: 'Reconstructed stages',
+  snapshots: 'Git snapshots',
   contents: 'Contents',
   all: 'Find a topic',
   links: 'Links',
@@ -240,15 +268,24 @@ function expandGroups(slice, groups, initial) {
   };
 }
 
-export function DocumentReader({ model, shareLinks = false }) {
-  const map = model.frames[0];
+export function DocumentReader({ model, frame = 0, focus, read, changeFrame, host = ownPage, shareLinks = false }) {
+  const { frames } = model;
+  const map = frames[frame];
   const vertical = useVertical();
-  const {left:listOpen, right:articleOpen, last:lastSide, setSide} = useRails();
+  // The host shows articles in its own panel or as files. Otherwise they open
+  // beside the map, or over it on a phone.
+  const filePreview = !!host.preview;
+  const projectPanel = !!host.panel;
+  const outside = filePreview || projectPanel;
+  const compact = usePhone();
+  const phone = compact && !outside;
+  const {left:listOpen, right:articleOpen, last:lastSide, setSide} = useRails(!!read && !phone && !outside);
   const [route, navigate] = useState(null);
   const [pathHistory, setPathHistory] = useState([]);
   const pathPicker = useRef(null);
   const [goalsOpen, setGoalsOpen] = useState(false);
   const readCamera = useRef(null);
+  const [trail, setTrail] = useState(null);
   const [past, setPast] = useState(null);
   const step = past && past <= map.steps.length ? past : map.steps.length;
   const stage = (i) => setPast(i === map.steps.length ? null : i);
@@ -257,12 +294,11 @@ export function DocumentReader({ model, shareLinks = false }) {
   const dialogTrigger = useRef(null);
   const [partial, savePartial] = useState(null);
   const [foldError, setFoldError] = useState(false);
-  const phone = usePhone();
   const desktop = !phone;
   const bottomReader = phone && !articleOpen;
-  const [sheet, setSheet] = useState('closed');
+  const [sheet, setSheet] = useState(phone && read ? 'full' : 'closed');
   const sheetPlace = useRef(null);
-  const [destination, setDestination] = useState(null);
+  const [destination, setDestination] = useState(read && !outside ? {} : null);
   const [incoming, setIncoming] = useState(() =>
     shareLinks ? openingLink(map, window.location.hash) : null);
   const root = useRef(null),
@@ -277,19 +313,24 @@ export function DocumentReader({ model, shareLinks = false }) {
   // The reader owns the initial detail level, including for snapshots that
   // carry the old startFolded hint. A map with topics opens on them, also
   // before a link finds its topic. A question needs the full map, because its
-  // articles can belong to several topics.
+  // articles can belong to several topics. So does an article that a topic hides.
   const grouped = foldedView(slice.views);
   const start = Math.max(0, grouped);
   const [{ mode, semantic }, setMode] = useState({
-    mode: incoming && parseMapLink(incoming.hash)?.question ? 0 : start, semantic: false,
+    mode: (incoming && parseMapLink(incoming.hash)?.question) ||
+      (focus != null && !slice.views[start].ids.has(focus)) ? 0 : start,
+    semantic: false,
   });
   // A linked card in the full map can be a few pixels tall. Show it up close.
   const [linked, setLinked] = useState(false);
-  const [picked, choose] = useState(() => cardFor(slice.views[mode], map.initial));
+  const [picked, choose] = useState(() => cardFor(slice.views[mode], focus ?? map.initial));
   const search = useMemo(() => ({
-    ...documentSearch(slice, marked.lexer),
+    ...documentSearch(model, slice, marked.lexer),
     role: (doc) => label(roles, doc.kind),
-  }), [slice]);
+    lazy: host.lazy,
+    searchIds: host.searchIds,
+    scope: { project: map.key, frame, step },
+  }), [model, slice, host, map.key, frame, step]);
   // Keep only IDs in the route. An update or an earlier stage must never
   // redisplay a document retained by a previous snapshot's camera.
   const places = useMemo(() => new Map(), [slice]);
@@ -333,15 +374,31 @@ export function DocumentReader({ model, shareLinks = false }) {
       return partial.view.zoomBase ? { ...expanded, zoomBase: base } : expanded;
     } catch { return base; }
   }, [partial, base, slice, navigation]);
-  const highlight = useMemo(() => markPath(readingPath, view, slice.graph), [readingPath, view, slice.graph]);
+  // Resolve each selection only against this snapshot. No article text or
+  // older selection survives a change of live index or of reading stage.
+  const recap = useMemo(() => host.panel?.index(model, frame, slice), [host, model, frame, slice]);
+  const stack = trail?.slice === slice ? trail.stack : [];
+  const row = recap && recap.versions.get(stack.at(-1));
+  const activeTrail = useMemo(() => row && recap.trace(row), [recap, row]);
+  // A goal stays lit while its articles open one after another in the panel.
+  const highlight = useMemo(() => markPath(goal || activeTrail || readingPath, view, slice.graph),
+    [goal, activeTrail, readingPath, view, slice.graph]);
+  const trailCamera = useMemo(() => {
+    if (!row || goal || !highlight?.marked.size) return null;
+    return { view, document: highlight.endpoints.get(row.doc.id), ids: new Set(highlight.marked.keys()), action: 'trail' };
+  }, [row, goal, highlight, view]);
   const n = by.get(view.ids.has(picked) ? picked : view.ns[0].id);
   const currentRow = navigation?.view === view && navigation.document === n.id
     ? navigation.key : view.groups.has(n.id) ? 'group:' + n.id : n.id;
   const stepsInTopic = !view.groups.has(n.id)
     ? slice.views[grouped]?.groups.get(n.id) : null;
-  const { content, outline } = useMemo(() => readArticle(n.body, n), [n]);
+  // Text on demand waits for an explicit click.
+  const [opened, open] = useState(!host.lazy || !!read);
+  const { content, outline, pending } = host.useArticle(model, frame, n, opened && !outside);
   const sourceState = useSourceState(n);
   const latest = step === map.steps.length;
+  const git = useMemo(() => (latest && host.git ? host.git.summarize(map.git, by) : null), [host, map, by, latest]);
+  const last = frame === frames.length - 1;
   const sources = [...slice.sources.get(n.id)];
   const openCounter = React.useCallback((id, key, trigger) => {
     dialogTrigger.current = trigger;
@@ -362,9 +419,10 @@ export function DocumentReader({ model, shareLinks = false }) {
     setSheet(next);
     if (next !== 'closed') return;
     setDestination(null);
+    if (host.lazy) open(false);
     root.current.inert = false;
     graph.current?.focus({ preventScroll: true });
-  }, []);
+  }, [host]);
   useLayoutEffect(() => {
     if (!phone) {
       // Keep the current article visible when rotating out of the phone layout.
@@ -385,11 +443,13 @@ export function DocumentReader({ model, shareLinks = false }) {
   function home() {
     close(false);
     if (phone) return changeSheet('closed');
+    if (host.lazy && !articleOpen) open(false);
     setDestination(null);
     graph.current?.focus({ preventScroll: true });
   }
   function toggle(side, on) {
     setSheet('closed');
+    if (side === 'right' && on && !outside) open(true);
     setSide(side, on);
   }
   function dismiss(side) {
@@ -411,6 +471,7 @@ export function DocumentReader({ model, shareLinks = false }) {
   function visit(key, action, saved, query) {
     const target = outlineTarget(tree, key);
     if (!target) return;
+    if (action !== 'zoom' && action !== 'read' && key && !key.startsWith('group:')) setTrail(null);
     if (navigation || mode === grouped) {
       rememberLevel(places, navigation?.path || [], target.path, {
         key: navigation?.key || '', document: n.id, pose: readCamera.current?.(),
@@ -424,12 +485,15 @@ export function DocumentReader({ model, shareLinks = false }) {
     choose(document);
     navigate({ key, document, action, pose: saved?.pose, places });
     if (action === 'zoom') {
+      if (host.lazy) open(false);
       return { id: document, view: target.view };
     }
     if (action === 'read') {
-      seek(undefined, query);
+      if (projectPanel) showArticle(document, query, true);
+      else if (filePreview) preview(document);
+      else seek(undefined, query);
     } else home();
-    if (phone && listOpen && action !== 'read') dismiss('left');
+    if (compact && listOpen && (action !== 'read' || (filePreview && !projectPanel))) dismiss('left');
   }
   const locate = (key) => visit(key, 'fit');
   // Use the leaf, not the group cover. This keeps the original path, camera
@@ -439,17 +503,20 @@ export function DocumentReader({ model, shareLinks = false }) {
     const saved = places.get(key)?.here;
     visit(saved?.key ?? key, 'return', saved);
   }
-  function seek(section, query) {
+  function seek(section, query, anchor) {
     close(false);
+    open(true);
     if (bottomReader) {
       if (listOpen) setSide('left', false);
       setSheet('full');
     } else setSide('right', true);
-    setDestination({ section, query });
+    setDestination({ section, query, anchor });
   }
   useLayoutEffect(() => {
-    if (!destination) return;
-    const { section, query } = destination;
+    // Text read on demand has no headings to scroll to yet.
+    if (!destination || pending) return;
+    const { query, anchor } = destination;
+    const section = destination.section ?? (anchor && findSection(outline, anchor)?.i);
     const article = main.current.firstElementChild;
     article.querySelector('[data-match]')?.removeAttribute('data-match');
     // Locate the first displayed block, including text split by Markdown
@@ -466,16 +533,49 @@ export function DocumentReader({ model, shareLinks = false }) {
       area.getBoundingClientRect().top - (match ? area.clientHeight * 0.22 : 16);
     if (bottomReader) sheetPlace.current = { doc: n, top: area.scrollTop, target: destination };
     article.focus({ preventScroll: true });
-  }, [destination]);
+  }, [destination, pending]);
   function rememberScroll(event) {
     const top = event.currentTarget.scrollTop;
     if (sheetPlace.current?.top !== top) sheetPlace.current = { doc: n, top };
   }
-  function jump(id) {
-    if (!slice.available(id)) return;
+  function preview(id, index = frame) {
+    const node = frames[index].nodes.find((d) => d.id === id);
+    if (!node) return;
+    close(false);
+    host.preview(frames, index, node);
+  }
+  // Open the topic that holds the article. In the full map stay there.
+  function reveal(id) {
+    if (grouped > 0 && view !== slice.views[0])
+      return visit(tree.entries.get(id).parents.at(-1) ?? id, 'reading', { document: id });
     if (!view.ids.has(id)) resetView(0);
     choose(id);
+    setLinked(true);
+  }
+  function jump(id) {
+    if (!slice.available(id)) return;
+    if (projectPanel) return showArticle(id);
+    if (!view.ids.has(id)) resetView(0);
+    choose(id);
+    if (filePreview) return preview(id);
     seek();
+  }
+  function showArticle(id, query, navigating = false) {
+    const target = recap.current.get(id);
+    if (target) readTrail([target.key], query, navigating);
+  }
+  function readTrail(keys, query, navigating, section) {
+    const next = recap.versions.get(keys.at(-1));
+    if (!navigating && next && slice.available(next.doc.id)) {
+      const id = next.doc.id;
+      const cover = [...view.groups].find(([, members]) => members.includes(id));
+      if (view.ids.has(id) || cover) choose(cover?.[0] || id);
+      else reveal(id);
+    }
+    close(false);
+    if (!goal) setPathHistory([]);
+    setSide('right', true);
+    setTrail(keys.length ? { slice, stack: keys, query, section } : null);
   }
   function resetView(k, semantic = false) {
     navigate(null);
@@ -503,7 +603,7 @@ export function DocumentReader({ model, shareLinks = false }) {
       const saved = places.get(key)?.resume;
       return visit(saved?.key ?? key, 'fit', saved);
     }
-    if (navigation?.action === 'fit' && view.boundary && !view.groups.has(id) && view.ids.has(id)) {
+    if (!outside && navigation?.action === 'fit' && view.boundary && !view.groups.has(id) && view.ids.has(id)) {
       visit(navigation.key, 'reading', { document: id });
       if (bottomReader) {
         if (listOpen) setSide('left', false);
@@ -515,6 +615,7 @@ export function DocumentReader({ model, shareLinks = false }) {
       if (listOpen) setSide('left', false);
       close(false);
       choose(id);
+      open(true);
       setSheet('peek');
       return;
     }
@@ -563,6 +664,7 @@ export function DocumentReader({ model, shareLinks = false }) {
     setPartial(next === slice.views[mode] ? null : next);
     setFoldError(false);
     choose(id ?? next.initial);
+    if (host.lazy) open(false);
     return { view: next, id };
   }
   function time(i) {
@@ -587,27 +689,44 @@ export function DocumentReader({ model, shareLinks = false }) {
   }
   const togglePath = (id) => setPathHistory(ids => ids.at(-1) === id ? [] : [...ids.slice(-39), id]);
   function readPath(id) {
+    setTrail(null);
+    // Leave the selected article and any outstanding request intact.
     togglePath(id);
     close(true);
   }
   function pickGoal(id) {
     togglePath(id);
     // The marks open as a list. Keep it in sight until the reader picks one.
-    if (phone && id !== marksPath) setGoalsOpen(false);
+    if (compact && id !== marksPath) setGoalsOpen(false);
   }
   // Open the article inside its topic, so the map around it stays readable.
   function readGoal(id) {
     setGoalsOpen(false);
+    if (outside) return readOutside(id);
     setIncoming({ hash: mapFragment('article', id), step: true, close: true });
+  }
+  function readOutside(id) {
+    reveal(id);
+    if (projectPanel) showArticle(id, undefined, true);
+    else preview(id);
   }
   function showMark(id) {
     // Beside an open article the window would cover the card it leads to.
-    if (phone || root.current.clientWidth < 1400) setGoalsOpen(false);
+    if (compact || root.current.clientWidth < 1400) setGoalsOpen(false);
+    if (outside) {
+      setPathHistory(ids => ids.at(-1) === marksPath ? ids : [...ids.slice(-39), marksPath]);
+      // A narrow tab has no room for the text beside the map. Only move the map.
+      return compact ? reveal(id) : readOutside(id);
+    }
     setIncoming({ hash: mapFragment('article', id, marksPath), step: true, close: true });
   }
   function leavePath(clear) {
     setPathHistory(ids => clear ? [] : ids.slice(0, -1));
     pathPicker.current?.focus({ preventScroll: true });
+  }
+  function snapshot(i) {
+    if (i === frame) home();
+    else changeFrame({ frame: i, focus: frames[i].nodes.some((d) => d.id === n.id) ? n.id : null });
   }
 
   // Restore explicit links only. Moving the camera or selecting another card
@@ -622,7 +741,11 @@ export function DocumentReader({ model, shareLinks = false }) {
     if (window.location.hash === hash) setIncoming({ hash });
     else window.location.hash = hash;
   }
+  // Only an article of this map and stage or a file that the host lists can be
+  // a target. The text cannot name a snapshot or another project.
   function linkedArticle(href) {
+    const file = host.file?.(map, frame, href);
+    if (file) return file;
     const target = articleTarget(href, slice.available);
     if (!target) return null;
     const { key, question, section } = target;
@@ -630,10 +753,13 @@ export function DocumentReader({ model, shareLinks = false }) {
     const shared = (id) => readingPath?.members.includes(id) ? readingPath.id : undefined;
     const address = (heading) => mapFragment('article', key, question ?? shared(key), heading);
     function open() {
+      if (projectPanel) return readTrail([...stack.slice(-39), recap.current.get(key).key], null, false, section);
       const doc = by.get(key);
-      const heading = section && findSection(readArticle(doc.body, doc).outline, section);
+      const body = section && bodyOf(model, doc);
+      const heading = body && findSection(readArticle(body, doc).outline, section);
       const hash = address(heading?.key);
-      if (!shareLinks) return setIncoming({ hash });
+      // Without the text the heading can only be found after the article loads.
+      if (!shareLinks) return setIncoming({ hash, anchor: heading ? undefined : section });
       // Back returns to the article that holds the link, not to the start.
       const here = mapFragment('article', n.id, shared(n.id));
       window.history.replaceState(null, '', window.location.href.split('#')[0] + here);
@@ -660,7 +786,7 @@ export function DocumentReader({ model, shareLinks = false }) {
     let heading;
     if (section) {
       const doc = by.get(key);
-      heading = sectionLinks(readArticle(doc.body, doc).outline).find(h => h.key === section);
+      heading = sectionLinks(readArticle(bodyOf(model, doc), doc).outline).find(h => h.key === section);
       if (!heading) return unavailable();
     }
     setPathHistory(path ? [path.id] : []);
@@ -683,7 +809,7 @@ export function DocumentReader({ model, shareLinks = false }) {
       } else if (bottomReader && path && !section) {
         close(false);
         setSheet('peek');
-      } else seek(heading?.i);
+      } else seek(heading?.i, undefined, incoming.anchor);
       return;
     }
     setSide('right', false);
@@ -742,12 +868,23 @@ export function DocumentReader({ model, shareLinks = false }) {
   const pos = readingPath?.members.indexOf(n.id) ?? -1;
   function goStep(delta) {
     const id = readingPath?.members[pos + delta];
-    if (id) setIncoming({ hash: mapFragment('article', id, readingPath.id), step: true });
+    if (!id) return;
+    if (outside) return compact ? reveal(id) : readOutside(id);
+    setIncoming({ hash: mapFragment('article', id, readingPath.id), step: true });
   }
-  const articleArea = (
+  const articleArea = !outside && (
     <div className="articleArea" ref={main} onScroll={bottomReader ? rememberScroll : undefined}>
-      <article className="text" data-selected={n.id} data-edition={n.revision} key={n.id} tabIndex={-1}>
+      {!opened ? (
+        <button className="openArticle" onClick={() => jump(n.id)}>
+          Read {n.title} <Icon name="right" />
+        </button>
+      ) : <article className="text" data-selected={n.id} data-edition={n.revision} key={n.id} tabIndex={-1}>
         {provenance(n) && <div className="provenance">{provenance(n)}</div>}
+        {!last && (
+          <button className="checkNote" onClick={() => snapshot(frames.length - 1)}>
+            Earlier snapshot · Return to latest <Icon name="right" />
+          </button>
+        )}
         {review(n) && (
           <button className="checkNote" data-freshness={n.freshness} onClick={() => page('links')}>
             {review(n)}
@@ -768,7 +905,7 @@ export function DocumentReader({ model, shareLinks = false }) {
             ))}
           </nav>
         )}
-      </article>
+      </article>}
     </div>
   );
   return (
@@ -777,6 +914,12 @@ export function DocumentReader({ model, shareLinks = false }) {
         <header className="mast" ref={header}>
           <OutlineToggle open={listOpen} onClick={() => toggle('left', !listOpen)} />
           <Wordmark title={map.title} />
+          {!last && (
+            <button className="past" onClick={() => snapshot(frames.length - 1)} title="Latest snapshot">
+              <span>{map.label}</span>
+              <Icon name="close" />
+            </button>
+          )}
           {!latest && (
             <button
               className="past"
@@ -811,7 +954,13 @@ export function DocumentReader({ model, shareLinks = false }) {
               <circle cx="19" cy="12" r="1.8" />
             </svg>
           </button>
-          <ArticleToggle open={articleOpen} onClick={() => toggle('right', !articleOpen)} />
+          {projectPanel ? (
+            <button className="recapToggle articleToggle" type="button"
+              aria-label={articleOpen ? 'Hide panel' : host.panel.title} title={articleOpen ? 'Hide panel' : host.panel.title}
+              aria-expanded={articleOpen} aria-controls="mm-right" onClick={() => toggle('right', !articleOpen)}>
+              <PanelRight size={17} aria-hidden="true" />
+            </button>
+          ) : !filePreview && <ArticleToggle open={articleOpen} onClick={() => toggle('right', !articleOpen)} />}
         </header>
         {!!slice.paths.length && (
           <nav className="questionBar" aria-label="Reading path" data-path-active={question?.id}>
@@ -824,7 +973,7 @@ export function DocumentReader({ model, shareLinks = false }) {
               <Icon name="list" />
               <span>{question?.title || names.paths}</span>
             </button>
-            {question && pos >= 0 && <PathSteps path={question} pos={pos} goStep={goStep} />}
+            {question && pos >= 0 && !outside && <PathSteps path={question} pos={pos} goStep={goStep} />}
             <span className="questionStatus" role="status" aria-atomic="true">
               {question && (
                 <>
@@ -863,7 +1012,7 @@ export function DocumentReader({ model, shareLinks = false }) {
               sheet={sheet}
               desktop={desktop}
               listOpen={listOpen}
-              navigation={navigation}
+              navigation={trailCamera || navigation}
               linked={linked}
               highlight={highlight?.marked.size ? highlight : null}
               marks={goals?.marks}
@@ -878,6 +1027,7 @@ export function DocumentReader({ model, shareLinks = false }) {
               selected={n.id}
               jump={openTopic}
               onCounter={openCounter}
+              filePreview={filePreview}
               zoomTopic={autoZoom ? zoomTopic : null}
             />
             {goals && (
@@ -891,7 +1041,17 @@ export function DocumentReader({ model, shareLinks = false }) {
               </button>
             )}
           </div>
-          <Rail side="right" open={articleOpen}>
+          {projectPanel ? (
+            <Rail side="right" open={articleOpen}>
+              <ArticleLinks.Provider value={linkedArticle}><host.panel.View
+                row={row} index={recap} depth={stack.length} model={model}
+                slice={slice} initial={map.initial} useArticle={host.useArticle} review={review}
+                select={showArticle} query={trail?.query} section={trail?.section} preview={filePreview ? preview : null}
+                follow={entry => readTrail([...stack.slice(-39), entry.key])}
+                back={() => readTrail(stack.slice(0, -1))} clear={() => { readTrail([]); setPathHistory([]); }}
+                close={() => dismiss('right')} inspect={() => page('links')} /></ArticleLinks.Provider>
+            </Rail>
+          ) : !filePreview && <Rail side="right" open={articleOpen}>
             <header className="articleHead">
               <strong>Article</strong>
               {outline.length > 0 && (
@@ -906,7 +1066,7 @@ export function DocumentReader({ model, shareLinks = false }) {
               </button>
             </header>
             {!bottomReader && articleArea}
-          </Rail>
+          </Rail>}
         </div>
       </div>
       {bottomReader && (
@@ -957,6 +1117,8 @@ export function DocumentReader({ model, shareLinks = false }) {
               ))}
               {panel === 'menu' && (
                 <>
+                  {(frames.length > 1 || map.sha) && next('snapshots', 'clock')}
+                  {git && <host.git.Report git={git} openNode={jump} />}
                   {map.steps.length > 1 && next('history', 'clock')}
                   {slice.views.map(
                     (v, i) =>
@@ -985,12 +1147,33 @@ export function DocumentReader({ model, shareLinks = false }) {
                       {map.key}/{n.id}@{n.revision.slice(0, 12)}
                     </code>
                   </div>
+                  {filePreview && (
+                    <button data-preview="" onClick={() => preview(n.id)}>
+                      <Icon name="external" /> Open Markdown in BB
+                    </button>
+                  )}
                   {outline.length > 0 && next('contents', 'list')}
                   {next('links', 'unfold', 'Links for this topic')}
                   {sources.length > 0 && next('sources', 'list', 'Sources · ' + sources.length)}
+                  {git && <host.git.Bindings git={git} node={n} openNode={jump} />}
                 </>
               )}
               {panel === 'history' && <History steps={map.steps} step={step} time={time} />}
+              {panel === 'snapshots' &&
+                frames
+                  .map((f, index) => (
+                    <button
+                      key={index}
+                      data-snapshot={index}
+                      className="line"
+                      aria-pressed={index === frame}
+                      onClick={() => snapshot(index)}
+                    >
+                      <small>{f.sha?.slice(0, 8) || '—'}</small>
+                      <span>{f.label}</span>
+                    </button>
+                  ))
+                  .reverse()}
               {panel === 'all' && (
                 <DocumentSearch source={search} active={n.id} onPick={readResult}>
                   {(hidden) => !hidden && slice.docs.map((d) => (
@@ -1024,7 +1207,9 @@ export function DocumentReader({ model, shareLinks = false }) {
                   ))}
                 </>
               )}
-              {['links', 'incoming', 'outgoing'].includes(panel) && (
+              {['links', 'incoming', 'outgoing'].includes(panel) && (host.Links ? (
+                <host.Links key={n.id} model={model} n={n} jump={jump} direction={panel} useArticle={host.useArticle} />
+              ) : (
                 <Links
                   direction={panel}
                   n={n}
@@ -1033,8 +1218,11 @@ export function DocumentReader({ model, shareLinks = false }) {
                   graph={slice.graph}
                   jump={jump}
                   available={slice.available}
+                  frames={frames}
+                  frame={frame}
+                  changeFrame={filePreview ? ({ frame, focus }) => preview(focus, frame) : changeFrame}
                 />
-              )}
+              ))}
               {panel === 'sources' && n.materials?.length > 0 && <Materials items={n.materials} />}
               {panel === 'sources' &&
                 sources.slice(n.materials?.length || 0).map((address, i) => {
@@ -1050,6 +1238,8 @@ export function DocumentReader({ model, shareLinks = false }) {
                         >
                           {address}
                         </a>
+                      ) : host.Address ? (
+                        <host.Address address={address} />
                       ) : (
                         <code>{address}</code>
                       )}

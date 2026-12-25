@@ -529,6 +529,42 @@
   text-decoration-color: currentColor;
 }
 
+.mmDocuments .text .picture {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.mmDocuments .text .picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 32rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.mmDocuments .text td .picture {
+  display: block;
+  width: 100%;
+  min-width: 6rem;
+  max-width: 9rem;
+}
+
+.mmDocuments .text td .picture img {
+  width: 100%;
+}
+
+.mmDocuments .text .fileList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.9em;
+  margin: 0.35em 0;
+  font-size: 0.9em;
+}
+
 .mmDocuments .text code {
   background: var(--soft);
   font-size: 0.88em;

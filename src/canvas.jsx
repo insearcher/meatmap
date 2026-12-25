@@ -120,9 +120,8 @@ function Boundary({ ports, vertical }) {
   );
 }
 
-export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, marks, linked = false, phone = false, desktop = false }) {
+export function Canvas({ sheet = 'closed', view, slice, by, selected, jump, zoomTopic, filePreview, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, marks, linked = false, phone = false, desktop = false }) {
   const compact = !!presentation && !!slice.paths.length && !!view.boundary && !view.groups.size && view.ns.length > 5;
-
   const vertical = useVertical();
   const host = useRef(null);
   const gesture = useRef(null);
@@ -132,7 +131,8 @@ export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, insp
   const [motion, setMotion] = useState(null);
   const moving = motion?.view === view ? motion : null;
   const [size, measure] = useState(700);
-  const edgeToEdge = desktop || !!presentation?.full;
+  const panel = document.documentElement.hasAttribute('data-mm-panel');
+  const edgeToEdge = desktop || !!presentation?.full || panel;
   const full = phone || edgeToEdge;
   const inset = edgeToEdge ? 0 : controls;
   const copy = presentation?.labels;
@@ -402,7 +402,9 @@ export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, insp
       if (target?.view !== view) anchor.current = null;
       const node = target?.view === view && nodes.find((n) => n.id === target.id);
       const bounds = { width: size, height };
-      const expanded = view === slice.views[0] && slice.views.some(v => v?.id === 'main:fold' && v.groups.size);
+      // The full map of a grouped project fits the window. The narrow project
+      // panel opens it near the current topic instead.
+      const expanded = !panel && view === slice.views[0] && slice.views.some(v => v?.id === 'main:fold' && v.groups.size);
       const fit = expanded || (cameraChoice.current?.view === view && cameraChoice.current.fit);
       // On very large maps fitting every card can shrink the text to a few
       // pixels. Keep all nodes on the canvas and the fit button available.
@@ -475,6 +477,20 @@ export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, insp
   }
 
   function activate(id) {
+    // BB opening a file can narrow the chat. Keep the chosen card in the
+    // same part of the remaining canvas instead of fitting the entire graph.
+    if (filePreview && rf) {
+      const card = nodes.find((n) => n.id === id);
+      if (card) {
+        const v = rf.getViewport();
+        const x = v.x + (card.position.x + card.width / 2) * v.zoom;
+        const y = v.y + (card.position.y + card.height / 2) * v.zoom;
+        anchor.current = {
+          view, id, scale: v.zoom, hit: { x, y, dx: 0, dy: 0 }, before: { width: size, height },
+        };
+      }
+      return jump(id);
+    }
     const overview = cameraChoice.current?.fit || rf?.getViewport().zoom < .385;
     if (overview && ['reading', 'fit'].includes(navigation?.action) && !view.groups.has(id)) {
       anchor.current = null;

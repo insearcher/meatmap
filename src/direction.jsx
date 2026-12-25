@@ -11,11 +11,14 @@ function follow(notify) {
   return () => portrait?.removeEventListener?.('change', notify);
 }
 
-// Follow the window until the reader picks a direction by hand.
-export function DirectionProvider({ children, views }) {
+// Follow the window until the reader picks a direction by hand. A frame that
+// takes its height from the map has no shape of its own.
+export function DirectionProvider({ children, views, sized = true }) {
   const tall = useSyncExternalStore(follow, () => portrait?.matches);
   const [chosen, choose] = useState(null);
-  const vertical = chosen ?? opensDown(tall, views);
+  // A live update can add cards. Keep the map from turning while it is open.
+  const [opening] = useState(views);
+  const vertical = chosen ?? (!sized || opensDown(tall, opening));
   const state = useMemo(() => [vertical, choose], [vertical]);
   return <Direction.Provider value={state}>{children}</Direction.Provider>;
 }

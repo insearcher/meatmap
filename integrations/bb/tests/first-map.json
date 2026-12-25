@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "title": "Work map",
+  "date": "Demo",
+  "scope": "All names and messages in this example are fictional.",
+  "localNote": "Example",
+  "groups": [
+    {
+      "id": "exhibit",
+      "title": "Exhibition",
+      "tab": "Exhibition",
+      "icon": "personal",
+      "hint": "Prepare the catalog",
+      "root": "goal",
+      "focus": [0, 0, 2, 2],
+      "at": [1, 1]
+    }
+  ],
+  "threads": {
+    "brief": {
+      "id": "demo_brief",
+      "title": "Brief",
+      "host": "Demo"
+    },
+    "photo": {
+      "id": "demo_photo",
+      "title": "Photography team",
+      "host": "Demo"
+    }
+  },
+  "paths": {
+    "exhibit": {
+      "title": "How we chose the format",
+      "steps": ["goal", "request", "choose", "proof"]
+    }
+  },
+  "nodes": [
+    {
+      "id": "goal",
+      "x": 0,
+      "y": 1,
+      "kind": "goal",
+      "state": "active",
+      "title": "Exhibition catalog",
+      "tag": "Spring",
+      "by": "Editorial team",
+      "group": "exhibit",
+      "sources": [
+        {
+          "thread": "brief",
+          "seq": [1]
+        }
+      ],
+      "note": "The **catalog** needs to be ready for opening night. This map tracks the format, photographs and open editorial questions.",
+      "root": true
+    },
+    {
+      "id": "request",
+      "x": 1,
+      "y": 0,
+      "kind": "task",
+      "state": "done",
+      "title": "Choose a format",
+      "tag": "Layout",
+      "by": "Designer",
+      "group": "exhibit",
+      "sources": [
+        {
+          "thread": "brief",
+          "seq": [2, 3]
+        }
+      ],
+      "note": "We compared three formats and showed the editor two layouts."
+    },
+    {
+      "id": "choose",
+      "x": 2,
+      "y": 0,
+      "kind": "decision",
+      "state": "done",
+      "title": "Print in A5",
+      "tag": "Choice",
+      "by": "Editor",
+      "group": "exhibit",
+      "sources": [
+        {
+          "thread": "brief",
+          "seq": [5]
+        }
+      ],
+      "note": "We chose A5.\n\n## Why\nThe catalog fits in a visitor’s bag.",
+      "quote": "Let’s choose A5.",
+      "quoteAt": "brief:5"
+    },
+    {
+      "id": "photo",
+      "x": 1,
+      "y": 1,
+      "kind": "question",
+      "state": "them",
+      "title": "Get photos",
+      "tag": "Archive",
+      "by": "Photographer",
+      "group": "exhibit",
+      "sources": [
+        {
+          "thread": "photo",
+          "seq": [1, 4]
+        }
+      ],
+      "note": "We need three original photographs. The photographer will send them after making a selection.",
+      "ask": "Wait for the photographer to send the originals."
+    },
+    {
+      "id": "proof",
+      "x": 2,
+      "y": 1,
+      "kind": "question",
+      "state": "me",
+      "title": "Check the cover",
+      "tag": "Decision",
+      "by": "Editor",
+      "group": "exhibit",
+      "sources": [
+        {
+          "thread": "brief",
+          "seq": [7]
+        }
+      ],
+      "note": "The sample spread is ready. We need your choice of cover.",
+      "queue": 1,
+      "ask": "Should we keep the photograph or use type?"
+    },
+    {
+      "id": "idea",
+      "x": 1,
+      "y": 2,
+      "kind": "idea",
+      "state": "idea",
+      "title": "Audio guide",
+      "tag": "Proposal",
+      "by": "Curator",
+      "group": "exhibit",
+      "sources": [
+        {
+          "thread": "brief",
+          "seq": [8]
+        }
+      ],
+      "note": "The curator suggested an audio guide. The team has yet to decide whether to make one."
+    },
+    {
+      "id": "paused",
+      "x": 2,
+      "y": 2,
+      "kind": "task",
+      "state": "pause",
+      "title": "Second printing",
+      "tag": "Later",
+      "by": "Coordinator",
+      "group": "exhibit",
+      "sources": [
+        {
+          "thread": "brief",
+          "seq": [10]
+        }
+      ],
+      "note": "Revisit after opening night once we know the demand.",
+      "ask": "Check demand after opening night."
+    }
+  ],
+  "edges": [
+    {
+      "from": "goal",
+      "to": "request",
+      "action": "Assigned for development"
+    },
+    {
+      "from": "request",
+      "to": "choose",
+      "action": "The editor chose a layout",
+      "caption": "choice"
+    },
+    {
+      "from": "goal",
+      "to": "photo",
+      "action": "Requested photos"
+    },
+    {
+      "from": "choose",
+      "to": "proof",
+      "action": "Prepared a sample in the chosen format",
+      "ports": "bt"
+    },
+    {
+      "from": "goal",
+      "to": "idea",
+      "action": "Discussed the idea",
+      "dash": true
+    },
+    {
+      "from": "proof",
+      "to": "paused",
+      "action": "Revisit the print run later",
+      "ports": "bt"
+    }
+  ]
+}

@@ -14,7 +14,7 @@
 }
 
 @media (pointer: coarse) {
-  :root {
+  :root:not([data-mm-bb]) {
     --control-height: 36px;
     --control-icon: 20px;
     --control-text: 14px;
@@ -22,7 +22,8 @@
   }
 }
 
-.mmDocuments {
+/* The BB tab also opens older session notes, drawn in .workMap. */
+:is(.mmDocuments, .workMap) {
   --ink: var(--foreground, var(--defaultInk));
   --bg: var(--background, var(--defaultBg));
   --fill: var(--card, var(--bg));
@@ -186,7 +187,7 @@
   line-height: 1.2;
 }
 
-.mmDocuments :is(button, select, summary):focus-visible {
+:is(.mmDocuments, .workMap) :is(button, select, summary):focus-visible {
   outline: 1px solid var(--ring, var(--ink));
   outline-offset: -1px;
 }

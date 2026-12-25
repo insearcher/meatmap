@@ -1,7 +1,7 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { marked } from 'marked';
 import { sourceLink } from './links.js';
-import { materialUrl, validMaterials } from '../core/materials.mjs';
+import { materialUrl, messageRef, validMaterials } from '../core/materials.mjs';
 import { Icon } from './document-icon.jsx';
 import { annotate } from './citations.js';
 import { CitationMark, OtherSources, SourceBlock, SourceGap } from './source-notes.jsx';
@@ -13,6 +13,7 @@ export const ArticleLinks = React.createContext(() => null);
 function ArticleLink({ href, children }) {
   const target = useContext(ArticleLinks)(href);
   if (!target) return children;
+  if (target.path) return <FileLink target={target}>{children}</FileLink>;
   // Leave a modified click to the browser. It can open the article in a new tab.
   return (
     <a href={target.hash} data-article={target.key} onClick={(e) => {
@@ -25,8 +26,47 @@ function ArticleLink({ href, children }) {
   );
 }
 
+function FileLink({ target: { path, inside, open }, children }) {
+  const [listed, list] = useState(false);
+  const link = (name, text) => (
+    <a key={name} href={'#file/' + encodeURI(name)} data-file={name} title={name} onClick={(e) => {
+      e.preventDefault();
+      open(name);
+    }}>{text}</a>
+  );
+  if (!inside) return link(path, children);
+  return <>
+    <a href={'#file/' + encodeURI(path)} role="button" data-folder={path} aria-expanded={listed} title={path} onClick={(e) => {
+      e.preventDefault();
+      list(!listed);
+    }}>{children}</a>
+    {listed && <span className="fileList">{inside.map((name) => link(name, name.slice(path.length)))}</span>}
+  </>;
+}
+
+// The host returns the bytes of a listed picture. Until then, and when it
+// cannot, the text keeps the description.
+function Picture({ href, text }) {
+  const target = useContext(ArticleLinks)(href);
+  const [data, show] = useState(null);
+  const path = target?.picture && target.path;
+  useEffect(() => {
+    show(null);
+    if (path) return target.picture(show);
+  }, [path, target?.edition]);
+  if (!path) return text;
+  const name = text || path.split('/').at(-1);
+  if (!data) return <FileLink target={target}>{name}</FileLink>;
+  return (
+    <button type="button" className="picture" data-file={path} title={path} onClick={() => target.open(path)}>
+      <img src={data} alt={name} />
+    </button>
+  );
+}
+
 // Render a fixed set of Markdown tokens. No document text becomes an element name,
-// HTML attribute or resource URL. Images retain their alternative text.
+// HTML attribute or resource URL. An image shows only a file that the host lists.
+// Without a host it keeps its alternative text.
 function plain(tokens) {
   return tokens.map((t) => (t.type === 'html' ? '' : t.tokens ? plain(t.tokens) : t.text || '')).join('');
 }
@@ -71,7 +111,7 @@ function markdown(tokens, top = false) {
       case 'codespan':
         return <code key={i}>{t.text}</code>;
       case 'image':
-        return t.text;
+        return <Picture key={i} href={t.href} text={t.text} />;
       case 'link': {
         const href = sourceLink(t.href);
         return href ? (
@@ -130,9 +170,26 @@ function markdown(tokens, top = false) {
 }
 
 function Material({ item: { ref, label, kind } }) {
-  const icon = <Icon name="external" />;
+  const message = messageRef.test(ref);
+  const icon = <Icon name={message ? 'message' : 'external'} />;
   const href = materialUrl(ref);
   const host = href && new URL(href).host;
+  if (document.documentElement.hasAttribute('data-mm-bb'))
+    return (
+      <button type="button" className="original" data-mm-source={ref} data-kind={kind}
+        title={message ? 'Open message in BB' : href}>
+        {icon} <span>{label}{host && <small> · {host}</small>}</span>
+      </button>
+    );
+  if (message) {
+    return (
+      <details className="address">
+        <summary>{icon} {label}</summary>
+        <small>Open in BB with access to the original thread.</small>
+        <code>{ref}</code>
+      </details>
+    );
+  }
   return href && (
     <a className="original" data-kind={kind} href={href} target="_blank" rel="noopener noreferrer nofollow"
       title={href} referrerPolicy="no-referrer">

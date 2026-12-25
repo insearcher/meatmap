@@ -51,6 +51,17 @@ export function articleTarget(href, available) {
   return target?.kind === 'article' && available(target.key) ? target : null;
 }
 
+// A file of the commit behind this map, or a folder of them. The index lists
+// every path that the text can open.
+export function fileLink(href, files) {
+  if (!files || !href?.startsWith('#file/')) return null;
+  let path;
+  try { path = decodeURIComponent(href.slice(6)); } catch { return null; }
+  if (Object.hasOwn(files, path)) return { path, edition: files[path] };
+  const inside = path.endsWith('/') ? Object.keys(files).filter((name) => name.startsWith(path)) : [];
+  return inside.length ? { path, inside } : null;
+}
+
 // Other tools build heading anchors with their own punctuation. Compare the
 // words, and let an outdated anchor open the article from the top.
 export function findSection(outline, anchor) {

@@ -92,6 +92,7 @@
 @media (pointer: coarse) {
   .mmDocuments .documentSearch input { font-size: 16px; }
 }
+[data-mm-touch] .mmDocuments .documentSearch input { font-size: 16px; }
 .outlineLayout .outlineList ul {
   margin: 0;
   padding: 0;
@@ -145,6 +146,7 @@
   font-variant-numeric: tabular-nums;
 }
 .outlineNumber { flex: none; min-width: 22px; white-space: nowrap; text-align: center; }
+[data-mm-panel] .mmDocuments .outlineLayout:has(.mapOutline:not([hidden])) { min-height: 260px; }
 .outlineCount { margin-left: auto; }
 .outlineLayout .outlineRow[data-current] {
   background: var(--active);

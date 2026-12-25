@@ -3,10 +3,11 @@ import mark from '../brand/mm.svg';
 
 const logo = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mark);
 export function Wordmark({ title }) {
+  const project = title && !/^meat\s+map$/i.test(title.trim());
   return (
     <div className="identity">
       <img className="mark" height="20" width="35" src={logo} alt="Meat Map" />
-      {title && <strong>{title}</strong>}
+      {project && <strong>{title}</strong>}
     </div>
   );
 }

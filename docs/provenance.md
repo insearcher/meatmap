@@ -10,6 +10,8 @@ The HTML embeds the [wordmark](../brand/mm.svg) and [favicon](../brand/mm-icon.s
 
 The standalone reader derives from Meat Map v0.4.0-alpha.13 and includes the mobile article sheet. The viewer template includes the demo, JavaScript, styles, icons, embedded Inter fonts and third-party notices. Rendering a new map replaces the example data.
 
+The [BB plugin](../integrations/bb/) began in the same project and moved here in December 2026. Its reader page bundles the same packages and carries the same notices. The plugin also uses Marked and [Zod](../integrations/bb/ZOD-LICENSE.txt), which BB installs with it, and adapts parts of the [BB shared UI](../integrations/bb/BB-UI-LICENSE.txt). Both are MIT.
+
 The repository also includes the OKF converter and two fictional examples, a print workshop and a linked catalog.
 
 [THIRD_PARTY_NOTICES.txt](../THIRD_PARTY_NOTICES.txt) contains the package notices and the [shared UI notice](../licenses/shared-ui.txt). Each HTML export carries the MIT license, distribution notice and third-party credits in the `notices` element. The table summarizes the package metadata. For the complete terms and credits, see the notices.

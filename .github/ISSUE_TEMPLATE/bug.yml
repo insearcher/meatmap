@@ -1,5 +1,5 @@
 name: Bug report
-description: Describe an unexpected result in the reader, CLI or wiki converter.
+description: Describe an unexpected result in the reader, CLI, wiki converter or BB plugin.
 labels: ["bug"]
 body:
   - type: markdown
@@ -19,7 +19,7 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Include the device, OS and browser, or Node.js and Python versions for commands. Mention emulation if applicable.
+      description: Include the device, OS and browser, Node.js and Python versions for commands, or the BB version for the plugin. Mention emulation if applicable.
   - type: textarea
     id: steps
     attributes:

@@ -9,9 +9,9 @@ function follow(notify) {
 
 // Store the order in which the user opened the sidebars. On a smaller screen
 // the most recently used pane wins. A dismissed panel stays closed.
-export function useRails() {
+export function useRails(startReading = false) {
   const roomy = useSyncExternalStore(follow, () => !!both?.matches);
-  const [sides, setSides] = useState([]);
+  const [sides, setSides] = useState(startReading ? ['right'] : []);
   const visible = roomy ? sides : sides.slice(-1);
   useLayoutEffect(() => {
     if (!roomy && sides.length > 1) setSides(sides.slice(-1));

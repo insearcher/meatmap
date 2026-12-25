@@ -1,0 +1,177 @@
+/* The BB tab: a frame that takes its height from the map, the project panel
+   that fills the side panel, and the summary beside the map. */
+:root[data-mm-touch] {
+  --control-height: 36px;
+  --control-icon: 20px;
+  --control-text: 14px;
+  --row-text: 15px;
+}
+
+/* The BB host adapts the frame height to its contents. */
+.mmDocuments:where([data-mm-bb] *) {
+  --doc-height: 925px;
+}
+
+/* The project tab owns the viewport. Message snapshots keep content sizing. */
+[data-mm-panel] .mmDocuments {
+  max-width: none;
+  padding: 0;
+}
+[data-mm-panel] .mmDocuments .scroll {
+  border: 0;
+  border-radius: 0;
+  height: 100dvh;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+}
+[data-mm-panel] .mmDocuments .mast {
+  flex: none;
+  padding-inline: 12px;
+}
+[data-mm-panel] .mmDocuments .graphArea {
+  position: relative;
+  flex: 1 0 120px;
+  min-height: 0;
+}
+[data-mm-panel] .mmDocuments .canvasWrap {
+  position: absolute;
+  inset: 0;
+}
+[data-mm-panel] .mmDocuments .diagram {
+  border-radius: 0;
+  border-width: 1px 0 0;
+}
+[data-mm-panel] .mmDocuments .articleArea {
+  flex: none;
+}
+[data-mm-panel] .mmDocuments .canvasWrap .zoomTools {
+  top: auto;
+  bottom: 8px;
+}
+
+/* The BB summary and article share the right panel. */
+.mmDocuments .recapToggle {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--quiet);
+}
+.mmDocuments .recapToggle[aria-expanded=true] {
+  color: var(--ink);
+  background: var(--lit);
+}
+.mmDocuments .recap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  min-height: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mmDocuments .recap header,
+.mmDocuments .recapMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--quiet);
+}
+.mmDocuments .recap header {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.mmDocuments .recap header > :first-child,
+.mmDocuments .recapMeta span { margin-right: auto; }
+.mmDocuments .recap header strong {
+  color: var(--ink);
+  padding-left: 8px;
+  font-weight: 580;
+}
+.mmDocuments .recap header button,
+.mmDocuments .recapMeta button {
+  min-height: 29px;
+  flex: none;
+  padding-inline: 6px;
+}
+.mmDocuments .recap .recapClear { font-size: 12px; }
+.mmDocuments .recapBody {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  padding: 14px 16px 18px;
+}
+.mmDocuments .recapCount,
+.mmDocuments .recapMeta,
+.mmDocuments .recapGap {
+  margin: 0;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.mmDocuments .recapGap { color: var(--amber); padding: 6px 0; }
+.mmDocuments .recap section { margin-top: 14px; }
+.mmDocuments .recap section + section {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.mmDocuments .recap h3 {
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.mmDocuments .recap .text {
+  margin: 8px 0;
+  font-size: 14px;
+  padding: 0;
+}
+.mmDocuments .recap .text h1 { font-size: 18px; }
+.mmDocuments .recap .recapEntry {
+  width: calc(100% + 14px);
+  margin: 0 -7px;
+  padding: 8px 7px;
+  gap: 10px;
+  font-weight: 500;
+  justify-content: flex-start;
+  line-height: 1.35;
+}
+.mmDocuments .recapEntry small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--quiet);
+}
+.mmDocuments .recapNo {
+  flex: none;
+  align-self: flex-start;
+  font: 12px/1.5 var(--mono);
+  color: var(--quiet);
+}
+.mmDocuments .recapEntry svg { margin-left: auto; color: var(--quiet); }
+.mmDocuments .recapCompare {
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: var(--fill);
+}
+@media (max-width: 759px) {
+  .mmDocuments .recapBody { padding-block: 10px 14px; }
+  .mmDocuments .recap section { margin-top: 10px; }
+}
+.mmDocuments .recap .recapFocus {
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 17px;
+  line-height: 1.24;
+  letter-spacing: -.021em;
+  font-weight: 610;
+  margin-bottom: 6px;
+}
+.mmDocuments .recapCount { font-size: 13px; }
+@media (max-width: 759px) {
+  .mmDocuments .recap .recapFocus { font-size: 15px; }
+  .mmDocuments .recap .recapEntry { padding-block: 6px; }
+}

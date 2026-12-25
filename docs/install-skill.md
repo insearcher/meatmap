@@ -34,4 +34,4 @@ If your client caches its skill list, start a new session. Ask for `meatmap-offl
 
 To test the skill, point the agent to the installed `SKILL.md` and ask it to map the bundled `runtime/okf/examples/workshop` into a fresh output directory. You should get `index.html` with four articles and three links. The HTML works on its own. Keep `report.json` local.
 
-The installed skill includes its runtime, so it still works if you move the checkout. Copying just the source skill directory leaves out the runtime. In BB, the standalone skill runs independently of the project side panel. You don't need to install or reload a plugin.
+The installed skill includes its runtime, so it still works if you move the checkout. Copying just the source skill directory leaves out the runtime. In BB, the standalone skill runs independently of the project side panel. You don't need to install or reload a plugin. For a live map in that panel, see the [BB plugin](../integrations/bb/README.md).

@@ -39,7 +39,7 @@ export const marker = 'project.md';
 const folders = ['docs', 'views', 'events', 'editions'];
 const note = /^[^/.][^/]*\.md$/i;
 
-function visitProject(dir, take) {
+export function visitProject(dir, take) {
   take(marker);
   for (const name of folders) {
     const path = join(dir, name);

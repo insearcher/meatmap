@@ -29,6 +29,7 @@ In this single offline exercise, the map grew from 11 articles and 13 links to 1
 | Map my Markdown wiki | [Use the OKF converter](#build-a-map-from-your-wiki) |
 | See whether the work still serves the goals | [Keep the goals in view](#keep-the-goals-in-view) |
 | Connect multiple repositories | [Try the two-repository example](okf/README.md#combine-repositories) |
+| Follow a live project beside a BB thread | [Install the BB plugin](integrations/bb/README.md#install) |
 | Work with Codex, Claude Code or BB | [Install the offline skill](docs/install-skill.md) or [copy a one-time prompt](#give-an-agent-the-task) |
 | Check which revision an agent cited | [Look up an exact edition](#check-a-citation) |
 | Help improve the reader | [Try a first contribution](CONTRIBUTING.md#try-a-first-contribution) |
@@ -93,7 +94,7 @@ Agents can finish a lot of work without getting closer to what you wanted. A wik
 - Select a goal to highlight the articles that moved it. **Outside current goals** shows the rest.
 - **Turning points** lists the decisions, detours and stalls in time order. The same short marks hang under their cards.
 
-Two sets of agent instructions keep this up to date. [Edit the goals](skills/meatmap-goals/SKILL.md) applies only when you ask for a change, and it records what the goal was before. [Check the course](skills/meatmap-course/SKILL.md) compares recent work with the goals and writes a report. To use them, copy both folders from `skills/` to your agent’s skills folder. The [OKF guide](okf/README.md#keep-the-goals-in-view) describes the fields.
+Two sets of agent instructions keep this up to date. [Edit the goals](skills/meatmap-goals/SKILL.md) applies only when you ask for a change, and it records what the goal was before. [Check the course](skills/meatmap-course/SKILL.md) compares recent work with the goals and writes a report. The BB plugin includes both. For another agent, copy the two folders from `skills/` to its skills folder. The [OKF guide](okf/README.md#keep-the-goals-in-view) describes the fields.
 
 This part is new and we are still trying it on our own projects.
 
@@ -112,6 +113,10 @@ project, an offline HTML map, the check result and a repeatable command.
 Show me how to find the evidence after this conversation ends.
 Keep the work local.
 ```
+
+### Follow a project in BB
+
+The [BB plugin](integrations/bb/README.md) shows the same map in a tab beside the conversation. It follows a local Markdown project or OKF wiki, refreshes as the files change and opens the original messages behind a report. An agent connects the project once and every thread in it sees the same map. The plugin is an alpha.
 
 ### Keep it current
 
@@ -147,7 +152,7 @@ Try [switching articles on an iPhone](https://github.com/insearcher/meatmap-hist
 
 ## Test and rebuild
 
-Run `node --test tests/*.test.mjs` for the reader and CLI. See [local checks and builds](CONTRIBUTING.md#local-checks-and-builds) for converter tests and how to rebuild the template.
+Run `node --test tests/*.test.mjs` for the reader and CLI. See [local checks and builds](CONTRIBUTING.md#local-checks-and-builds) for converter and plugin tests and how to rebuild the template.
 
 ## Acknowledgements
 

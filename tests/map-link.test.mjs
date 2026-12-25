@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { articleTarget, findSection, mapFragment, parseMapLink, questionTopic, sectionLinks, shareAddress } from '../src/map-link.js';
+import { articleTarget, fileLink, findSection, mapFragment, parseMapLink, questionTopic, sectionLinks, shareAddress } from '../src/map-link.js';
 import { sourceLink } from '../src/links.js';
 
 test('article links preserve a highlighted question and support existing short addresses', () => {
@@ -37,6 +37,15 @@ test('text can open an available article and nothing else', () => {
     'javascript:alert(1)', 'file:///docs/try.md', 'https://example.org/#article/try/', '#article/try/?next=evil'])
     assert.equal(articleTarget(href, available), null, href);
   assert.equal(sourceLink(mapFragment('article', 'try')), null);
+});
+
+test('text can open a listed file or folder and nothing else', () => {
+  const files = { 'notes/June prices.csv': 'a', 'data/one.txt': 'b', 'database.txt': 'c' };
+  assert.deepEqual(fileLink('#file/notes/June%20prices.csv', files), { path: 'notes/June prices.csv', edition: 'a' });
+  assert.deepEqual(fileLink('#file/data/', files), { path: 'data/', inside: ['data/one.txt'] });
+  for (const href of ['#file/data', '#file/gone.txt', '#file/', '#file/%', '#file/constructor', '#file/../notes/',
+    'notes/June prices.csv', '', undefined]) assert.equal(fileLink(href, files), null, href);
+  assert.equal(fileLink('#file/data/one.txt', undefined), null);
 });
 
 test('an anchor written for another tool finds the same heading', () => {

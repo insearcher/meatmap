@@ -18,6 +18,9 @@ function shipped(directory) {
   return names;
 }
 
+// The plugin folder can also hold installed packages and a local build.
+const pluginFolders = ['assets', 'okf', 'skills', 'tests'].map(name => 'integrations/bb/' + name);
+
 function unexpected(text) {
   const decoded = text.replace(/\\u(?:\{([a-f\d]{1,6})\}|([a-f\d]{4}))|&#(?:x([a-f\d]+)|(\d+));/gi,
     (match, a, b, c, d) => {
@@ -28,9 +31,10 @@ function unexpected(text) {
 }
 
 test('shipped labels, instructions, examples and viewer use English', () => {
-  const dirs = ['src', 'core', 'adapters', 'cli', 'docs', 'example', 'examples', 'brand', 'scripts', 'skills', 'tests', 'okf', 'licenses', '.github'];
+  const dirs = ['src', 'core', 'adapters', 'cli', 'docs', 'example', 'examples', 'brand', 'scripts', 'skills', 'tests', 'okf', 'licenses', '.github', ...pluginFolders];
   const files = ['viewer.html', 'README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.txt',
-    'package.json', 'bun.lock', 'map.mjs', 'build.mjs', ...dirs.flatMap(shipped)];
+    'package.json', 'bun.lock', 'map.mjs', 'build.mjs', ...dirs.flatMap(shipped),
+    ...readdirSync(join(root, 'integrations/bb'), { withFileTypes: true }).filter(f => f.isFile()).map(f => 'integrations/bb/' + f.name)];
   assert.deepEqual(files.filter(f => unexpected(f + '\n' + readFileSync(join(root, f), 'utf8'))), []);
   const page = readFileSync(join(root, 'viewer.html'), 'utf8');
   assert.match(page, /<html lang="en">/);
