@@ -15,7 +15,7 @@ const runtime = [
   'adapters/document-view.mjs', 'adapters/project-files.mjs', 'cli/html.mjs', 'cli/citations.mjs',
   'src/orientation.js',
   'core/card-data.mjs', 'core/direction.mjs', 'core/document-data.mjs', 'core/documents.mjs',
-  'core/fields.mjs', 'core/materials.mjs', 'core/model.mjs', 'core/overview.mjs',
+  'core/fields.mjs', 'core/goals.mjs', 'core/materials.mjs', 'core/model.mjs', 'core/overview.mjs',
   'core/projection.mjs', 'core/reading-paths.mjs',
   'okf/build.py', 'okf/sources.py', 'okf/projection.py', 'okf/check-layout.mjs',
   'okf/README.md', 'docs/agent-guide.md', 'docs/install-skill.md',

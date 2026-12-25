@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { check, fields, id, record, text, unique } from './fields.mjs';
 import { projectView, topological } from './projection.mjs';
 import { validMaterials } from './materials.mjs';
+import { projectGoals } from './goals.mjs';
 import { readingPaths } from './reading-paths.mjs';
 export { project, projectView } from './projection.mjs';
 
@@ -257,7 +258,7 @@ export function assess(docs, archive = []) {
 }
 
 function readView(key, md, by, sorted) {
-  const { h, title, note } = unpack(md, ['id', 'order', 'initial', 'labels', 'groups', 'startFolded', 'paths']);
+  const { h, title, note } = unpack(md, ['id', 'order', 'initial', 'labels', 'groups', 'startFolded', 'paths', 'goals']);
   const { groups = [], labels = {} } = h;
   check(id(key) && h.id === key, 'View ID mismatch');
   check(Array.isArray(groups) && record(labels), 'Invalid view');
@@ -320,6 +321,10 @@ function readView(key, md, by, sorted) {
   if (h.paths !== undefined) {
     check(key === 'main', 'Reading paths require views/main.md');
     view.paths = readingPaths(h.paths, (member) => by.get(member)?.id);
+  }
+  if (h.goals !== undefined) {
+    check(key === 'main', 'Goals require views/main.md');
+    view.goals = projectGoals(h.goals, (member) => by.get(member)?.id, view.paths);
   }
   if (h.startFolded) view.startFolded = true;
   if (note) view.lead = note;

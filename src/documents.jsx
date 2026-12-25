@@ -1,4 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { goalPaths, marksPath } from '../core/goals.mjs';
+import { GoalBox, PathSteps } from './goals.jsx';
 import { useRails, ArticleToggle, Rail } from './rails.jsx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { marked } from 'marked';
@@ -246,6 +247,7 @@ export function DocumentReader({ model, shareLinks = false }) {
   const [route, navigate] = useState(null);
   const [pathHistory, setPathHistory] = useState([]);
   const pathPicker = useRef(null);
+  const [goalsOpen, setGoalsOpen] = useState(false);
   const readCamera = useRef(null);
   const [past, setPast] = useState(null);
   const step = past && past <= map.steps.length ? past : map.steps.length;
@@ -293,16 +295,21 @@ export function DocumentReader({ model, shareLinks = false }) {
   const places = useMemo(() => new Map(), [slice]);
   // The highlight is independent of the outline and camera. Keep only IDs,
   // and resolve labels and membership against the current filtered slice.
-  const readingPath = slice.paths.find(p => p.id === pathHistory.at(-1));
+  // Goals describe the present, so an earlier stage leaves them out.
+  const goals = step === map.steps.length ? map.goals : undefined;
+  const paths = useMemo(() => [...slice.paths, ...goalPaths(goals)], [slice.paths, goals]);
+  const readingPath = paths.find(p => p.id === pathHistory.at(-1));
+  const goal = slice.paths.includes(readingPath) ? undefined : readingPath;
+  const question = goal ? undefined : readingPath;
   useLayoutEffect(() => {
     // Drop removed questions on a live update, including old Back targets.
     setPathHistory(ids => {
       if (!ids.length) return ids;
-      const available = new Set(slice.paths.map(p => p.id));
+      const available = new Set(paths.map(p => p.id));
       if (!available.has(ids.at(-1))) return [];
       return ids.every(id => available.has(id)) ? ids : ids.filter(id => available.has(id));
     });
-  }, [slice.paths]);
+  }, [paths]);
   const navigation = useMemo(() => {
     const target = route && outlineTarget(tree, route.key);
     if (!target) return null;
@@ -578,9 +585,24 @@ export function DocumentReader({ model, shareLinks = false }) {
     resetView(k, semantic);
     home();
   }
+  const togglePath = (id) => setPathHistory(ids => ids.at(-1) === id ? [] : [...ids.slice(-39), id]);
   function readPath(id) {
-    setPathHistory(ids => ids.at(-1) === id ? [] : [...ids.slice(-39), id]);
+    togglePath(id);
     close(true);
+  }
+  function pickGoal(id) {
+    togglePath(id);
+    // The marks open as a list. Keep it in sight until the reader picks one.
+    if (phone && id !== marksPath) setGoalsOpen(false);
+  }
+  // Open the article inside its topic, so the map around it stays readable.
+  function readGoal(id) {
+    setGoalsOpen(false);
+    setIncoming({ hash: mapFragment('article', id), step: true });
+  }
+  function showMark(id) {
+    if (phone) setGoalsOpen(false);
+    setIncoming({ hash: mapFragment('article', id, marksPath), step: true });
   }
   function leavePath(clear) {
     setPathHistory(ids => clear ? [] : ids.slice(0, -1));
@@ -624,7 +646,7 @@ export function DocumentReader({ model, shareLinks = false }) {
     if (!latest) { setPast(null); return; }
     setIncoming(null);
     const target = parseMapLink(incoming.hash);
-    const path = target?.question && slice.paths.find(p => p.id === target.question);
+    const path = target?.question && paths.find(p => p.id === target.question);
     function unavailable() {
       changeSheet('closed');
       setPanel('unavailable');
@@ -789,38 +811,34 @@ export function DocumentReader({ model, shareLinks = false }) {
           <ArticleToggle open={articleOpen} onClick={() => toggle('right', !articleOpen)} />
         </header>
         {!!slice.paths.length && (
-          <nav className="questionBar" aria-label="Reading path" data-path-active={readingPath?.id}>
+          <nav className="questionBar" aria-label="Reading path" data-path-active={question?.id}>
             <button type="button" className="questionPicker" ref={pathPicker} aria-haspopup="dialog"
-              aria-expanded={panel === 'paths'} title={readingPath?.title || names.paths}
+              aria-expanded={panel === 'paths'} title={question?.title || names.paths}
               onClick={event => {
                 dialogTrigger.current = event.currentTarget;
                 page('paths');
               }}>
               <Icon name="list" />
-              <span>{readingPath?.title || names.paths}</span>
+              <span>{question?.title || names.paths}</span>
             </button>
-            {pos >= 0 && <div className="stepNav" role="group" aria-label="Reading order">
-              <button type="button" aria-label="Previous article" disabled={!pos} onClick={() => goStep(-1)}><ChevronLeft size={17} /></button>
-              <span>{pos + 1} / {readingPath.members.length}</span>
-              <button type="button" aria-label="Next article" disabled={pos + 1 >= readingPath.members.length} onClick={() => goStep(1)}><ChevronRight size={17} /></button>
-            </div>}
+            {question && pos >= 0 && <PathSteps path={question} pos={pos} goStep={goStep} />}
             <span className="questionStatus" role="status" aria-atomic="true">
-              {readingPath && (
+              {question && (
                 <>
-                  <span className="questionAnnounce">{readingPath.title}. </span>
-                  {highlight.endpoints.size} of {readingPath.members.length} here
+                  <span className="questionAnnounce">{question.title}. </span>
+                  {highlight.endpoints.size} of {question.members.length} here
                   <span className="questionAnnounce">
-                    {readingPath.members.includes(n.id) ? '. Selected article included.' : '. Selected article outside this question.'}
+                    {question.members.includes(n.id) ? '. Selected article included.' : '. Selected article outside this question.'}
                   </span>
                 </>
               )}
             </span>
-            {readingPath && pathHistory.length > 1 && (
+            {question && pathHistory.length > 1 && (
               <button type="button" aria-label="Back from path" title="Previous question" onClick={() => leavePath(false)}>
                 <Icon name="back" />
               </button>
             )}
-            {readingPath && (
+            {question && (
               <button type="button" data-path-clear="" aria-label="Clear highlight" onClick={() => leavePath(true)}>
                 <Icon name="close" /> Clear
               </button>
@@ -845,6 +863,7 @@ export function DocumentReader({ model, shareLinks = false }) {
               navigation={navigation}
               linked={linked}
               highlight={highlight?.marked.size ? highlight : null}
+              marks={goals?.marks}
               readCamera={readCamera}
               view={view}
               inspect={(wire, trigger) => {
@@ -858,6 +877,11 @@ export function DocumentReader({ model, shareLinks = false }) {
               onCounter={openCounter}
               zoomTopic={autoZoom ? zoomTopic : null}
             />
+            {goals && (
+              <GoalBox goals={goals} active={goal} pos={goal ? pos : -1} goStep={goStep} open={goalsOpen}
+                setOpen={setGoalsOpen} pick={pickGoal} clear={() => setPathHistory([])} read={readGoal}
+                reading={n.id} show={showMark} />
+            )}
             {foldError && (
               <button className="checkNote" onClick={() => switchView(0)}>
                 This combination cannot preserve the links. Open the full map <Icon name="right" />
@@ -915,7 +939,7 @@ export function DocumentReader({ model, shareLinks = false }) {
                 <p role="status">This destination is missing from the current map. Open the contents to find another topic.</p>
               )}
               {panel === 'menu' && shareLinks && latest && next('share', 'share')}
-              {panel === 'share' && <Share doc={n} tree={tree} path={readingPath} outline={outline} open={openLink} />}
+              {panel === 'share' && <Share doc={n} tree={tree} path={readingPath} goal={!!goal} outline={outline} open={openLink} />}
               {panel === 'connection' && connection?.view === view && (
                 <Connection wire={connection.wire} graph={slice.graph} by={by} view={view} />
               )}

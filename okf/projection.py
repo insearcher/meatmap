@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import collections
+from datetime import date, datetime, timezone
 import graphlib
 import json
 import posixpath as posix
@@ -27,6 +28,9 @@ class Header(yaml.SafeLoader):
 ROLES = ('goal', 'question', 'report', 'topic', 'synthesis', 'task', 'decision', 'idea')
 STATES = ('active', 'pause', 'cancel', 'done', 'me', 'them', 'idea')
 RELATIONS = ('input', 'answers', 'follows', 'reviews', 'supports', 'opposes', 'disputes')
+GOAL_STATES = ('active', 'pause', 'done', 'me', 'them')
+MARKS = ('turn', 'decision', 'stuck')
+EVENTS = ('question', 'report', 'task', 'decision', 'idea')
 KINDS = ('meeting', 'transcript', 'document', 'commit', 'link')
 
 
@@ -375,6 +379,129 @@ def attach_references(items, refs, warnings):
         need(not card or matched, 'Wiki card has no matching index link: '+a.id)
 
 
+def moment(value, end=False):
+    """Read an ISO date or time. YAML may already have turned it into an object."""
+    if isinstance(value, str):
+        need(re.fullmatch(r'\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d))?', value), 'expected an ISO date or time')
+        try:
+            value = datetime.fromisoformat(value.replace('Z','+00:00')) if 'T' in value else date.fromisoformat(value)
+        except ValueError:
+            raise Error('expected an ISO date or time') from None
+    if isinstance(value, datetime):
+        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    need(isinstance(value, date), 'expected an ISO date or time')
+    return datetime(value.year,value.month,value.day,*((23,59,59) if end else (0,0,0)),tzinfo=timezone.utc)
+
+
+def written(page):
+    """When the page says it was written. This field belongs to OKF, so a gap is not an error."""
+    record = page.meta.get('generated')
+    try:
+        return moment(record.get('at')) if isinstance(record, dict) else None
+    except Error:
+        return None
+
+
+def dated(page):
+    """Order marks by the time a page records, or by the date in its file name."""
+    named = re.match(r'\d{4}-\d\d-\d\d(?=-|\.)', posix.basename(page.path))
+    try:
+        return written(page) or (moment(named[0]) if named else None)
+    except Error:
+        return None
+
+
+def goals(items, warnings):
+    """Join the goals on the owner's page with the course checks recorded after them.
+
+    Only checks place articles, so nobody rewrites a finished page to link it to a goal.
+    """
+    homes = [p for p in items.values() if 'x-goals' in p.meta]
+    checks = [p for p in items.values() if 'x-course' in p.meta]
+    if len(homes) != 1:
+        if homes or checks:
+            warnings.add('goals need one page with x-goals, found '+str(len(homes)))
+        return None
+    home = homes[0]
+    located = {q.path:q for q in items.values() if q.src is home.src}
+
+    def find(target):
+        target = line(target)
+        path = posix.normpath(posix.join(home.src.root, target if target.endswith('.md') else target+'.md'))
+        need(path in located, 'missing page in goals or course check: '+target)
+        return located[path]
+
+    def several(value, what):
+        need(isinstance(value, list), 'expected a list of '+what)
+        return value
+
+    spec = home.meta['x-goals']
+    fields(spec, 'title current', 'x-goals')
+    current = {}
+    for entry in several(spec.get('current'), 'current goals'):
+        fields(entry, 'id label title done from', 'x-goals')
+        key = line(entry.get('id'))
+        need(ID.fullmatch(key) and key not in current, 'invalid or duplicate goal: '+key)
+        find(entry.get('from'))
+        current[key] = dict(id=key, **{k:line(entry.get(k)) for k in ('label','title','done')}, state='active', members=[])
+
+    # A later check may move an article. Its first mention still sets the reading order.
+    for page in checks:
+        fields(page.meta['x-course'], 'through goals outside marks', 'x-course')
+    placed, noted, latest = {}, {}, None
+    for page in sorted((p for p in checks if p.src is home.src),
+                       key=lambda p:(moment(p.meta['x-course'].get('through'), True), p.path)):
+        record = page.meta['x-course']
+        marks, results = {}, {}
+        for entry in several(record.get('goals'), 'checked goals'):
+            fields(entry, 'id state now pages', 'x-course')
+            key = line(entry.get('id'))
+            need(key not in results, 'goal checked twice on '+page.id+': '+key)
+            need(entry.get('state') in GOAL_STATES, 'unknown goal state on '+page.id)
+            results[key] = dict(state=entry['state'], now=line(entry.get('now')))
+            for target in several(entry.get('pages', []), 'goal pages'):
+                marks.setdefault(find(target).id, []).append(key)
+        for target in several(record.get('outside', []), 'pages outside goals'):
+            key = find(target).id
+            need(key not in marks, 'page serves a goal and none on '+page.id+': '+key)
+            marks[key] = []
+        placed.update(marks)
+        latest = page, results, moment(record['through'], True)
+        told = {}
+        for entry in several(record.get('marks', []), 'marks'):
+            fields(entry, 'page kind text', 'x-course')
+            target = find(entry.get('page'))
+            need(target.id not in told, 'page marked twice on '+page.id+': '+target.id)
+            need(entry.get('kind') in MARKS, 'unknown kind of mark on '+page.id)
+            told[target.id] = dated(target) or latest[2], entry['kind'], line(entry.get('text'))
+        noted.update(told)
+
+    outside = []
+    for key, served in placed.items():
+        for goal in dict.fromkeys(served):
+            if goal in current:
+                current[goal]['members'].append(key)
+        if not served:
+            outside.append(key)
+    result = dict(page=home.id, title=line(spec.get('title')), current=list(current.values()), outside=outside)
+    if noted:
+        result['marks'] = [dict(page=key, kind=kind, text=text, day=when.date().isoformat())
+                           for key, (when, kind, text) in sorted(noted.items(), key=lambda item:(item[1][0], item[0]))]
+    if latest:
+        page, results, through = latest
+        for key, found in results.items():
+            if key in current:
+                current[key].update(found)
+            else:
+                warnings.add('the latest course check covers a goal that is no longer current: '+key)
+        for key in current.keys()-results.keys():
+            warnings.add('goal not checked yet: '+key)
+        since = sum(q.src is home.src and q.role in EVENTS and 'x-course' not in q.meta
+                    and (written(q) or through) > through for q in items.values())
+        result['check'] = dict(page=page.id, day=through.date().isoformat(), since=since)
+    return result
+
+
 def linearize(items):
     children = collections.defaultdict(list)
     for k, page in items.items():
@@ -468,6 +595,7 @@ def project(spec, sources, folder):
     pack(folder/'project.md', {'schema':'meatmap/1','id':spec.get('id','okf')},'# '+title)
     for key in order:
         items[key].write(folder)
+    course=goals(items,warnings)
     views=spec.get('views',{'main':{}})
     need('main' in views, 'missing main view')
     for key,view in views.items():
@@ -482,6 +610,8 @@ def project(spec, sources, folder):
         header=dict(id=key,initial=start,order=visible,groups=groups)
         if 'paths' in view:
             header['paths']=view['paths']
+        if key=='main' and course:
+            header['goals']=course
         pack(folder/'views'/(key+'.md'),header,'# '+line(view.get('title') or (title if key=='main' else items[start].short)))
     return {'documents':len(items), 'links':sum(len(p.links) for p in items.values()),
             'materials':sum(len(p.materials) for p in items.values()),

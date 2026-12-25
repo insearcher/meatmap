@@ -84,6 +84,49 @@ x-materials:
 
 A page gets no section link if some of its evidence comes from the same section. The index still sets its place in the reading order. A parent set in the descriptor always keeps its link. The build stops on a missing target, an unknown role or state, and a cycle. A descriptor overrides the state, origin and text kind on the page.
 
+### Keep the goals in view
+
+A target button in the corner of the map opens the owner's goals. Select one to highlight the articles that moved it and step through them. **Turning points** lists the marks in time order, and the same marks hang under their cards. Two optional fields hold the data.
+
+`x-goals` belongs on one page, usually of type `goal`. Change it only when the owner asks. The [goal instructions](../skills/meatmap-goals/SKILL.md) tell an agent how to do that and keep the earlier wording.
+
+```yaml
+x-goals:
+  title: Anyone can print a spare part at home
+  current:
+    - id: speed
+      label: Faster print
+      title: A part prints in under an hour
+      done: Ten parts in a row print in under an hour
+      from: events/2026-03-01-goals
+```
+
+`x-course` belongs on a report that checks the work against these goals. It places pages and records what happened, so nobody has to edit a finished page.
+
+```yaml
+x-course:
+  through: 2026-03-05T08:00:00Z
+  goals:
+    - id: speed
+      state: active
+      now: Two parts printed, the nozzle still clogs
+      pages: [events/2026-03-02-nozzle, events/2026-03-04-trial]
+  outside: [events/2026-03-03-poster]
+  marks:
+    - {page: events/2026-03-02-nozzle, kind: stuck, text: Nozzle clogged three times}
+    - {page: events/2026-03-03-poster, kind: turn, text: Drew a poster instead of printing}
+```
+
+- Declare up to five current goals. Keep `label` within 24 characters and the other texts within 200. `from` names the page that records the owner's decision.
+- Paths start at the wiki root, with or without `.md`. The build stops on a missing page, an unknown state or a page listed both under a goal and `outside`.
+- A goal shows its state and `now` from the latest check by `through`. Choose `active`, `pause`, `done`, `me` or `them`. Until a check covers a goal, the window says that it is not checked yet.
+- Pages add up over all checks. If a later check places the same page elsewhere, the later one wins.
+- A mark is a `decision`, a `turn` or `stuck`, with up to 60 characters. Marks follow the time in `generated.at`, or the date in the file name. A later check that marks the same page replaces its mark. A folded topic shows its latest mark and counts the others.
+- The window counts events that say they were written after `through`. It reads `generated.at` and ignores pages without it.
+- If several pages declare `x-goals`, the map shows none of them and the report warns.
+
+The [course check instructions](../skills/meatmap-course/SKILL.md) tell an agent how to place pages and what to look for.
+
 ### Check for a stale export
 
 Run this [local example](examples/review.json) from the product root. It has four articles and five links.

@@ -13,6 +13,7 @@ export function documentStory(dir) {
     title: model.title,
     initial: main.initial || nodes[0].id,
     ...(main.paths && { paths: main.paths }),
+    ...(main.goals && { goals: main.goals }),
     ...(main.startFolded && { startFolded: true }),
     label: 'Current project',
     sha: null,

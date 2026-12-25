@@ -420,6 +420,93 @@ x-editor:'''))
     passed.append('more-than-ten-groups')
     (base/'wiki/events/other-05.md').unlink()
     denied('group-of-one','at least two pages: subject-05',config,target=site)
+    passed += check_goals(tmp, publish, denied)
+    return passed
+
+
+def check_goals(tmp, publish, denied):
+    """The owner's page names the goals. Checks place pages without editing them."""
+    base, site, passed = tmp/'goals', tmp/'goals-site', []
+    (base/'events').mkdir(parents=True)
+    (base/'index.md').write_text('---\nokf_version: "0.3"\n---\n# Shop\n\n* [Goals](goals.md)\n')
+    home = '''---
+type: goal
+x-goals:
+  title: Anyone can print a spare part
+  current:
+    - {id: speed, label: Faster print, title: A part prints in an hour, done: Ten parts in a row, from: events/choice}
+    - {id: price, label: Lower cost, title: A part costs less, done: Under two dollars, from: events/choice}
+---
+# Goals
+'''
+    (base/'goals.md').write_text(home)
+    def event(name, day, kind='report'):
+        (base/'events'/(name+'.md')).write_text(
+            '---\ntype: %s\ngenerated: {by: shop, at: %s}\n---\n# %s\n' % (kind, day, name))
+    for name, day in (('choice','2026-03-01T09:00:00Z'),('nozzle','2026-03-02T09:00:00Z'),('poster','2026-03-02T10:00:00Z')):
+        event(name, day)
+    before = tree(base)
+    def check(name, through, body):
+        (base/'events'/(name+'.md')).write_text(
+            '---\ntype: report\ngenerated: {by: shop, at: 2026-03-09T09:00:00Z}\nx-course:\n  through: %s\n%s---\n# %s\n' % (through, body, name))
+    publish(base, target=site)
+    goals = frame(site)['goals']
+    assert [(g['id'],g['state'],g['members']) for g in goals['current']]==[('speed','active',[]),('price','active',[])]
+    assert 'check' not in goals and 'now' not in goals['current'][0]
+    passed.append('goals-before-the-first-check')
+    first = '''  goals:
+    - {id: speed, state: active, now: The nozzle works, pages: [events/nozzle, events/poster.md]}
+    - {id: price, state: me, now: Choose a supplier}
+  marks: [{page: events/nozzle, kind: stuck, text: Clogged}, {page: events/poster, kind: stuck, text: Ink ran out}]
+'''
+    check('check-one','2026-03-02',first)
+    event('later','2026-03-03T00:00:01+00:00')
+    event('note','2026-03-04T09:00:00Z','topic')
+    publish(base, target=site)
+    goals = frame(site)['goals']
+    assert goals['current'][0]['members']==['events-nozzle','events-poster'] and goals['outside']==[]
+    assert goals['check']==dict(page='events-check-one',day='2026-03-02',since=1), goals['check']
+    assert all(tree(base)[k]==v for k,v in before.items())
+    passed.append('check-places-pages-and-counts-newer-events')
+    # The latest check wins, wherever its file sorts.
+    second = '''  goals:
+    - {id: speed, state: done, now: Ten parts printed, pages: [events/later]}
+    - {id: gone, state: pause, now: Dropped}
+  outside: [events/poster]
+  marks:
+    - {page: events/later, kind: decision, text: Ten parts it is}
+    - {page: events/nozzle, kind: turn, text: Changed the nozzle}
+'''
+    check('a-check-two','2026-03-05T08:00:00Z',second)
+    publish(base, target=site)
+    goals = frame(site)['goals']
+    assert [(g['state'],g.get('now'),g['members']) for g in goals['current']]==[
+        ('done','Ten parts printed',['events-nozzle','events-later']),('active',None,[])]
+    assert goals['outside']==['events-poster'] and goals['check']['since']==0
+    assert goals['marks']==[
+        dict(page='events-nozzle',kind='turn',text='Changed the nozzle',day='2026-03-02'),
+        dict(page='events-poster',kind='stuck',text='Ink ran out',day='2026-03-02'),
+        dict(page='events-later',kind='decision',text='Ten parts it is',day='2026-03-03')], goals['marks']
+    assert s.load(site/'report.json')['warnings']==[
+        'goal not checked yet: price','the latest course check covers a goal that is no longer current: gone']
+    passed.append('later-check-moves-a-page')
+    for name, body, reason in (
+        ('missing-goal-page', second.replace('events/later','events/none'), 'missing page in goals'),
+        ('page-inside-and-outside', second.replace('[events/poster]','[events/later]'), 'serves a goal and none'),
+        ('unknown-goal-state', second.replace('done','soon'), 'unknown goal state'),
+        ('unknown-kind-of-mark', second.replace('kind: turn','kind: win'), 'unknown kind of mark'),
+        ('page-marked-twice', second.replace('events/nozzle','events/later'), 'marked twice'),
+        ('goal-without-result', second.replace('Ten parts printed','" "'), 'nonempty line')):
+        check('a-check-two','2026-03-05T08:00:00Z',body)
+        denied(name, reason, base, target=site)
+    check('a-check-two','spring',second)
+    denied('invalid-check-date','ISO date',base,target=site)
+    check('a-check-two','2026-03-05T08:00:00Z',second)
+    (base/'events/choice.md').write_text(home.replace('# Goals','# Choice'))
+    publish(base, target=site)
+    assert 'goals' not in frame(site)
+    assert 'goals need one page with x-goals, found 2' in s.load(site/'report.json')['warnings']
+    passed.append('competing-goal-pages-show-nothing')
     return passed
 
 

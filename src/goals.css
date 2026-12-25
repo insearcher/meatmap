@@ -1,0 +1,72 @@
+/* Goals sit above the graph in the same box as the zoom controls. */
+.mmDocuments .goalBox {
+  position:absolute;top:8px;right:10px;z-index:4;max-height:calc(100% - 20px);width:min(316px,calc(100% - 20px));
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;
+}
+.mmDocuments .goalBox > * {pointer-events:auto;}
+.mmDocuments .goalHead {display:flex;flex:none;gap:6px;max-width:100%;pointer-events:none;}
+.mmDocuments .floatTools {
+  display:flex;align-items:center;gap:2px;padding:2px;min-width:0;pointer-events:auto;
+  border:1px solid var(--line);border-radius:9px;box-shadow:0 1px 2px #0000000a;
+  background:color-mix(in srgb,var(--bg) 96%,transparent);
+}
+.mmDocuments .floatTools button {height:var(--control-height);min-width:var(--control-height);color:var(--sub);}
+.mmDocuments .goalToggle svg {width:var(--control-icon);height:var(--control-icon);}
+.mmDocuments .goalToggle[aria-expanded=true] {background:var(--pressed);color:var(--ink);}
+.mmDocuments .goalBox:has(.goalNow) .goalToggle {color:var(--trail);}
+.mmDocuments .goalName {padding:0 2px 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--trail);font-weight:600;font-size:var(--row-text,13px);}
+.mmDocuments .goalNow .stepNav {display:flex;align-items:center;flex:none;color:var(--ink);font:500 12px var(--typestyle);font-variant-numeric:tabular-nums;}
+.mmDocuments .goalNow button:disabled {opacity:.34;}
+.mmDocuments .goalPop {
+  width:100%;min-height:0;overflow:auto;padding:4px;scrollbar-width:thin;overscroll-behavior:contain;
+  border:1px solid var(--line);border-radius:10px;background:var(--popover,var(--fill));
+  box-shadow:0 2px 6px #00000010,0 8px 25px #0000000a;
+}
+.mmDocuments .goalPanel button {align-items:flex-start;}
+.mmDocuments .goalPanel button > svg {margin-top:2px;width:15px;height:15px;stroke-width:1.85;}
+.mmDocuments .goalPanel .goalLine {line-height:1.42;color:var(--sub);}
+.mmDocuments .goalPanel button.goalLine[aria-pressed] {font-weight:450;}
+.mmDocuments .goalPanel button[aria-pressed=true] {color:var(--sub);background:color-mix(in srgb,var(--trail) 9%,transparent);box-shadow:inset 2px 0 var(--trail);}
+.mmDocuments .goalPanel small {font:inherit;font-size:12px;font-weight:450;font-variant-numeric:tabular-nums;}
+.mmDocuments .goalPanel .goalLine > .goalMark {color:var(--stamp,var(--quiet));stroke-width:1.95;}
+.mmDocuments .goalPanel .goalLine strong {display:block;font-weight:600;color:var(--ink);}
+.mmDocuments .goalPanel em {display:block;font-style:normal;font-size:12px;color:var(--quiet);}
+.mmDocuments .goalPanel [aria-disabled=true] {cursor:default;}
+.mmDocuments .goalPanel [data-goal-page] {border-bottom:1px solid var(--line);border-radius:0;margin-bottom:4px;padding-bottom:9px;}
+@media (width >= 620px) {
+  .mmDocuments[data-dock] .outlineLayout > .outlineCanvas {position:relative;}
+}
+@media (width < 620px) {
+  .mmDocuments .graphArea[data-side] .goalBox {display:none;}
+  .mmDocuments .goalBox {top:6px;right:6px;width:min(316px,calc(100% - 12px));}
+}
+/* The zoom controls share the top edge on a phone, so the active goal drops a row. */
+.mmDocuments[data-phone] .goalHead {flex-direction:column-reverse;align-items:flex-end;}
+.mmDocuments[data-phone] .goalBox[data-open] .goalNow {display:none;}
+.goalLine[data-tone=active] {--stamp:light-dark(#00753a,#57e99d);}
+.goalLine[data-tone=waiting] {--stamp:light-dark(#004cff,#78b1ff);}
+.goalLine[data-tone=pause] {--stamp:light-dark(#ce2b26,#ff827c);}
+/* Marks from the course checks. Each hangs from the lower edge of its card. */
+[data-mark] {--mark:light-dark(#4b5563,#c5c6ca);--markFill:light-dark(#eef0f3,#34363a);}
+[data-mark=turn] {--mark:light-dark(#914000,#ffcf80);--markFill:light-dark(#ffebb9,#533816);}
+[data-mark=stuck] {--mark:light-dark(#ab1717,#ffaba5);--markFill:light-dark(#ffe2dd,#5d2628);}
+/* An arrow that leaves a topic passes behind the mark, like the arrows between cards. */
+.mmDocuments .react-flow__viewport-portal {z-index:-1;}
+.mmDocuments .cardMark {
+  position:absolute;z-index:1;top:calc(100% - 5px);left:10px;max-width:calc(100% - 20px);box-sizing:border-box;
+  display:flex;align-items:flex-start;gap:6px;padding:4px 9px 5px 7px;border-radius:9px;pointer-events:none;
+  color:var(--mark);background:var(--markFill);border:1px solid color-mix(in srgb,var(--mark) 24%,transparent);
+  font:560 14px/1.2 var(--typestyle);letter-spacing:-.012em;
+}
+.mmDocuments .cardMark svg {flex:none;width:15px;height:15px;margin-top:1px;stroke-width:2;}
+.mmDocuments .cardMark span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;}
+.mmDocuments .cardMark[data-lines="1"] {padding-block:2px 3px;}
+.mmDocuments .cardMark[data-lines="1"] span {-webkit-line-clamp:1;overflow-wrap:normal;word-break:break-all;}
+.mmDocuments .cardMark small {flex:none;font:inherit;opacity:.8;}
+.mmDocuments .bundle > .cardMark {max-width:calc(100% - 34px);}
+.mmDocuments .mini > .cardMark svg {width:26px;height:26px;}
+.mmDocuments .markList {list-style:none;margin:0 0 4px;padding:2px 0 2px 25px;}
+.mmDocuments .markList em {padding:5px 8px 1px;}
+.mmDocuments .markList button {width:100%;height:auto;min-height:0;padding:5px 8px;gap:8px;text-align:left;line-height:1.35;color:var(--ink);}
+.mmDocuments .markList button > svg {color:var(--mark);}
+.mmDocuments .markList button[aria-current] {background:var(--pressed);}

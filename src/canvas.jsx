@@ -9,6 +9,8 @@ import { fitLevel } from './map-outline.js';
 import { projectBoundary, savedViewport } from './group-view.js';
 import { visibleWires } from './visible-wires.js';
 import { anchoredViewport, changedTopics, leavingCards, projectViewport, zoomDirection, zoomHit, zoomPoint } from './topic-zoom.js';
+import { CardMark } from './goals.jsx';
+import { cardMark } from '../core/goals.mjs';
 import { roles, states, label, no, provenance, review } from './document-labels.js';
 import { Icon } from './document-icon.jsx';
 
@@ -67,6 +69,7 @@ function Topic({ data, leaving = false }) {
       )}
       {!mini && <CardFooter counts={counts} labels={data.labels} bundle={bundle}
         onOpen={!leaving && ((key, trigger) => data.onCounter(n.id, key, trigger))} />}
+      {data.mark && <CardMark mark={data.mark} mini={mini} vertical={data.vertical} />}
       {data.pathCount > 0 && bundle && <span className="memberAmount">{data.pathCount}</span>}
       {!leaving && <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} isConnectable={false} />}
     </div>
@@ -117,7 +120,7 @@ function Boundary({ ports, vertical }) {
   );
 }
 
-export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, linked = false, phone = false, desktop = false }) {
+export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, inspect, navigation, readCamera, listOpen, presentation, onCounter, highlight, marks, linked = false, phone = false, desktop = false }) {
   const compact = !!presentation && !!slice.paths.length && !!view.boundary && !view.groups.size && view.ns.length > 5;
 
   const vertical = useVertical();
@@ -190,6 +193,7 @@ export function Canvas({ sheet, view, slice, by, selected, jump, zoomTopic, insp
           goal: id === view.goal,
           path: highlight ? (highlight.marked.has(id) || (id === view.goal) ? 'lit' : 'context') : undefined,
           pathCount: highlight?.marked.get(id),
+          mark: cardMark(marks, [id, ...(view.groups.get(id) || [])]),
           chosen: id === selected,
           related: near.has(id),
           warning,

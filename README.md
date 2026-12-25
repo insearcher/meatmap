@@ -27,6 +27,7 @@ In this single offline exercise, the map grew from 11 articles and 13 links to 1
 | Pick up a project after a break | [Try the handover exercise](https://github.com/insearcher/meatmap-history/blob/main/wiki/try.md) |
 | Try the reader offline | [Open the ferry example](#open-the-example) |
 | Map my Markdown wiki | [Use the OKF converter](#build-a-map-from-your-wiki) |
+| See whether the work still serves the goals | [Keep the goals in view](#keep-the-goals-in-view) |
 | Connect multiple repositories | [Try the two-repository example](okf/README.md#combine-repositories) |
 | Work with Codex, Claude Code or BB | [Install the offline skill](docs/install-skill.md) or [copy a one-time prompt](#give-an-agent-the-task) |
 | Check which revision an agent cited | [Look up an exact edition](#check-a-citation) |
@@ -84,6 +85,17 @@ python3 -IB okf/build.py okf/examples/workshop --map ./map.mjs -o demo
 Open `demo/index.html`. You should see four cards and three links. For your own wiki, replace `okf/examples/workshop` with its folder and use a new output directory outside the input. Check warnings in `report.json` and keep that report local. The [OKF guide](okf/README.md) explains which files enter the export and how to combine repositories.
 
 The optional [Pages workflow](okf/examples/pages.yml.example) builds the workshop demo. Review the inputs, credentials and destination before enabling it.
+
+### Keep the goals in view
+
+Agents can finish a lot of work without getting closer to what you wanted. A wiki in OKF can record your long-term goal, a few current ones and a sign that each is done. A target button in the corner of the map then opens them at any level.
+
+- Select a goal to highlight the articles that moved it. **Outside current goals** shows the rest.
+- **Turning points** lists the decisions, detours and stalls in time order. The same short marks hang under their cards.
+
+Two sets of agent instructions keep this up to date. [Edit the goals](skills/meatmap-goals/SKILL.md) applies only when you ask for a change, and it records what the goal was before. [Check the course](skills/meatmap-course/SKILL.md) compares recent work with the goals and writes a report. To use them, copy both folders from `skills/` to your agent’s skills folder. The [OKF guide](okf/README.md#keep-the-goals-in-view) describes the fields.
+
+This part is new and we are still trying it on our own projects.
 
 ### Give an agent the task
 

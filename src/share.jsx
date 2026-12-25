@@ -1,12 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { mapFragment, sectionLinks, shareAddress } from './map-link.js';
 
-export function Share({ doc, tree, path, outline, open }) {
+export function Share({ doc, tree, path, goal, outline, open }) {
   const parent = tree.entries.get('group:' + doc.id) ||
     tree.entries.get(tree.entries.get(doc.id)?.parents.at(-1));
   const options = [['Article', doc.title, mapFragment('article', doc.id, path?.id)]];
   if (parent) options.push(['Topic', parent.title, mapFragment('topic', parent.id.slice(6), path?.id)]);
-  if (path) options.push(['Question', path.title, mapFragment('question', path.id)]);
+  if (path) options.push([goal ? 'Goal' : 'Question', path.title, mapFragment('question', path.id)]);
   for (const { title, key } of sectionLinks(outline))
     options.push(['Section', title, mapFragment('article', doc.id, path?.id, key)]);
 
