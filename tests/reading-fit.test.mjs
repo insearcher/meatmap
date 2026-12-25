@@ -50,11 +50,11 @@ test('a stale selection or an unmeasured canvas leaves the current camera alone'
 });
 
 test('a direct link takes priority over a guided example and other projects retain their start', () => {
-  const path = { id: 'two-checks', members: ['try', 'packet'] };
-  const map = { key: 'meat-map-story', paths: [path], nodes: [{ id: 'try' }] };
-  const hash = '#article/packet/?section=after-the-decision&question=two-checks';
+  const path = { id: 'codex', members: ['corpus', 'review'] };
+  const map = { key: 'openspec-codex', paths: [path], nodes: [{ id: 'corpus' }] };
+  const hash = '#article/corpus/?section=find-a-topic&question=explore';
   assert.deepEqual(openingLink(map, hash), { hash });
-  assert.deepEqual(openingLink(map, ''), { hash: '#article/try/?question=two-checks', overview: true });
+  assert.deepEqual(openingLink(map, ''), { hash: '#article/corpus/?question=codex' });
   assert.equal(openingLink({ ...map, key: 'my-notes' }, ''), null);
   assert.equal(openingLink({ ...map, paths: [] }, ''), null);
   assert.equal(openingLink({ ...map, nodes: [] }, ''), null);

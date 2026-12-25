@@ -796,17 +796,13 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
         choose(key);
         home();
         // A step keeps the full map in sight. A pick from the goals goes to its card.
-        if (!incoming.step) setLinked(!incoming.overview);
-        else if (incoming.close) setLinked(true);
+        if (!incoming.step || incoming.close) setLinked(true);
       } else {
-        const level = incoming.overview ? '' : (item.parents.at(-1) ?? key);
+        const level = item.parents.at(-1) ?? key;
         // Keep the card readable. A long topic fits only as a row of dots.
         visit(level, 'reading', { document: key });
       }
-      if (bottomReader && incoming.overview) {
-        close(false);
-        setSheet('closed');
-      } else if (bottomReader && path && !section) {
+      if (bottomReader && path && !section) {
         close(false);
         setSheet('peek');
       } else seek(heading?.i, undefined, incoming.anchor);
