@@ -598,11 +598,12 @@ export function DocumentReader({ model, shareLinks = false }) {
   // Open the article inside its topic, so the map around it stays readable.
   function readGoal(id) {
     setGoalsOpen(false);
-    setIncoming({ hash: mapFragment('article', id), step: true });
+    setIncoming({ hash: mapFragment('article', id), step: true, close: true });
   }
   function showMark(id) {
-    if (phone) setGoalsOpen(false);
-    setIncoming({ hash: mapFragment('article', id, marksPath), step: true });
+    // Beside an open article the window would cover the card it leads to.
+    if (phone || root.current.clientWidth < 1400) setGoalsOpen(false);
+    setIncoming({ hash: mapFragment('article', id, marksPath), step: true, close: true });
   }
   function leavePath(clear) {
     setPathHistory(ids => clear ? [] : ids.slice(0, -1));
@@ -668,7 +669,9 @@ export function DocumentReader({ model, shareLinks = false }) {
       if (grouped > 0 && view === slice.views[0]) {
         choose(key);
         home();
+        // A step keeps the full map in sight. A pick from the goals goes to its card.
         if (!incoming.step) setLinked(!incoming.overview);
+        else if (incoming.close) setLinked(true);
       } else {
         const level = incoming.overview ? '' : (item.parents.at(-1) ?? key);
         // Keep the card readable. A long topic fits only as a row of dots.
