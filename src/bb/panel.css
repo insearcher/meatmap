@@ -175,3 +175,4 @@
   .mmDocuments .recap .recapFocus { font-size: 15px; }
   .mmDocuments .recap .recapEntry { padding-block: 6px; }
 }
+.mmDocuments .mapNote { flex: none; font-size: 12px; color: var(--sub); }

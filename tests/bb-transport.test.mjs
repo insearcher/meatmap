@@ -58,15 +58,19 @@ test('the panel accepts replacement maps only on its own channel', async t => {
   subscribePanel({ storage: 'embedded' }, assert.fail);
   assert.equal(calls.length, 0);
   const seen = [];
+  const notes = [];
   const next = new Promise(resolve => subscribePanel({ storage: 'bb' }, map => {
     seen.push(map);
     resolve(map);
-  }));
+  }, note => notes.push(note)));
   assert.equal(calls[0].data.type, 'mm.live');
   const map = { version: 4, format: 'documents', storage: 'bb', frames: [{ key: 'demo' }] };
   calls[0].port.postMessage('{broken');
+  for (const note of [{ text: 'Updating…', title: 'Earlier copy', extra: 1 }, { text: 1, title: '' }, null])
+    calls[0].port.postMessage({ note });
   for (const data of [null, { ...map, storage: 'embedded' }, { ...map, frames: [] }, map])
     calls[0].port.postMessage(JSON.stringify(data));
   assert.deepEqual(await next, map);
   assert.deepEqual(seen, [map]);
+  assert.deepEqual(notes, [{ text: 'Updating…', title: 'Earlier copy' }, null, null]);
 });

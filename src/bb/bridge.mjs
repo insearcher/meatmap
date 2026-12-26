@@ -81,10 +81,14 @@ export function searchProvider() {
 
 // Only the fixed panel can supply a replacement index through the original
 // reply channel. Keep the current map on a broken or unrelated message.
-export function subscribePanel(model, render) {
+export function subscribePanel(model, render, say = () => {}) {
   if (!embedded() || model.storage !== 'bb' || !document.documentElement.hasAttribute('data-mm-panel')) return;
   const { port1, port2 } = new MessageChannel();
   port1.onmessage = ({ data }) => {
+    if (data && typeof data === 'object' && 'note' in data) {
+      const { text, title } = data.note ?? {};
+      return say(typeof text === 'string' && typeof title === 'string' ? { text, title } : null);
+    }
     let next;
     try {
       next = JSON.parse(data);

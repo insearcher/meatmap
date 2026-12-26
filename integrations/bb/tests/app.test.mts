@@ -6,6 +6,8 @@ import { demo } from '../frame.ts';
 import { themeKeys } from '../theme.ts';
 import { extract } from '../snapshot.ts';
 import { documentPage, lazyFixture } from './document-fixture.mts';
+import { fakeIndexedDB } from './indexeddb-fixture.mts';
+import { savedMap, saveMap } from '../saved-map.ts';
 const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://example.invalid/' });
 for (const k of [
   'window',
@@ -425,4 +427,101 @@ test('fixed project tab holds the viewport across edits and opens the bound Mark
   send({ type: 'mm.preview', ...key() });
   await t.waitFor(() => assert.equal(slot.inspection.navigateCalls.length, 1));
   assert.deepEqual(checks[0], { ...input, ...key() });
+});
+
+// The project tab with a browser store. The host answers when the test says so.
+function savedTab(t, rows = null) {
+  const { snapshot, input } = lazyFixture(t);
+  const store = fakeIndexedDB();
+  for (const [key, value] of rows ?? []) store.rows.set(key, value);
+  globalThis.indexedDB = store.factory as unknown as IDBFactory;
+  t.after(() => { delete globalThis.indexedDB; });
+  const host = { asked: [], reads: 0, snapshot };
+  const ready = (revision: string) => ({ status: 'ready', owner: input.threadId, file: input.file, revision: revision.repeat(64) });
+  const open = () => {
+    const slot = renderSlot(app.tabs[1], active, { rpc: {
+      projectMap: () => new Promise((resolve, reject) => host.asked.push({ resolve, reject })),
+      readMap: () => { host.reads++; return { status: 'ready', snapshot: host.snapshot, edited: 10000 }; },
+    } });
+    const notes = [];
+    const listen = async () => {
+      const iframe = await slot.findByTitle('Meat Map') as HTMLIFrameElement;
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = e => notes.push(e.data);
+      t.after(() => { port1.close(); port2.close(); });
+      window.dispatchEvent(new MessageEvent('message',
+        { source: iframe.contentWindow, origin: 'null', data: { type: 'mm.live' }, ports: [port2] }));
+      return iframe;
+    };
+    return { slot, notes, listen };
+  };
+  const answer = async (value) => {
+    await t.waitFor(() => assert.ok(host.asked.length));
+    host.asked.shift().resolve(value);
+  };
+  const poll = () => document.dispatchEvent(new Event('visibilitychange'));
+  return { snapshot, store, host, ready, open, answer, poll, saved: (at = Date.now()) => ['env_a', { ...ready('a'), status: undefined, snapshot, at }] };
+}
+
+test('the tab opens on the saved map and updates it in place', async t => {
+  const tab = savedTab(t);
+  const first = tab.open();
+  await first.slot.findByText('Looking for a project map…');
+  await tab.answer(tab.ready('a'));
+  await first.slot.findByTitle('Meat Map');
+  await t.waitFor(() => assert.equal(tab.store.rows.get('env_a')?.snapshot, tab.snapshot));
+  first.slot.lifecycle.unmount();
+  tab.host.asked.length = 0;
+  const { slot, notes, listen } = tab.open();
+  t.after(() => slot.lifecycle.unmount());
+  const iframe = await listen();
+  assert.equal(tab.host.reads, 1);
+  // The host is slow, so the reader says that this is an earlier copy.
+  await t.waitFor(() => assert.equal(notes.at(-1)?.note?.text, 'Updating…'));
+  tab.host.snapshot = tab.snapshot.replaceAll('Sample', 'Updated');
+  await tab.answer(tab.ready('b'));
+  await t.waitFor(() => assert.deepEqual(notes.slice(1), [tab.host.snapshot, { note: null }]));
+  assert.equal(await slot.findByTitle('Meat Map'), iframe);
+  await t.waitFor(() => assert.equal(tab.store.rows.get('env_a').snapshot, tab.host.snapshot));
+});
+
+test('an unchanged saved map needs no second download and a quick check shows no note', async t => {
+  const tab = savedTab(t);
+  tab.store.rows.set(...tab.saved());
+  const { slot, notes, listen } = tab.open();
+  t.after(() => slot.lifecycle.unmount());
+  await listen();
+  await tab.answer(tab.ready('a'));
+  await new Promise(resolve => setTimeout(resolve, 700));
+  assert.deepEqual([notes, tab.host.reads], [[], 0]);
+});
+
+test('a lost project folder keeps the saved map with its time, any other answer removes it', async t => {
+  const tab = savedTab(t);
+  tab.store.rows.set(...tab.saved(new Date(2026, 2, 1, 18, 20).getTime()));
+  const { slot, notes, listen } = tab.open();
+  t.after(() => slot.lifecycle.unmount());
+  const iframe = await listen();
+  await tab.answer({ status: 'unavailable' });
+  await t.waitFor(() => assert.equal(notes.at(-1)?.note?.text, 'Saved 1 Mar, 18:20'));
+  assert.equal(await slot.findByTitle('Meat Map'), iframe);
+  assert.ok(tab.store.rows.has('env_a'));
+  tab.poll();
+  await tab.answer({ status: 'missing' });
+  await slot.findByText('Initialize Meat Map');
+  assert.equal(slot.queryAllByTitle('Meat Map').length, 0);
+  await t.waitFor(() => assert.equal(tab.store.rows.size, 0));
+});
+
+test('the browser keeps eight recent maps and ignores a damaged one', async t => {
+  const tab = savedTab(t);
+  const [, map] = tab.saved();
+  for (let n = 0; n < 10; n++) await saveMap('env_' + n, { ...map, at: n + 1 });
+  assert.deepEqual([...tab.store.rows.keys()], [2, 3, 4, 5, 6, 7, 8, 9].map(n => 'env_' + n));
+  assert.equal((await savedMap('env_9')).snapshot, tab.snapshot);
+  tab.store.rows.set('env_9', { ...map, snapshot: '{"version":4}' });
+  tab.store.rows.set('env_8', { ...map, file: '../other.json' });
+  assert.deepEqual(await Promise.all(['env_9', 'env_8', 'env_0'].map(savedMap)), [null, null, null]);
+  delete globalThis.indexedDB;
+  assert.equal(await savedMap('env_7'), null);
 });

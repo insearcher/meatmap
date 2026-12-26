@@ -13,6 +13,7 @@ import { demo, frameHtml, eventFor } from './frame';
 import { Button, EmptyState } from './ui';
 import { connectTheme } from './theme';
 import { articlePath, request, sources, channel } from './snapshot';
+import { forgetMap, savedMap, saveMap, type SavedMap } from './saved-map';
 
 const tab = { id: 'meatmap', context: { kind: 'thread' }, availability: 'action' } as const;
 const demoData: Result = { status: 'ready', snapshot: demo, edited: null };
@@ -22,8 +23,9 @@ const messages = {
   large: 'This map exceeds 5 MiB. Include fewer snapshots.',
 };
 
-function MapFrame({ snapshot, threadId, file = '', panel = false, okf }: {
-  snapshot: string; threadId: string; file?: string; panel?: boolean;
+type Note = { text: string; title: string } | null;
+function MapFrame({ snapshot, threadId, file = '', panel = false, okf, note = null }: {
+  snapshot: string; threadId: string; file?: string; panel?: boolean; note?: Note;
   okf?: { environmentId: string; stamp: string };
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -46,6 +48,9 @@ function MapFrame({ snapshot, threadId, file = '', panel = false, okf }: {
   const updates = useRef<MessagePort | null>(null);
   useLayoutEffect(() => () => { updates.current?.close(); updates.current = null; }, []);
   useLayoutEffect(() => { updates.current?.postMessage(snapshot); }, [snapshot]);
+  // The reader shows a short note beside the title of the map.
+  const said = useRef(note);
+  useLayoutEffect(() => { said.current = note; updates.current?.postMessage({ note }); }, [note]);
   useLayoutEffect(() => {
     setError(false);
     setPreviewError('');
@@ -58,6 +63,7 @@ function MapFrame({ snapshot, threadId, file = '', panel = false, okf }: {
         updates.current?.close();
         updates.current = e.ports[0];
         if (snapshot !== start) updates.current.postMessage(snapshot);
+        if (said.current) updates.current.postMessage({ note: said.current });
         return;
       }
       const action = eventFor(e, frame.current?.contentWindow, refs, index, okf && index.okf.history);
@@ -279,6 +285,14 @@ const explanations = {
   broken: 'The latest documents could not be loaded. Check the project and its links.',
   cycle: 'Cannot display the map because its input dependencies form a cycle.',
 };
+// A quick check needs no note.
+const patience = 600;
+const waiting = { text: 'Updating…', title: 'This is the last map saved in this browser. A newer one replaces it in place.' };
+function lost(at: number) {
+  const day = new Date(at).toDateString() === new Date().toDateString() ? {} : { day: 'numeric', month: 'short' } as const;
+  const time = new Date(at).toLocaleString('en-GB', { ...day, hour: '2-digit', minute: '2-digit' });
+  return { text: 'Saved ' + time, title: 'The project folder is unavailable. This is the last map saved in this browser.' };
+}
 type Display = { status: 'okf'; stamp: string; snapshot: string } | { status: 'cycle' } |
   Exclude<ProjectState, { status: 'ready' }> |
   (Extract<ProjectState, { status: 'ready' }> & { snapshot: string });
@@ -287,18 +301,45 @@ function ProjectMap({ threadId, environmentId }: { threadId: string; environment
   const rpc = useRpc<typeof rpcContract>();
   const root = useRef<HTMLElement>(null);
   const [view, setView] = useState<Display | null>(null);
+  const [looking, setLooking] = useState(false);
+  const [note, setNote] = useState<Note>(null);
   const [sending, setSending] = useState<'idle' | 'pending' | 'sent' | 'error'>('idle');
 
   useEffect(() => {
     let disposed = false, running = false, visible = true;
     let timer: ReturnType<typeof setTimeout>;
     let previous: Display | null = null;
+    let kept: SavedMap | null = null;
+    let slow: ReturnType<typeof setTimeout>;
     const show = (next: Display) => {
       if (disposed || (next.status !== 'ready' && next.status !== 'okf' && previous?.status === next.status)) return;
       if (next.status !== previous?.status) setSending('idle');
       previous = next;
       setView(next);
     };
+    const settle = (next: Note = null) => {
+      clearTimeout(slow);
+      if (!disposed) setNote((now) => now?.text === next?.text ? now : next);
+    };
+    // Keep the time of the last successful check, but do not rewrite the map every few seconds.
+    const save = (map: SavedMap) => { kept = map; void saveMap(environmentId, map); };
+    // A lost connection leaves the last map on screen. Any other answer about the project replaces it.
+    const fail = (state: Display) => {
+      if (state.status === 'unavailable' && previous?.status === 'ready' && kept) return settle(lost(kept.at));
+      settle();
+      kept = null;
+      if (state.status !== 'unavailable') void forgetMap(environmentId);
+      show(state);
+    };
+    void savedMap(environmentId).then((found) => {
+      const offline = previous?.status === 'unavailable';
+      if (disposed || (previous && !offline)) return;
+      if (!found) return setLooking(true);
+      kept = found;
+      show({ ...found, status: 'ready' });
+      if (offline) settle(lost(found.at));
+      else slow = setTimeout(() => setNote(waiting), patience);
+    });
     const check = async () => {
       if (disposed || running || !visible || document.visibilityState === 'hidden') return;
       clearTimeout(timer);
@@ -307,20 +348,29 @@ function ProjectMap({ threadId, environmentId }: { threadId: string; environment
         const state = await rpc.call('projectMap', { threadId, environmentId });
         if (disposed) return;
         if (state.status === 'okf') {
+          // An operator approves each edition of this map. Never show an earlier one.
+          if (kept) { kept = null; settle(); void forgetMap(environmentId); }
           if (previous?.status === 'okf' && previous.stamp === state.stamp) return;
           const result = await rpc.call('okfIndex', { threadId, environmentId, stamp: state.stamp });
           if (result.status === 'ready' && result.stamp === state.stamp)
             return show({ ...state, snapshot: result.snapshot });
-          return show({ status: 'broken' });
+          return fail({ status: 'broken' });
         }
-        if (state.status !== 'ready') return show(state);
+        if (state.status !== 'ready') return fail(state);
         if (previous?.status === 'ready' && previous.owner === state.owner &&
-            previous.file === state.file && previous.revision === state.revision) return;
+            previous.file === state.file && previous.revision === state.revision) {
+          settle();
+          if (kept && Date.now() - kept.at > 60000) save({ ...kept, at: Date.now() });
+          return;
+        }
         const result = await rpc.call('readMap', { threadId: state.owner, file: state.file });
-        if (result.status === 'ready') show({ ...state, snapshot: result.snapshot });
-        else show({ status: 'broken' });
+        if (result.status !== 'ready') return fail({ status: 'broken' });
+        const { owner, file, revision } = state;
+        show({ ...state, snapshot: result.snapshot });
+        settle();
+        save({ owner, file, revision, snapshot: result.snapshot, at: Date.now() });
       } catch {
-        show({ status: 'unavailable' });
+        fail({ status: 'unavailable' });
       } finally {
         running = false;
         if (!disposed && visible) timer = setTimeout(check, 4000);
@@ -338,6 +388,7 @@ function ProjectMap({ threadId, environmentId }: { threadId: string; environment
       disposed = true;
       observer?.disconnect();
       clearTimeout(timer);
+      clearTimeout(slow);
       document.removeEventListener('visibilitychange', check);
     };
   }, [threadId, environmentId, rpc]);
@@ -359,8 +410,8 @@ function ProjectMap({ threadId, environmentId }: { threadId: string; environment
           okf={{ environmentId, stamp: view.stamp }} panel />
       ) : view?.status === 'ready' ? (
         <MapFrame key={view.owner + ':' + view.file} snapshot={view.snapshot}
-          threadId={view.owner} file={view.file} panel />
-      ) : (
+          threadId={view.owner} file={view.file} note={note} panel />
+      ) : (view || looking) && (
         <EmptyState title="Meat Map" message={view ? explanations[view.status] : 'Looking for a project map…'}>
           {(initialize || view?.status === 'unlinked' || view?.status === 'mismatch') &&
             (sending === 'sent' ? <p role="status">Request sent to this thread.</p> : <>
