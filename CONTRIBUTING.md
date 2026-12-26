@@ -6,7 +6,7 @@ A short report about where you lost your place on the map is useful even if you 
 
 - **On an iPhone**, [switch between two articles](https://github.com/insearcher/meatmap-history/blob/main/wiki/phone-test.md) and check which card is selected when you return to the map. Include the phone model, browser and OS version. Say whether you used a real phone or browser emulation.
 - **With a terminal**, follow the [workshop example](okf/README.md). Change the input and see whether the graph changes too. If an instruction was hard to follow, suggest clearer wording and tell us what you actually ran.
-- **With a coding agent**, try the [wiki prompt](README.md#give-an-agent-the-task) on the bundled workshop. Note where the agent needed help and what it could verify independently.
+- **With a coding agent**, try the [handoff prompt](README.md#give-an-agent-the-task). Replace `<approved files>` with `okf/examples/workshop/wiki/` and `<question>` with “whether we can start printing the batch now”. Note where the agent needed help and what it could verify independently.
 
 [Search existing issues](https://github.com/insearcher/meatmap/issues?q=is%3Aissue) and [pull requests](https://github.com/insearcher/meatmap/pulls?q=is%3Apr) first. Add results to a matching discussion or [open an issue](https://github.com/insearcher/meatmap/issues/new/choose). If you're planning a larger change, describe the problem and give a small example before you start.
 
