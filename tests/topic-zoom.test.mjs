@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectViewport, anchoredViewport, changedTopics, leavingCards, zoomDirection, zoomHit, zoomPoint } from '../src/topic-zoom.js';
+import { projectViewport, topicsViewport, anchoredViewport, changedTopics, leavingCards, zoomDirection, zoomHit, zoomPoint } from '../src/topic-zoom.js';
 
 const card = (id, x, y) => ({ id, position: { x, y }, width: 186, height: 102 });
 const bounds = { width: 712, height: 400 };
@@ -117,4 +117,38 @@ test('a narrow panel opens the first card together with its column of topics', (
     assert.ok(left >= 0 && right <= width, width + ': ' + left + ' to ' + right);
     assert.ok(view.zoom >= 0.44);
   }
+});
+
+test('a narrow panel moves to the topics when they start out of sight', () => {
+  const card = (id, x, y) => ({ id, position: { x, y }, width: 290, height: 138 });
+  // One chain of articles leads from the first card to topics far to the right.
+  const nodes = [card('index', 0, 900), card('step', 450, 900), card('done', 900, 2600),
+    ...[0, 200, 400].map((y, i) => card('left-' + i, 900, y)), ...[0, 200].map((y, i) => card('right-' + i, 1350, y))];
+  const topics = new Map(nodes.slice(2).map(n => [n.id, false]));
+  const shown = (view, size, top = 0) => nodes.filter(({ position: { x, y }, width, height }) => {
+    const left = view.x + x * view.zoom, up = view.y + y * view.zoom;
+    return left >= 0 && up >= top && left + width * view.zoom <= size.width && up + height * view.zoom <= top + size.height;
+  }).map(n => n.id);
+  for (const [width, height, top] of [[380, 560, 0], [510, 700, 42], [760, 900, 0]]) {
+    const size = { width, height };
+    const first = projectViewport(nodes, 'index', size, { x: 0, y: 0, zoom: .1 }, false, top);
+    assert.equal(shown(first, size, top).filter(id => topics.has(id)).length, 0);
+    const view = topicsViewport(nodes, topics, size, first, top);
+    assert.equal(view.zoom, first.zoom);
+    assert.deepEqual(shown(view, size, top), ['left-0', 'left-1', 'left-2', 'right-0', 'right-1']);
+    // A view that already shows its topics stays where it is.
+    assert.equal(topicsViewport(nodes, topics, size, view, top), view);
+  }
+  assert.equal(topicsViewport(nodes, new Map(), bounds, viewport), viewport);
+});
+
+test('among the topics a narrow panel prefers the ones with open work', () => {
+  const card = (id, x, y) => ({ id, position: { x, y }, width: 290, height: 138 });
+  const nodes = [card('index', 0, 0), ...[0, 200, 400].map((y, i) => card('old-' + i, 900, y)),
+    ...[3000, 3200].map((y, i) => card('open-' + i, 900, y))];
+  const size = { width: 400, height: 420 }, camera = { x: 12, y: 12, zoom: .6 };
+  const row = topics => (300 - topicsViewport(nodes, new Map(topics), size, camera).y) / .6;
+  const ids = nodes.slice(1).map(n => n.id);
+  assert.ok(row(ids.map(id => [id, false])) < 1000);
+  assert.ok(row(ids.map(id => [id, id.startsWith('open')])) > 3000);
 });

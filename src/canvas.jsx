@@ -8,7 +8,7 @@ import { screenAxes, topicCurve } from './orientation.js';
 import { fitLevel } from './map-outline.js';
 import { projectBoundary, savedViewport } from './group-view.js';
 import { visibleWires } from './visible-wires.js';
-import { anchoredViewport, changedTopics, leavingCards, projectViewport, zoomDirection, zoomHit, zoomPoint } from './topic-zoom.js';
+import { anchoredViewport, changedTopics, leavingCards, projectViewport, topicsViewport, zoomDirection, zoomHit, zoomPoint } from './topic-zoom.js';
 import { CardMark } from './goals.jsx';
 import { cardMark } from '../core/goals.mjs';
 import { roles, states, label, no, provenance, review } from './document-labels.js';
@@ -126,6 +126,7 @@ export function Canvas({ sheet = 'closed', view, slice, by, selected, jump, zoom
   const host = useRef(null);
   const gesture = useRef(null);
   const cameraChoice = useRef(null);
+  const start = useRef(selected);
   const anchor = useRef(null);
   const previous = useRef(null);
   const [motion, setMotion] = useState(null);
@@ -425,6 +426,13 @@ export function Canvas({ sheet = 'closed', view, slice, by, selected, jump, zoom
           const z = Math.min(camera.zoom, (size - 44) / (right - left));
           if (z >= 0.62) camera = { zoom: z, x: (size - (left + right) * z) / 2, y: 20 - top * z };
         }
+      }
+      // Until the reader picks a card, the narrow panel shows the topics.
+      if (selected !== start.current) start.current = null;
+      if (panel && size < 790 && start.current && focus && !fit && !node && view.groups.size) {
+        const open = id => ['active', 'review', 'me', 'them'].includes(details.get(id)?.state);
+        const topics = new Map([...view.groups.keys()].map(id => [id, open(id)]));
+        camera = topicsViewport(nodes, topics, { width: size, height: height - controls }, camera, inset);
       }
       // Follow a link up to its card until the reader moves the map.
       const close = linked && zoom < 0.38 && cameraChoice.current?.view !== view;

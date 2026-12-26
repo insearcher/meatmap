@@ -121,3 +121,30 @@ export function projectViewport(nodes, selected, size, fit, vertical = false, to
   };
   return { x: axis('x', focus.width, size.width), y: top + axis('y', focus.height, size.height), zoom };
 }
+
+// A narrow panel can open on a card whose topics lie several columns away.
+// Move it to where the most topics fit at the same scale, nearest the start.
+// A topic marked true in the map has open work and counts twice.
+export function topicsViewport(nodes, topics, size, camera, top = 0) {
+  const { zoom } = camera, edge = 12 / zoom;
+  const width = size.width / zoom, height = size.height / zoom;
+  const cards = nodes.filter(n => topics.has(n.id));
+  const within = (left, up) => cards.filter(({ position: { x, y }, width: w, height: h }) =>
+    x >= left && y >= up && x + w <= left + width && y + h <= up + height);
+  const shown = within(-camera.x / zoom, (top - camera.y) / zoom).length;
+  if (shown >= Math.min(3, cards.length)) return camera;
+  const starts = key => [...new Set(cards.map(n => n.position[key] - edge))].sort((a, b) => a - b);
+  const score = found => found.reduce((sum, n) => sum + (topics.get(n.id) ? 2 : 1), 0);
+  let best = [];
+  for (const left of starts('x')) for (const up of starts('y')) {
+    const found = within(left, up);
+    if (score(found) > score(best)) best = found;
+  }
+  if (!best.length) return camera;
+  const axis = (key, span, extent) => {
+    const from = Math.min(...best.map(n => n.position[key]));
+    const to = Math.max(...best.map(n => n.position[key] + n[span]));
+    return extent / 2 - (from + to) / 2 * zoom;
+  };
+  return { x: axis('x', 'width', size.width), y: top + axis('y', 'height', size.height), zoom };
+}
