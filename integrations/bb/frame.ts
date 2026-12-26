@@ -39,7 +39,12 @@ const bridge = String.raw`<script>(function(){
   // Dialogs stop bubbling to keep the backdrop from closing the panel.
   // Listen before they handle the click, still requiring a trusted event.
   document.addEventListener('click',onClick,true);
-  const timer=setTimeout(()=>{if(!loaded)send({type:'mm.failed'})},5000);
+  // An unseen tab or a busy page may not measure a map that was drawn. Report a
+  // failure only for an empty page, after one more turn for a queued render.
+  const blank=()=>!loaded&&!target.children.length;
+  let timer=setTimeout(()=>{
+    if(blank())timer=setTimeout(()=>{if(blank())send({type:'mm.failed'})},1000);
+  },5000);
   window.addEventListener('pagehide',()=>{
     clearTimeout(timer);
     observer.disconnect();
