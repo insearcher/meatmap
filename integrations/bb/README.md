@@ -15,7 +15,7 @@ bb plugin install git:https://github.com/insearcher/meatmap.git@main --subdirect
 bb plugin source meatmap
 ```
 
-The second command shows the installed commit. To stay on one release, replace `main` with its [tag](https://github.com/insearcher/meatmap/releases), such as `v0.4.0-alpha.25`. The reader and the plugin share one version. Plugins run with the access of your BB host, so read the source before you confirm.
+The second command shows the installed commit. To stay on one release, replace `main` with its [tag](https://github.com/insearcher/meatmap/releases), such as `v0.4.0-alpha.29`. The reader and the plugin share one version. Plugins run with the access of your BB host, so read the source before you confirm.
 
 ## Open a map
 
