@@ -45,6 +45,20 @@ materials: [{"kind":"document","label":"Pilot report","ref":"https://example.org
 
 To mention another article in the text, link to its address on the map, such as `[the estimate](#article/estimate/)`. To open a section, append its heading, such as `?section=cost`. The OKF converter writes these addresses for you. Such a link is for navigation. Record a dependency in `links`.
 
+## Which findings need review?
+
+A `links` entry alone won't flag a finding when a report changes. In a native project, put the versions you relied on in `uses`. Give independent findings their own articles so you can review them separately.
+
+Work in a temporary copy of the folder containing `map.mjs`, outside any installed skill. Stop if `practice/` already exists. Copy `example/` to `practice/`. Stop on errors in steps 1–4.
+
+1. Run `node map.mjs pin practice demand` and `node map.mjs pin practice cost`. Each command prints a JSON object.
+2. Add `uses: [<demand>,<cost>]` just above the closing `---` in `practice/docs/estimate.md`. Replace each placeholder, including the angle brackets, with the corresponding JSON object. Keep it on one line and save the file.
+3. Run `node map.mjs pin practice estimate`. Insert its JSON object in `uses: [<estimate>]` the same way in `practice/docs/trial.md` and save.
+4. Create `practice/editions/`. Copy `demand.md`, `cost.md` and the updated `estimate.md` from `practice/docs/` into it, byte for byte. Name each copy `<edition>.md` using the full `edition` from its pin. Run `node map.mjs check practice --json`. The queue should be empty.
+5. Append “The crew cost still needs a quote.” to `practice/docs/cost.md`. Run the check again. Expect exit code 2. The estimate needs `review`, the trial is `blocked` and demand stays `current`. Without the archived cost report, the estimate shows `missing` instead.
+
+If you copied a note into the project, editing the original alone leaves both the article and the result of `check` unchanged. Bring the correction into the article, then decide whether it changes your conclusion before replacing a pin.
+
 ## Check the result
 
 Run these commands from the viewer root, substituting your project and output paths.
