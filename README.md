@@ -4,7 +4,7 @@
 
 **[Explore Meat Map’s own history](https://insearcher.github.io/meatmap-history/)** · [Watch the 53-second handover](https://insearcher.github.io/meatmap-history/demos/handover.mp4) · [Try it on your project](#give-an-agent-the-task)
 
-[![All 44 articles in the History map, with the first of six handoff steps selected and the assignment open on the right.](docs/images/reading-path.jpg)](https://insearcher.github.io/meatmap-history/)
+[![Five highlighted cards on the development map lead from the exercise through the team review and two reports to the walkthrough. The team review is open on the right.](docs/images/reading-path.jpg)](https://insearcher.github.io/meatmap-history/#article/packet/?section=after-the-decision&question=two-checks)
 
 ## Both checks were done. Could we use the new rules?
 
@@ -162,6 +162,6 @@ Thanks to [@andrw-sh](https://github.com/andrw-sh) for advising on Meat Map.
 
 [MIT](LICENSE) covers the original code, documentation and fictional examples. See the [logo and distribution terms](NOTICE.md), [component origins](docs/provenance.md) and [third-party notices](THIRD_PARTY_NOTICES.txt).
 
-The ferry animation illustrates the fictional example included in the repository. The development map screenshot and the recording of the team review show excerpts from [The story of Meat Map](https://github.com/insearcher/meatmap-history/tree/f57a0929f773ca9aca4f37988d023784a6fe4c81) by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The reader renders the original text as a graph and articles.
+The ferry animation illustrates the fictional example included in the repository. The development map screenshot shows an excerpt from [The story of Meat Map](https://github.com/insearcher/meatmap-history/tree/25387bf0392bd0a44c3ee139fc3c9ee7a621f3c5) and the recording of the team review comes from [an earlier edition](https://github.com/insearcher/meatmap-history/tree/f57a0929f773ca9aca4f37988d023784a6fe4c81). Both are by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The reader renders the original text as a graph and articles.
 
 The handover animation adapts [two agents’ project files](https://github.com/insearcher/meatmap-history/tree/main/handoff) by insearcher, © 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It shows selected excerpts and shortened terminal output. OpenSpec data and excerpts retain their [MIT notice](examples/openspec/LICENSE-OpenSpec.txt).

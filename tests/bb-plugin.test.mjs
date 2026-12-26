@@ -34,6 +34,12 @@ test('the plugin folder has fresh copies of every shared file and no others', ()
   assert.ok(read(plugin + 'assets/okf.json') === converter(), 'Run node build.mjs. Stale OKF converter');
 });
 
+// One release covers the reader and the plugin, so a release tag also names a plugin version.
+test('the reader and the plugin share one version', () => {
+  const { version } = JSON.parse(read('package.json')), lock = JSON.parse(read(plugin + 'package-lock.json'));
+  assert.deepEqual([JSON.parse(read(plugin + 'package.json')).version, lock.version, lock.packages[''].version], [version, version, version]);
+});
+
 test('the panel and the saved snapshots use the same reader build', () => {
   const page = read(viewer), { head, tail, demo } = JSON.parse(read(plugin + 'assets/reader.json'));
   assert.ok(head.includes(' data-mm-bb>'));
