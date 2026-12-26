@@ -2,7 +2,7 @@
 
 **Pick up where the last coding agent left off.** Meat Map turns linked Markdown into one interactive HTML file you can read offline. Pick a decision to see which reports support it and what still needs checking. When you switch agents, pass along the project files.
 
-**[Explore Meat Map’s own history](https://insearcher.github.io/meatmap-history/)** · [Watch the 53-second handover](https://insearcher.github.io/meatmap-history/demos/handover.mp4) · [Try it on your project](#give-an-agent-the-task)
+**[Can we still ship? Try the handoff](https://insearcher.github.io/meatmap-history/ship/)** · [Watch the 53-second handover](https://insearcher.github.io/meatmap-history/demos/handover.mp4) · [Explore the project history](https://insearcher.github.io/meatmap-history/) · [Try it on your project](#give-an-agent-the-task)
 
 [![Five highlighted cards on the development map lead from the exercise through the team review and two reports to the walkthrough. The team review is open on the right.](docs/images/reading-path.jpg)](https://insearcher.github.io/meatmap-history/#article/packet/?section=after-the-decision&question=two-checks)
 
@@ -15,6 +15,14 @@ While building Meat Map, we asked one reviewer to check access to two reports an
 3. [Replay both builds](https://github.com/insearcher/meatmap-history/tree/main/handoff). You can recover the first agent’s original Markdown from the second agent’s project.
 
 In this single offline exercise, the map grew from 11 articles and 13 links to 15 articles and 22 links. The agents chose the evidence and wrote the Markdown. The CLI checked the structure and drew the map. We haven't measured whether readers find it easier to pick up the work.
+
+### What if a report changes?
+
+In this fictional example, a tester corrects a latency measurement from 184 to 284 ms. The limit is 200 ms, but the release decision still says “Ship”. [Try the six-note handoff](https://insearcher.github.io/meatmap-history/ship/) in your browser and trace the decision back to the corrected report.
+
+If you record which version of a report you used and keep its history, Meat Map can flag decisions that depend on an older version. In this example, the latency review and the release decision need another look. The client review stays current. Even a correction to 185 ms, still under the limit, raises the same flags. A reviewer decides whether the new number matters.
+
+[Replay the four checks locally](https://insearcher.github.io/meatmap-history/ship/#replay) with Node.js 22+. In a separate small trial, all four Codex sessions caught the conflict, including the two that got only the Markdown files.
 
 ### A larger example
 
