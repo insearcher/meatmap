@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { binding, checkoutDigest, hostContract, type ProjectState, projectInput, requestInput } from './project-contract';
 
 const prompts = {
-  initialize: 'I requested Initialize Meat Map for this project. Read the meatmap skill and its references/project.md, then check the project rules and existing memory. Reuse an existing map if found. For a new project suggest a private GitHub <project>-memory repository and an initial Markdown goal. For an existing project offer a start from today or a separate reconstruction from a chosen BB message, with no automatic migration. Confirm the scope and obtain the required permissions before reading history, creating, cloning, writing, connecting or pushing anything.',
+  initialize: 'I requested Initialize Meat Map for this project. Read the meatmap skill and its references/project.md, then check the project rules and existing memory. Reuse an existing map if found. For a new project suggest a private GitHub <project>-memory repository with an OKF base and ask me for its goals. For an existing project offer a start from today or a separate reconstruction from a chosen BB message, with no automatic migration. Confirm the scope and obtain the required permissions before reading history, creating, cloning, writing, connecting or pushing anything.',
   connect: 'I requested Connect Meat Map for this project. Read the meatmap skill and its references/project.md. Check the current connection and project rules before suggesting changes. Never overwrite a local connection or bypass a .meatmap marker. Do not initialize another map or migrate history. Obtain the required permissions before cloning, writing or connecting anything.',
 };
 

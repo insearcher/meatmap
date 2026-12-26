@@ -240,7 +240,7 @@ class Page:
                 return '#article/'+located[self.src.name,dest].id+'/'+section
             if dest not in self.src.files:
                 if posix.basename(self.path)=='index.md' and rel.lower().endswith('.md'):
-                    raise Error('missing index target in '+self.src.name+'/'+self.path)
+                    raise Error('missing index target '+dest+' in '+self.src.name+'/'+self.path)
                 warnings.add(f'unresolved relative link in {self.src.name}/{self.path}: {url}')
                 return url
             if not self.src.repo:
@@ -382,7 +382,7 @@ def attach_references(items, refs, warnings):
 def moment(value, end=False):
     """Read an ISO date or time. YAML may already have turned it into an object."""
     if isinstance(value, str):
-        need(re.fullmatch(r'\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d))?', value), 'expected an ISO date or time')
+        need(re.fullmatch(r'\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d(\.\d{3}|\.\d{6})?)?(Z|[+-]\d\d:\d\d))?', value), 'expected an ISO date or time')
         try:
             value = datetime.fromisoformat(value.replace('Z','+00:00')) if 'T' in value else date.fromisoformat(value)
         except ValueError:
@@ -604,7 +604,11 @@ def project(spec, sources, folder):
         start=view.get('initial', order[0] if key=='main' else key)
         need(start in items,'missing initial document')
         visible=order if key=='main' else walk(start)
-        groups=[dict(id=g,members=walk(g)[1:]) for g in view.get('groups',[])]
+        listed=view.get('groups',[])
+        if listed=='auto':
+            # Every overview under the index folds once it has two pages of its own.
+            listed=[k for k in visible if items[k].parent==order[0] and items[k].role=='synthesis' and len(walk(k))>2]
+        groups=[dict(id=g,members=walk(g)[1:]) for g in listed]
         for g in groups:
             need(len(g['members'])>1,'a group needs at least two pages: '+g['id'])
         header=dict(id=key,initial=start,order=visible,groups=groups)

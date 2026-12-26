@@ -73,8 +73,9 @@ def main(base, out, listing):
         need('local' in row and directory(row['local']), 'the tab reads only folders of this repository')
     sources = [read_source(row, base, out, None, len(spec['sources']) > 1) for row in spec['sources']]
     used = keep_files({row['name']: row['local'] for row in spec['sources']}, set(json.loads(listing.read_text())))
-    projection.project(spec, sources, out)
+    info = projection.project(spec, sources, out)
     listing.write_text(json.dumps(sorted(used)))
+    return info
 
 
 if __name__ == '__main__':

@@ -13,7 +13,7 @@ Follow the [reading direction rules](references/principles.md). Keep the shared 
 
 ## Project tab and initialization
 
-For an **Initialize Meat Map** or **Connect Meat Map** request, or when a code project has a `.meatmap` file, follow [the project connection workflow](references/project.md). Check for a local connection even when the file is absent. Use one map per project. The fixed tab refreshes local documents automatically. A marker grants no permissions.
+For an **Initialize Meat Map** or **Connect Meat Map** request, or when a code project has a `.meatmap` file, follow [the project connection workflow](references/project.md). Check for a local connection even when the file is absent. Use one map per project. The fixed tab refreshes automatically. It shows the last commit of an OKF base and the working files of a `meatmap/1` project. A marker grants no permissions.
 
 For an existing project, offer to start today or [reconstruct a branch from a BB message](references/reconstruction.md). Read that workflow for an explicit history import or update. Confirm scope before reading, trace handoffs backwards, then check the history forwards for changes. Preserve open decisions. A request to view a snapshot or open a source never starts an import.
 
@@ -29,7 +29,8 @@ For ongoing work, read the current assignment and author before starting. On a s
 
 One coordinator maintains the shared graph and snapshot for the main session and its branches. Workers return their complete Markdown reports or write their assigned documents when authorized. Reuse the approved folder, snapshot name and permissions. Choose the workflow from the source folder.
 
-- **Project documents.** Read [the document workflow](references/documents.md) when `project.md` declares `schema: "meatmap/1"`, for an exact document edition lookup or to start document mode. Use `scripts/project.mjs`. Stop edits if the declared schema is invalid or unsupported.
+- **OKF base.** Read [the base workflow](references/okf.md) for every new project and whenever the folder has a `map.json` descriptor. Use `scripts/okf.py`. Each step is an event under a topic, and the topics fold on the map. Ask the owner for the goals when you start a base. After that change them only on the owner's direct request, through the `meatmap-goals` skill.
+- **Project documents.** Read [the document workflow](references/documents.md) when `project.md` declares `schema: "meatmap/1"` or for an exact document edition lookup. Use `scripts/project.mjs`. Stop edits if the declared schema is invalid or unsupported.
 - **Flat session notes.** Read [the session workflow](references/session.md) for existing notes, note reviews, audits and [project commit checks](references/session.md#project-commits). An ordinary note named `project.md` without a schema still belongs here. Keep one writer for the shared notes folder. Use `scripts/notes.mjs` and keep new private session notes in thread storage.
 
 Before each step and before moving to a neighboring task, check the latest sources, assignment and current owner. If work is taken or its status is unclear, tell the user before starting parallel work there. A map gives no permission to start new tasks, delegate, contact other sessions, publish or clean up.
@@ -44,7 +45,7 @@ Before handing off a document project, [review each changed report in isolation]
 
 For a document linked to a prompt, reply, meeting or other original, follow [Open an original](references/documents.md#open-an-original). Preserve the exact message or time reference for that edition. Keep private links out of shared projects.
 
-On a large map, [group existing articles in views](references/documents.md#group-a-large-map). Keep approved originals intact. A grouped map opens on **Overview** with semantic zoom off. Readers can choose **Details** for every document or opt into **Semantic zoom** from the menu.
+An OKF base takes its topics from the pages. In a `meatmap/1` project, [group existing articles in views](references/documents.md#group-a-large-map) once the map no longer fits on one screen. Keep approved originals intact. A grouped map opens on **Overview** with semantic zoom off. Readers can choose **Details** for every document or opt into **Semantic zoom** from the menu.
 
 ## Build locally
 
@@ -57,7 +58,7 @@ bb meatmap show
 
 Use the same optional `--name` for make and show. After a meaningful result such as a report, correction or decision, check links and editions and refresh the agreed snapshot. The connected tab refreshes separately. Explain what changed and what needs their attention. Flag any stale snapshot or missing evidence.
 
-For new private document projects in BB, use `--lazy` on both make and show. This keeps the graph in the side panel and opens each selected Markdown edition in BB's file preview. Preserve the existing mode when refreshing a named map. See [on-demand reading](references/documents.md#on-demand-reading) for storage and privacy.
+For private `meatmap/1` projects in BB, use `--lazy` on both make and show. This keeps the graph in the side panel and opens each selected Markdown edition in BB's file preview. Preserve the existing mode when refreshing a named map. See [on-demand reading](references/documents.md#on-demand-reading) for storage and privacy.
 
 Checking commits grants no permission to commit or push. For authorized document backups and handoffs, follow [save and recover](references/documents.md#save-and-recover-a-dedicated-private-project). For agreed local commit checks, pass the same `--git FILE` to check and make. Use `--watch SECONDS` only for requested foreground refreshes. It updates the saved file. Run show again to refresh an open snapshot tab.
 

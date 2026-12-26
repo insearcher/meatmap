@@ -30,13 +30,15 @@ For example, the author reports a fix, a reviewer asks for a change, and the nex
 
 ## Write and resume
 
-Follow [the document workflow](documents.md). For a new, empty private project whose audience may see the address, attach the chosen message to the starting topic.
+For a new project, [start an OKF base](okf.md) and put the chosen message in the `x-materials` of the first event. In an existing base, search `x-materials` for the address before adding an event. The commands below are for [`meatmap/1` projects](documents.md) only.
+
+For an empty private project whose audience may see the address, attach the chosen message to the starting topic.
 
 ```sh
 node scripts/project.mjs init ./cafe --id cafe --title "Cafe" --goal "Why did we change lunch service?" --message '@thread:thr_example#msg=42'
 ```
 
-On an existing project, check each relevant reference before adding documents.
+On an existing `meatmap/1` project, check each relevant reference before adding documents.
 
 ```sh
 node scripts/project.mjs trace ./cafe --message '@thread:thr_example#msg=42' --json

@@ -68,7 +68,7 @@ def check_lab(tmp, renderer):
     assert not publish(src)['changed']
     passed.extend(['repeat-bytes-and-mtime','author-update','index-path'])
     entry.unlink()
-    denied('missing-listed-document','missing index target',src)
+    denied('missing-listed-document','missing index target wiki/check.md',src)
     entry.write_text(edit.replace('jobs','missing'))
     denied('orphan','missing or ambiguous parent',src)
     entry.write_text(edit.replace('jobs','check'))
@@ -420,6 +420,15 @@ x-editor:'''))
     passed.append('more-than-ten-groups')
     (base/'wiki/events/other-05.md').unlink()
     denied('group-of-one','at least two pages: subject-05',config,target=site)
+    # With auto, a topic folds as soon as it has two pages. A small topic and the goal page stay open.
+    (base/'wiki/topics/start.md').write_text('---\ntype: goal\nx-id: start\n---\n# Goal\n')
+    event('aim','start')
+    event('aim-two','start')
+    save(config,{'format':1,'sources':[{'name':'shop','local':'dated/wiki'}],'views':{'main':{'groups':'auto'}}})
+    publish(config,target=site)
+    view = next(v for v in frame(site)['views'] if v['groups'])
+    assert [g['id'] for g in view['groups']]==[k for k in subjects if k!='subject-05'], view['groups']
+    passed.append('topics-fold-on-their-own')
     passed += check_goals(tmp, publish, denied)
     return passed
 

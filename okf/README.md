@@ -250,7 +250,7 @@ The descriptor also accepts the following optional keys.
 
 - `pages`, keyed by `name/path.md`, with overrides such as `id`, `parent` and `why`
 - `first` for ordered IDs
-- `views`, including `main`. List `synthesis` page IDs under `groups` to fold their pages. The map then opens in Overview. Each needs at least two pages under it
+- `views`, including `main`. List `synthesis` page IDs under `groups` to fold their pages. The map then opens in Overview. Each needs at least two pages under it. Write `"groups": "auto"` to fold every `synthesis` page right under the index as soon as it has two pages of its own
 - `section_reason`, with placeholders `{parent}` and `{child}`
 - `parent_reason`, with the declared `{parent}`
 

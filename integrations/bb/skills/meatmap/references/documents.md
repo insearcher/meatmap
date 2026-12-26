@@ -1,10 +1,12 @@
 # Maintain a document project
 
+This workflow covers existing `meatmap/1` projects with `project.md` and `docs/`. Start a new project as [an OKF base](okf.md) instead.
+
 Keep one set of Markdown originals for the whole project. Views select the same documents by id. Readers request changes through chat. Work locally within the agreed scope. Source addresses are references and grant no permission to fetch data or contact other sessions.
 
 ## Start or resume
 
-Run the examples from the skill directory, substituting the approved absolute path for `./cafe`. To start document mode for a new or existing project, choose an empty dedicated folder. Leave the working folder, existing notes and their history intact. Run this once.
+Run the examples from the skill directory, substituting the approved absolute path for `./cafe`. If the owner asks for this format explicitly, choose an empty dedicated folder. Leave the working folder, existing notes and their history intact. Run this once.
 
 ```sh
 node scripts/project.mjs init ./cafe --id cafe --title "Cafe" --goal "How can we shorten the lunch queue?"

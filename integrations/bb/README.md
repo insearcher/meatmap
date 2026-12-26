@@ -21,7 +21,7 @@ The second command shows the installed commit. To stay on one release, replace `
 
 Open the fixed **Meat Map** tab in the thread panel. Use the left button to browse the contents and the right button to read the summary or return to an article. Each panel slides in beside the map. In windows at least 1040 pixels wide, both can stay open. Press **Esc** to close the active panel.
 
-**Initialize Meat Map** asks the agent in the current thread for a plan. **Connect Meat Map** requests help with an existing link. Neither action runs setup commands directly.
+**Initialize Meat Map** asks the agent in the current thread for a plan. A new project becomes [a base of OKF pages](skills/meatmap/references/okf.md) with topics that fold on the map, and the agent asks for the goals. **Connect Meat Map** requests help with an existing link. Neither action runs setup commands directly.
 
 After checking the [project link, local checkout and permissions](skills/meatmap/references/project.md), an agent connects the shared map from the project thread.
 
@@ -37,7 +37,7 @@ bb meatmap connect --local --folder /work/cafe-memory --repository https://githu
 
 For an approved standalone export, add `--standalone` to the local command. This mode reads only the document graph in `docs/index.html` at the local branch's HEAD. Rebuild and commit the export to update it. It ignores uncommitted edits and cannot be combined with `--history`. The plugin uses its own reader and never runs scripts from the export.
 
-For a repository of [OKF](https://github.com/insearcher/meatmap/blob/main/okf/README.md) pages, add `--okf` instead. The host converts the pages named in `map.json` at the local branch's HEAD, so the repository needs no exported map. This mode needs Python 3 with PyYAML on the machine that holds the checkout. Articles show their pictures and open the other files they link to. The host copies those files from the same commit into the connecting thread's storage, up to 10 MB each and 64 MB per map. Hidden files, symlinks and files that no page links to stay in the repository. BB opens text files in an editor, but a saved change stays in the copy. The map restores the committed text on its next check and leaves the edit next to it as `edited-…`.
+For a repository of [OKF](https://github.com/insearcher/meatmap/blob/main/okf/README.md) pages, add `--okf` instead. New projects use this form. The host converts the pages named in `map.json` at the local branch's HEAD, so the repository needs no exported map. This mode needs Python 3 with PyYAML on the machine that holds the checkout. Articles show their pictures and open the other files they link to. The host copies those files from the same commit into the connecting thread's storage, up to 10 MB each and 64 MB per map. Hidden files, symlinks and files that no page links to stay in the repository. BB opens text files in an editor, but a saved change stays in the copy. The map restores the committed text on its next check and leaves the edit next to it as `edited-…`.
 
 For an existing project, the agent can [reconstruct one task from a chosen BB message](skills/meatmap/references/reconstruction.md) within an agreed scope. The helper records a starting reference with `init --message` and finds current citations and adjacent links with `trace`. Reading the relevant conversations is a separate agent action.
 
@@ -90,7 +90,7 @@ Select an arrow on a document map to inspect the connections it represents, incl
 
 Use [named materials](skills/meatmap/references/documents.md#open-an-original) to open the original request, response or external reference from a document. A map with topics opens on **Overview**. Click a group to reveal its steps or choose **Details** for every document. A map without topics opens in full. Zooming preserves the nodes and their labels. For automatic grouping, enable **Semantic zoom** in the menu. This opens the overview. Pinch or use Ctrl + wheel over a topic to reveal its first step under the pointer. The **+** button targets the card nearest the center. Zoom out to return to the last view you chose by hand. Select **Details** or switch off **Semantic zoom** for the full map.
 
-The [document workflow](skills/meatmap/references/documents.md) starts a separate folder with `project.md` and `docs/start.md`. Agents add full reports and preserve the original question. HTML snapshots keep their embedded reader below the graph. The menu offers sources, optional views and distinct histories for Git snapshots and reconstructed stages. Verify a handoff with `node scripts/project.mjs manifest FOLDER --json` from the skill directory. Existing flat notes require no migration.
+The [document workflow](skills/meatmap/references/documents.md) covers older projects with `project.md` and `docs/start.md`. Agents add full reports and preserve the original question. HTML snapshots keep their embedded reader below the graph. The menu offers sources, optional views and distinct histories for Git snapshots and reconstructed stages. Verify a handoff with `node scripts/project.mjs manifest FOLDER --json` from the skill directory. Existing flat notes require no migration.
 
 For private on-demand reading, use the generator and plugin from the same build.
 

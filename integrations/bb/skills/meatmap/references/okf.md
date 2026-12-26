@@ -1,0 +1,94 @@
+# Keep a project base in OKF
+
+New projects start here. A base is a Git folder of Markdown pages. Topics say where the work stands today. Events record one step each. The map is built from these pages, so nobody draws it, and it opens on the topics instead of every document at once.
+
+| Path | What it holds | When it changes |
+| --- | --- | --- |
+| `wiki/topics/start.md` | The question behind the project, its overall state and the owner's goals | After steps that change the overall state. The goals change only through the `meatmap-goals` skill |
+| `wiki/topics/<id>.md` | Where one line of work stands today | After every event in it |
+| `wiki/events/DATE-<id>.md` | One step, such as a task, a report or a decision | Only its `x-work-state`. A correction is a new event |
+| `wiki/index.md` | The topics in reading order | When a topic is added, renamed or moved |
+| `map.json` | Where the pages are and that topics fold | Rarely |
+
+## Start a base
+
+1. Agree on the project question, the folder, the private repository, who may read it and who writes.
+2. Ask the owner for the goals. What should be true in a few months? Which one to three results matter now, and how will they know each one is reached? If they prefer to decide later, continue without goals and say that the map has no goal button until then.
+3. Create the base in a new or empty folder. Run the command from the skill directory. The script needs Python 3 with PyYAML and Node.js 22+.
+
+```sh
+python3 -IB scripts/okf.py init /work/cafe-memory --title "Cafe" --goal "How can we shorten the lunch queue?" --by "Cafe coordinator"
+```
+
+4. Record the owner's answer with the `meatmap-goals` skill. Keep their words and mark a done sign that you wrote as your proposal.
+5. Create the first two or three topics from the work you know about and list them in `wiki/index.md`. A topic is a line of work that takes several steps and that the owner would look for by name, such as "Shorter menu" or "Suppliers". Avoid "Reports", "Week 1" and "Other".
+6. Check the base, make the first commit and [connect it](project.md#connect-without-editing-the-code-project) with `--local --okf`. Open the tab and confirm that the topics are folded.
+
+## Record a step
+
+Create `wiki/events/2026-03-02-speed.md`. The date is the UTC date in `generated.at`, and the rest of the name is `x-id`. Take the time from `date -u +%Y-%m-%dT%H:%M:%SZ` when you write the page.
+
+```md
+---
+type: "report"
+title: "How does menu length affect lunch service time?"
+x-id: "speed"
+x-nsz-short: "Lunch service time"
+x-nsz-parent: "menu"
+x-editor: "Timing team"
+x-work-state: "done"
+generated: {"by": "agent:timing", "at": "2026-03-02T14:20:00Z"}
+x-evidence:
+  - {"target": "events/2026-03-01-trial", "role": "answers", "reason": "The trial asked whether a shorter menu could reduce the queue."}
+x-materials:
+  - {"kind": "report", "label": "Timing results", "ref": "@thread:thr_example#msg=42"}
+---
+# How does menu length affect lunch service time?
+
+We timed ten orders with each menu during lunch. Median service time fell from eight minutes to six. We did not measure how long people waited in line.
+```
+
+- `type` is `task`, `report`, `decision`, `question`, `idea` or `synthesis`. Only an explicit choice by the owner is a `decision`.
+- `x-nsz-parent` is the `x-id` of the topic. Every event needs one. If no topic fits, add a topic first.
+- `x-evidence` draws the arrows. Name the earlier page, its `role` and a reason that makes sense without the chat. Choose `answers`, `follows`, `input`, `reviews`, `supports`, `opposes` or `disputes`. Leave out links to the event's own topic, because the topic already holds it.
+- `x-work-state` is `active`, `done`, `me` (waiting for the owner), `them` (waiting for others), `pause`, `cancel` or `idea`. When a task ends, change its state and write the result as a separate event.
+- Put BB addresses only in `x-materials`. Mention the label in the text.
+- Keep the full report. The [writing rules](documents.md#read-a-branch-without-the-chat) for labels and articles apply here too.
+
+## Bring the topic up to date
+
+A topic is an overview with `type: "synthesis"`. A reader should understand the state of this work from it alone. Start with where things stand, then what was learned, what is open and who acts next. Link the events that support each point.
+
+```md
+---
+type: "synthesis"
+title: "Will a shorter menu reduce the lunch queue?"
+x-id: "menu"
+x-nsz-short: "Shorter menu"
+x-editor: "Cafe coordinator"
+x-work-state: "me"
+generated: {"by": "agent:coordinator", "at": "2026-03-02T15:00:00Z"}
+x-through: "2026-03-02T14:20:00Z"
+---
+# Will a shorter menu reduce the lunch queue?
+
+Service is two minutes faster with the shorter menu ([timing](../events/2026-03-02-speed.md)). The owner decides whether to run a lunch trial.
+```
+
+`x-through` is the time of the latest event that the topic takes into account. Rewrite the text first and move `x-through` after that. The goal page sums up every topic, so its `x-through` covers all events. Add each new topic to `wiki/index.md` as a list item with a link and one sentence about it. A topic folds on the map once it has two events.
+
+Split a topic when its events answer different questions. Move an event by changing its `x-nsz-parent`.
+
+## Check and commit
+
+```sh
+python3 -IB scripts/okf.py check /work/cafe-memory
+```
+
+The check builds the map in a temporary folder. It names events without a topic, topics that lag behind their events, wrong file names, broken links and BB addresses in the text. Fix the findings before you commit. Exit 2 means findings and exit 1 means that the map cannot be built.
+
+The tab shows the last local commit, so commit each finished step with its topic. Commit and push only within the permissions you have. Stage files by name.
+
+## Move an older project
+
+A `meatmap/1` project with `project.md` and `docs/` keeps working. Move it only when the owner asks, with one writer and a clean commit to return to. Keep every page's id, text, author and links. Living pages such as a journal or a plan become topics, the rest become events. Compare the page and link counts before and after, then reconnect the tab with `--okf`.

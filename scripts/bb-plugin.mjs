@@ -18,15 +18,17 @@ const shared = [
   'core/documents.mjs', 'core/fields.mjs', 'core/goals.mjs', 'core/materials.mjs', 'core/model.mjs',
   'core/overview.mjs', 'core/projection.mjs', 'core/reading-paths.mjs',
 ];
+const converterFiles = [plugin + 'okf/convert.py', 'okf/projection.py', 'okf/sources.py'];
 export const copies = new Map([
   ...shared.map(file => [sharedFolder + file, file]),
   ...['meatmap-course', 'meatmap-goals'].map(name => [plugin + 'skills/' + name + '/SKILL.md', 'skills/' + name + '/SKILL.md']),
+  // Agents check a base with the same converter that the tab uses.
+  ...converterFiles.map(file => [sharedFolder + 'okf/' + file.split('/').at(-1), file]),
   [plugin + 'assets/icon.svg', 'brand/mm-icon.svg'],
 ]);
 // The host worker is a single bundled file. Give it the converter as data.
 export const converter = () => JSON.stringify(Object.fromEntries(
-  [plugin + 'okf/convert.py', 'okf/projection.py', 'okf/sources.py']
-    .map(file => [file.split('/').at(-1), read(root + file, 'utf8')]))) + '\n';
+  converterFiles.map(file => [file.split('/').at(-1), read(root + file, 'utf8')]))) + '\n';
 
 const styles = ['src/bb/notes.css', ...sharedStyles, 'src/bb/panel.css'];
 const marker = '<script type="application/json" id="graph-data">';
