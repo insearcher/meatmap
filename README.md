@@ -85,13 +85,60 @@ Replace `example` in both commands with your project folder. Use a fresh output 
 
 ### Build a map from your Wiki
 
-The converter supports a [subset of Open Knowledge Format 0.3](okf/README.md#bring-a-wiki). With Node.js 22+, Python 3.10+ and PyYAML available, run the workshop example from the repository root.
+The converter supports a [subset of Open Knowledge Format 0.3](okf/README.md#bring-a-wiki). You need Node.js 22+, Python 3.10+ and PyYAML. Python’s `-I` flag ignores packages installed with `pip install --user`. Check that Python can import PyYAML, then build the workshop example from the repository root.
 
 ```sh
+python3 -IB -c 'import yaml'
 python3 -IB okf/build.py okf/examples/workshop --map ./map.mjs -o demo
 ```
 
-Open `demo/index.html`. You should see four cards and three links. For your own wiki, replace `okf/examples/workshop` with its folder and use a new output directory outside the input. Check warnings in `report.json` and keep that report local. The [OKF guide](okf/README.md) explains which files enter the export and how to combine repositories.
+Open `demo/index.html`. You should see four cards and three links.
+
+For your own wiki, use a folder with an `index.md` and choose an output path outside it that doesn’t exist yet. The converter creates the directory. **It also exports Markdown files the index doesn’t list.** By default, it skips hidden entries and `log.md`. Start with copies of notes you can share. Check the warnings in `report.json` and keep that report local.
+
+<details>
+<summary>Try two notes and follow a link between them</summary>
+
+Create an empty `notes/` folder in the repository root. Add these three files.
+
+`notes/plan.md`
+
+```markdown
+# Plan
+
+[Read the timings](source.md)
+```
+
+`notes/source.md`
+
+```markdown
+# Timings
+
+Every seven minutes.
+```
+
+`notes/index.md`
+
+```markdown
+---
+okf_version: "0.3"
+---
+# Notes
+
+[Plan](plan.md)
+```
+
+Run this from the repository root. Let the converter create `demo-notes/`.
+
+```sh
+python3 -IB okf/build.py notes --map ./map.mjs -o demo-notes
+```
+
+In `demo-notes/index.html`, open **Plan** and follow **Read the timings**. You should see “Every seven minutes.” The two arrows on the map group **Plan** and **Timings** under **Notes**. The link between the notes is in the text.
+
+</details>
+
+The [OKF guide](okf/README.md) explains which files enter the export and how to combine repositories.
 
 The optional [Pages workflow](okf/examples/pages.yml.example) builds the workshop demo. Review the inputs, credentials and destination before enabling it.
 
