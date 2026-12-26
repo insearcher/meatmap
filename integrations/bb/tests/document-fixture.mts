@@ -52,7 +52,7 @@ export function documentPage(t: TestContext) {
 }
 
 // Two articles inside a topic, with addresses the text can open and cannot.
-export function topicFixture(t: TestContext, siblings: string[] = []) {
+export function topicFixture(t: TestContext, siblings: string[] = [], after?: string) {
   const root = mkdtempSync(join(tmpdir(), 'mm-sdk-topics-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const dir = join(root, 'test');
@@ -64,7 +64,7 @@ export function topicFixture(t: TestContext, siblings: string[] = []) {
   put('plan', 'report', 'Plan', 'See [the scope](#article/result/?section=scope).');
   put('result', 'report', 'Result', 'Done.\n\n## Costs\n\nLow.\n\n## Scope\n\nLunch.');
   for (const id of siblings) writeFileSync(join(dir, 'docs', id + '.md'), pack({ id, role: 'report', by: 'Team',
-    links: [{ from: 'start', rel: 'section', why: 'Another topic.' }] }, '# ' + id + '\n\nText.'));
+    links: [{ from: 'start', rel: 'section', why: 'Another topic.' }, ...after ? [{ from: after, rel: 'follows', why: 'The next step.' }] : []] }, '# ' + id + '\n\nText.'));
   mkdirSync(join(dir, 'views'), { recursive: true });
   writeFileSync(join(dir, 'views/main.md'), pack({ id: 'main', initial: 'start', order: ['start', 'work', 'plan', 'result', ...siblings], groups: [{ id: 'work', members: ['plan', 'result'] }] }, '# Sample'));
   const model = construct(dir, {});

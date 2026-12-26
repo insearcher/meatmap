@@ -1044,3 +1044,21 @@ test('Git history and reconstructed steps have independent scopes and navigation
   await find('[data-tool=snapshots]');
   assert.equal(d.querySelector('.gitReport, [data-tool=history]'), null);
 });
+
+test('the overview leaves out a repeated arrow until its card is pointed at', async t => {
+  const { snapshot } = topicFixture(t, ['bread'], 'plan');
+  const { d, find, click } = render(t, snapshot, undefined, true, true, true);
+  await find('[data-doc="work"].bundle');
+  const lines = () => [...d.querySelectorAll('.react-flow__edge-path')].map(e => e.getAttribute('data-line')).sort();
+  const node = (id: string) => d.querySelector('.react-flow__node[data-id="' + id + '"]')!;
+  const send = (type: string, id: string) => node(id).dispatchEvent(
+    new d.defaultView!.MouseEvent(type, { bubbles: true, relatedTarget: d.body }));
+  await t.waitFor(() => assert.deepEqual(lines(), ['start work', 'work bread']));
+  send('mouseover', 'bread');
+  await t.waitFor(() => assert.deepEqual(lines(), ['start bread', 'start work', 'work bread']));
+  send('mouseout', 'bread');
+  await t.waitFor(() => assert.deepEqual(lines(), ['start work', 'work bread']));
+  // The full map still draws every link.
+  await click('.level');
+  await t.waitFor(() => assert.ok(lines().includes('start bread')));
+});

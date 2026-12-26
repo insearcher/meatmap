@@ -50,7 +50,7 @@ Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/hea
 2. The two estimates start folded into one card. Choose **Details** to see the full map, then **Overview** to fold them again.
 3. Highlight **How many fares cover the boat?** to see which articles support the calculation.
 
-A map with topics opens in **Overview**. A link in the text to another article opens it on the map, and your browser’s Back button returns to the article you came from.
+A map with topics opens in **Overview**. It leaves out arrows that only repeat a way through other topics. Point at a card to see all of its links. A link in the text to another article opens it on the map, and your browser’s Back button returns to the article you came from.
 
 The opening layout follows the window. When four or more cards share a level, they stack in a column in a tall window and form a row in a wide one. A map with smaller levels runs along the longer side. Use the arrows beside the zoom controls to choose a direction yourself. **Full map** fits the entire graph on screen. When you highlight a question, use the arrows beside the step count to read the articles in order.
 

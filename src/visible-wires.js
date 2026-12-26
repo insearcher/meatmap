@@ -29,3 +29,23 @@ export function visibleWires(edges) {
     };
   });
 }
+
+// Lines that repeat a way the other arrows already show. An overview can leave
+// them out without losing how one topic leads to another. Edges run in drawing
+// order, so they never form a cycle.
+export function detours(edges) {
+  const next = new Map();
+  for (const e of edges) {
+    if (e.undirected) continue;
+    if (!next.has(e.a)) next.set(e.a, new Set());
+    next.get(e.a).add(e.b);
+  }
+  return new Set(edges.filter(({ a, b }) => {
+    const queue = [...next.get(a) ?? []].filter(id => id !== b), seen = new Set(queue);
+    for (const id of queue) for (const to of next.get(id) ?? []) {
+      if (to === b) return true;
+      if (!seen.has(to)) { seen.add(to); queue.push(to); }
+    }
+    return false;
+  }));
+}

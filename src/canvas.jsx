@@ -7,7 +7,7 @@ import { cardDetails, cardSize, cardTone } from '../core/card-data.mjs';
 import { screenAxes, topicCurve } from './orientation.js';
 import { fitLevel } from './map-outline.js';
 import { projectBoundary, savedViewport } from './group-view.js';
-import { visibleWires } from './visible-wires.js';
+import { detours, visibleWires } from './visible-wires.js';
 import { anchoredViewport, changedTopics, leavingCards, projectViewport, topicsViewport, zoomDirection, zoomHit, zoomPoint } from './topic-zoom.js';
 import { CardMark } from './goals.jsx';
 import { cardMark } from '../core/goals.mjs';
@@ -205,7 +205,10 @@ export function Canvas({ sheet = 'closed', view, slice, by, selected, jump, zoom
     });
     const captions = new Map(nodes.map(({ id, data }) => [id, data.n.short]));
     const pos = new Map(nodes.map(n => [n.id, n.position]));
-    const edges = visibleWires(view.es).map((e, i) => {
+    const wires = visibleWires(view.es);
+    // An overview of topics can have an arrow for almost every pair of them.
+    const extra = view.groups.size && !view.boundary ? detours(wires) : new Set();
+    const edges = wires.map((e, i) => {
       const start = pos.get(e.a), end = pos.get(e.b);
       const lit = highlight && ((e.scope && highlight.marked.has(e.b)) || e.raw.some(i => highlight.sources.has(i)));
       const singleCover = highlight && highlight.marked.size === 1 && view.groups.has(selected) && highlight.marked.has(selected);
@@ -230,6 +233,7 @@ export function Canvas({ sheet = 'closed', view, slice, by, selected, jump, zoom
           via: (e.via || []).map(([x, y]) => axes.point(x, y)),
           undirected: e.undirected,
           entering: moving?.changed.has(e.a) || moving?.changed.has(e.b),
+          extra: extra.has(e) && !lit && !e.pinned,
         },
         style: {
           stroke: color,
@@ -273,6 +277,22 @@ export function Canvas({ sheet = 'closed', view, slice, by, selected, jump, zoom
       },
     };
   }, [view, by, selected, mini, size, moving, canvasHeight, vertical, full, inset, listOpen, presentation, details, onCounter, copy, highlight, NH, DY, compact]);
+
+  // A card under the pointer or the keyboard focus shows all of its links, and
+  // so does a card the reader chose.
+  const [pointed, point] = useState(null);
+  const over = pointed?.view === view ? pointed.id : null;
+  const first = useRef(selected);
+  const chosen = selected !== first.current;
+  const shown = useMemo(() => edges.flatMap((e) => {
+    const near = over && (e.source === over || e.target === over);
+    const own = chosen && (e.source === selected || e.target === selected);
+    if (e.data.extra && !near && !own) return [];
+    if (!near || e.data.path === 'lit') return [e];
+    const color = 'var(--accent-mm)';
+    return [{ ...e, style: { ...e.style, stroke: color, strokeWidth: Math.max(1.85, e.style.strokeWidth) },
+      markerEnd: e.markerEnd && { ...e.markerEnd, color } }];
+  }), [edges, over, chosen, selected]);
 
   useLayoutEffect(() => {
     const obs = new ResizeObserver(([e]) => {
@@ -531,10 +551,12 @@ export function Canvas({ sheet = 'closed', view, slice, by, selected, jump, zoom
   }
   return (
     <div className="canvasWrap" style={{ '--readScale': Math.max(.38, scale) }} data-highlight={!!highlight || undefined} data-distant={presentation && scale < .2 || undefined}>
-      <div className="diagram" style={{ height: full ? '100%' : height }} ref={host}>
+      <div className="diagram" style={{ height: full ? '100%' : height }} ref={host}
+        onFocus={(e) => { if (e.target.matches('.react-flow__node:focus-visible')) point({ view, id: e.target.dataset.id }); }}
+        onBlur={() => point(null)}>
         <ReactFlow
           nodes={nodes}
-          edges={edges}
+          edges={shown}
           minZoom={Math.min(0.12, zoom)}
           maxZoom={2.2}
           onInit={connect}
@@ -559,6 +581,8 @@ export function Canvas({ sheet = 'closed', view, slice, by, selected, jump, zoom
           deleteKeyCode={null}
           panActivationKeyCode={null}
           onNodeClick={(_, v) => activate(v.id)}
+          onNodeMouseEnter={(_, v) => point({ view, id: v.id })}
+          onNodeMouseLeave={() => point(null)}
           onEdgeClick={(event, edge) => inspect(edge.data.wire, event.currentTarget)}
           onKeyDown={keyDown}
           aria-label={copy?.map ?? 'Topic map'}

@@ -5,7 +5,7 @@ import { viewFlowsRight } from '../core/direction.mjs';
 import { cardDetails, cardSize } from '../core/card-data.mjs';
 import { groupView } from '../src/group-view.js';
 import { screenAxes, topicCurve } from '../src/orientation.js';
-import { visibleWires } from '../src/visible-wires.js';
+import { detours, visibleWires } from '../src/visible-wires.js';
 
 const link = (a, b, type = 'refs') => ({ a, b, type });
 
@@ -115,5 +115,30 @@ test('seven routes on a chain become four wires with all eighteen explanations a
     assert.deepEqual(wires.map(w => [w.a, w.b]), [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e']]);
     if (first) assert.deepEqual(wires, first);
     first = wires;
+  }
+});
+
+test('an overview drops only the arrows that repeat a way through other topics', () => {
+  const wire = (a, b, more) => ({ a, b, raw: [1], ...more });
+  const direct = wire('start', 'c'), aside = wire('b', 'c', { undirected: true });
+  assert.deepEqual(detours([]), new Set());
+  assert.deepEqual(detours([wire('start', 'a'), wire('a', 'b'), direct]), new Set());
+  assert.deepEqual(detours([wire('start', 'a'), wire('a', 'b'), wire('b', 'c'), direct]), new Set([direct]));
+  // A line without a direction leads nowhere by itself.
+  assert.deepEqual(detours([wire('start', 'b'), aside, direct]), new Set());
+
+  const reach = (edges, from) => {
+    const found = [from];
+    for (const id of found) for (const e of edges) if (e.a === id && !found.includes(e.b)) found.push(e.b);
+    return found.sort();
+  };
+  let seed = 7;
+  const chance = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let round = 0; round < 40; round++) {
+    const ids = Array.from({ length: 12 }, (_, i) => 't' + String(i).padStart(2, '0'));
+    const edges = ids.flatMap((a, i) => ids.slice(i + 1).filter(() => chance() < .4).map(b => wire(a, b)));
+    const left = edges.filter(e => !detours(edges).has(e));
+    for (const id of ids) assert.deepEqual(reach(left, id), reach(edges, id));
+    for (const e of left) assert.ok(!reach(left.filter(x => x !== e), e.a).includes(e.b));
   }
 });
