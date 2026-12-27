@@ -10,6 +10,7 @@ const { layoutView } = await moduleAt('core/overview.mjs');
 const { viewFlowsRight } = await moduleAt('core/direction.mjs');
 const { cardSize } = await moduleAt('core/card-data.mjs');
 const { screenAxes, topicCurve } = await moduleAt('src/orientation.js');
+const { branchMap, branchTree } = await moduleAt('src/branches.js');
 const html = fs.readFileSync(output, 'utf8');
 const data = JSON.parse(html.split('<script type="application/json" id="graph-data">')[1].split('</script>')[0]);
 assert.equal(data.frames.length, 1);
@@ -59,7 +60,19 @@ function verify(v) {
   }
 }
 for (const v of frame.views) verify(v);
-const all = frame.views.flatMap(v => v.groups || []);
+// The reader keeps a map with a contents page open and hangs every article
+// under its topic. Such a map has no folded states to try.
+const tree = branchTree({ graph, docs: frame.nodes, views: frame.views.map(v =>
+  ({ ...v, ids: new Set(v.ns.map(n => n.id)), groups: new Map((v.groups ?? []).map(g => [g.id, g.members])) })) });
+if (tree) {
+  const { cells } = branchMap(tree), placed = [...cells.values()];
+  assert.deepEqual(new Set(cells.keys()), ids);
+  for (const [id, cell] of cells)
+    assert(id === tree.root || cell.y > cells.get(tree.parents.get(id)).y, 'a card stands above its topic');
+  for (const [i, a] of placed.entries()) for (const b of placed.slice(i + 1))
+    assert(a.x >= b.x + b.width || b.x >= a.x + a.width || a.y >= b.y + b.height || b.y >= a.y + a.height, 'cards overlap');
+}
+const all = tree ? [] : frame.views.flatMap(v => v.groups || []);
 assert(all.length <= 30, 'too many groups to check (max 30)');
 // Try every combination of up to ten groups. Beyond that, try none, one, two, all but one and all.
 const bits = all.map((_, i) => 1 << i);
@@ -78,5 +91,5 @@ for (const mask of masks) {
 }
 const reopened = layoutView({id:'main', order, groups:[]}, graph, cardSize);
 assert.deepEqual(reopened.ns.map(n => [n.id,n.x,n.y]), frame.views[0].ns.map(n => [n.id,n.x,n.y]));
-console.log(JSON.stringify({nodes:order.length, edges:graph.length, views:frame.views.length,
+console.log(JSON.stringify({nodes:order.length, edges:graph.length, views:frame.views.length, open:!!tree,
                             groupings, layouts, projections, widths, reopened:true}));

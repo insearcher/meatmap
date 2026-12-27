@@ -264,7 +264,7 @@ python3 -IB okf/tests/run.py --map ./map.mjs
 
 The tests use temporary directories, synthetic snapshots and a transport double. For each build, they run the stock checker and renderer, verify directed routes and use the renderer's layout functions to check compatible folds and reopening. The projection test checks the geometry on both axes at five scales without automating a browser.
 
-Limits include 32 sources, 1,000 documents, 2 MiB per document, 32 MiB of Markdown per source and 30 declared groups. The build checks every folding combination of up to ten groups. With more, it checks each group and pair on its own, all groups but one, and all of them together.
+Limits include 32 sources, 1,000 documents, 2 MiB per document, 32 MiB of Markdown per source. A map whose index lists its topics always stays open, so the build checks that every card has its own place below its topic. Any other map can have up to 30 groups. The build checks every folding combination of up to ten of them. With more, it checks each group and pair on its own, all groups but one, and all of them together.
 
 The [Pages example](examples/pages.yml.example) is inactive. It shows how to publish from a repository containing this distribution, either manually or after a push to `main`. The workflow prepares a temporary Python environment and uploads only the generated HTML.
 

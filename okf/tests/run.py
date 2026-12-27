@@ -415,8 +415,14 @@ x-editor:'''))
     assert ('subject-00','first-00') in sections and ('subject-01','elsewhere') in sections
     assert ('subject-00','other-00') not in sections and len(sections)==25
     passed.append('section-link-only-where-needed')
-    # None, twelve alone, 66 pairs, twelve times all but one, all.
-    assert s.load(site/'report.json')['layout']['groupings']==92
+    # The index lists the topics, so the reader never folds them.
+    layout = s.load(site/'report.json')['layout']
+    assert layout['open'] and layout['groupings']==1, layout
+    # Without the contents: none, twelve alone, 66 pairs, twelve times all but one, all.
+    chain = tmp/'chain.html'
+    chain.write_text((site/'index.html').read_text().replace('"rel":"section"','"rel":"follows"'))
+    layout = json.loads(build.run_node(BASE/'check-layout.mjs',renderer,chain))
+    assert not layout['open'] and layout['groupings']==92, layout
     passed.append('more-than-ten-groups')
     (base/'wiki/events/other-05.md').unlink()
     denied('group-of-one','at least two pages: subject-05',config,target=site)
@@ -430,8 +436,10 @@ x-editor:'''))
     assert [g['id'] for g in view['groups']]==[k for k in subjects if k!='subject-05'], view['groups']
     passed.append('topics-fold-on-their-own')
     # An area stands above its topics. It never folds and always links to them, even if they cite each other.
+    # A topic that relies on its own event still holds it.
     (base/'wiki/topics/kitchen.md').write_text('---\ntype: synthesis\nx-id: kitchen\n---\n# Kitchen\n')
-    for k, extra in (('subject-02',''),('subject-03','x-evidence:\n  - {target: topics/subject-02, role: follows, reason: Next.}\n')):
+    relies = 'x-evidence:\n  - {target: events/first-02, role: supports, reason: Result.}\n'
+    for k, extra in (('subject-02',relies),('subject-03','x-evidence:\n  - {target: topics/subject-02, role: follows, reason: Next.}\n')):
         (base/'wiki/topics'/(k+'.md')).write_text('---\ntype: synthesis\nx-id: %s\nx-nsz-parent: kitchen\n%s---\n# %s\n' % (k,extra,k))
     publish(config,target=site)
     view = next(v for v in frame(site)['views'] if v['groups'])

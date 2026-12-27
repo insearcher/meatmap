@@ -13,7 +13,7 @@ const usage = 'Usage: node scripts/install-skill.mjs <codex|claude|bb> [--apply]
 const runtime = [
   'LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.txt', 'package.json', 'viewer.html', 'map.mjs',
   'adapters/document-view.mjs', 'adapters/project-files.mjs', 'cli/html.mjs', 'cli/citations.mjs',
-  'src/orientation.js',
+  'src/branches.js', 'src/orientation.js',
   'core/card-data.mjs', 'core/direction.mjs', 'core/document-data.mjs', 'core/documents.mjs',
   'core/fields.mjs', 'core/goals.mjs', 'core/materials.mjs', 'core/model.mjs', 'core/overview.mjs',
   'core/projection.mjs', 'core/reading-paths.mjs',

@@ -88,6 +88,15 @@ test('a reverse citation never cancels a dependency between two groups', () => {
   assert.throws(() => layoutView({ order, groups }, graph), /Projected dependency cycle/);
 });
 
+test('a topic stays above an article that it also relies on', () => {
+  const order = ['index', 'topic', 'first', 'second'];
+  const section = (a, b) => ({ ...link(a, b), rel: 'section' });
+  const graph = [link('first', 'topic'), link('second', 'topic'), section('index', 'topic'), section('topic', 'first'), section('topic', 'second')];
+  const view = layoutView({ order }, graph), at = new Map(view.ns.map((n) => [n.id, n.x]));
+  for (const e of view.es) assert.equal(!!e.undirected, e.raw[0] < 2);
+  assert(at.get('index') < at.get('topic') && at.get('topic') < at.get('first'));
+});
+
 test('all fold combinations retain every link and a rightward fork and join', () => {
   const order = ['begin', 'a', 'b', 'c', 'd', 'join'];
   const graph = [

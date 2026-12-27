@@ -20,9 +20,11 @@ function rank(nodes, edges) {
   };
   // Strong dependencies already form a DAG. Context and untyped legacy
   // connections can close a loop, and must never reverse a dependency.
+  // A section comes next, because a topic stays above an article that it
+  // also relies on.
   for (const e of edges) if (e.type === 'uses') connect(e);
-  for (const e of edges) {
-    if (e.type === 'uses') continue;
+  const loose = edges.filter((e) => e.type !== 'uses');
+  for (const e of [...loose.filter((e) => e.section), ...loose.filter((e) => !e.section)]) {
     const reachable = new Set([e.to]);
     for (const id of reachable) {
       if (id === e.from) break;
@@ -288,6 +290,7 @@ export function projectLayout(frame) {
 export function layoutView(spec, graph, metrics) {
   const { id, title, initial, groups = [] } = spec;
   const { ids, edges, internal } = projectView(spec, graph);
+  for (const e of edges) e.section = e.raw.some((i) => graph[i].rel === 'section');
   if (!ids.length) throw Error('empty document view');
   const { points, routes } = projectLayout({ nodes: ids.map((id, i) => ({ id, root: i === 0 })), edges });
   const ns = ids.map((id) => ({ id, ...points.get(id), ...spec.labels?.[id] }));
