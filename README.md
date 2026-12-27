@@ -35,7 +35,7 @@ If you record which version of a report you used and keep its history, Meat Map 
 | Pick up a project after a break | [Try the handover exercise](https://github.com/insearcher/meatmap-history/blob/main/wiki/try.md) |
 | Try the reader offline | [Open the ferry example](#open-the-example) |
 | Map my Markdown wiki | [Use the OKF converter](#build-a-map-from-your-wiki) |
-| See whether the work still serves the goals | [Keep the goals in view](#keep-the-goals-in-view) |
+| See whether the work still serves the goals | [Spot the misplaced task](https://insearcher.github.io/meatmap-history/goals/) or [see how goals work](#keep-the-goals-in-view) |
 | Connect multiple repositories | [Try the two-repository example](okf/README.md#combine-repositories) |
 | Follow a live project beside a BB thread | [Install the BB plugin](integrations/bb/README.md#install) |
 | Work with Codex, Claude Code or BB | [Install the offline skill](docs/install-skill.md) or [copy a one-time prompt](#give-an-agent-the-task) |
