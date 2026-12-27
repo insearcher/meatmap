@@ -186,11 +186,11 @@ groups: [{"id":"overview","members":["speed","price"]}]
 # Cafe menu
 ```
 
-A grouped map opens on **Overview**, one card for each group. Click a group to reveal its steps. **Details** shows the full map. Keep existing `startFolded` metadata intact in old projects. This reader ignores that legacy hint. Omit it from new views. Zoom normally scales the current graph without changing labels or groups.
+If the first card links to most of the groups with `section`, the map is always open as a whole, with the articles of each group below its card. Any other grouped map opens on **Overview**, one card for each group. Click a group to reveal its steps. **Details** shows the full map. Keep existing `startFolded` metadata intact in old projects. This reader ignores that legacy hint. Omit it from new views. Zoom normally scales the current graph without changing labels or groups.
 
 Link to another article of the same map as `[its title](#article/ID/)`, or `#article/ID/?section=heading-words` for a heading. The reader opens it in place and **Back** returns. An address that is not on the map stays plain text.
 
-In grouped projects readers can turn on **Semantic zoom** from the menu. This starts on the overview. Zooming into a group keeps its first visible step under the pointer and leaves neighboring groups alone. Zoom out to return to the last manually chosen view. Switching the option off restores the full graph. The choice is local to the open reader.
+On a map that opens on **Overview** readers can turn on **Semantic zoom** from the menu. This starts on the overview. Zooming into a group keeps its first visible step under the pointer and leaves neighboring groups alone. Zoom out to return to the last manually chosen view. Switching the option off restores the full graph. The choice is local to the open reader.
 
 To split a topic after approval, preserve the original and link new articles to it. To combine several topics, keep each original and cite the exact inputs in a synthesis. Grouping affects only the view. Keep objections accessible and identify the author of the overview.
 

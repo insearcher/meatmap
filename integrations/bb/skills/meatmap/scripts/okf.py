@@ -92,9 +92,10 @@ def findings(sources):
                 found.append('topic without x-through: '+path)
                 continue
             through = when(topic['x-through'], path)
-            # The goal page sums up the whole base, so it answers for every event.
+            # The goal page sums up the whole base and an area sums up its topics.
+            inside = {key, *(k for k, p in pages.items() if heads[p].get('x-nsz-parent') == key)}
             late = [q for q, at in times.items() if through and at > through
-                    and (topic.get('type') == 'goal' or heads[q].get('x-nsz-parent') == key)]
+                    and (topic.get('type') == 'goal' or heads[q].get('x-nsz-parent') in inside)]
             if late:
                 found.append(f'bring {path} up to date, then x-through. Newer events: {len(late)}, latest {max(late, key=times.get)}')
     return found

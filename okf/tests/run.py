@@ -429,6 +429,17 @@ x-editor:'''))
     view = next(v for v in frame(site)['views'] if v['groups'])
     assert [g['id'] for g in view['groups']]==[k for k in subjects if k!='subject-05'], view['groups']
     passed.append('topics-fold-on-their-own')
+    # An area stands above its topics. It never folds and always links to them, even if they cite each other.
+    (base/'wiki/topics/kitchen.md').write_text('---\ntype: synthesis\nx-id: kitchen\n---\n# Kitchen\n')
+    for k, extra in (('subject-02',''),('subject-03','x-evidence:\n  - {target: topics/subject-02, role: follows, reason: Next.}\n')):
+        (base/'wiki/topics'/(k+'.md')).write_text('---\ntype: synthesis\nx-id: %s\nx-nsz-parent: kitchen\n%s---\n# %s\n' % (k,extra,k))
+    publish(config,target=site)
+    view = next(v for v in frame(site)['views'] if v['groups'])
+    assert {g['id'] for g in view['groups']}=={k for k in subjects if k!='subject-05'}, view['groups']
+    sections = {(e['a'],e['b']) for e in frame(site)['graph'] if e['rel']=='section'}
+    assert {('index','kitchen'),('kitchen','subject-02'),('kitchen','subject-03'),('index','subject-04')} <= sections
+    assert ('index','subject-02') not in sections
+    passed.append('an-area-holds-topics')
     passed += check_goals(tmp, publish, denied)
     return passed
 

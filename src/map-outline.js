@@ -85,7 +85,8 @@ export function documentOutline({ views, docs, graph }, vertical) {
 export function outlineTarget(tree, key) {
   const entry = key ? tree.entries.get(key) : tree.root;
   if (!entry) return null;
-  const path = entry.items ? [...entry.parents, entry.id] : entry.parents;
+  // The whole map has no levels to enter. A topic is a place on it.
+  const path = tree.branches ? [] : entry.items ? [...entry.parents, entry.id] : entry.parents;
   const id = key ? key.replace(/^group:/, '') : entry.view.initial;
   const document = entry.view.ids.has(id) ? id : entry.ids[0];
   return { key, path, document, view: entry.view, mode: entry.mode, ids: new Set(entry.ids) };

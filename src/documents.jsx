@@ -20,6 +20,8 @@ import { roles, relations, states, label, no, provenance, review } from './docum
 import { Icon } from './document-icon.jsx';
 import { ArticleSheet, usePhone } from './mobile-sheet.jsx';
 import { Canvas } from './canvas.jsx';
+import { BranchCanvas } from './branch-canvas.jsx';
+import { branchOutline, branchTree } from './branches.js';
 import { atStep, cardFor, foldedView } from './stage.js';
 import { readArticle, ArticleLinks, Materials } from './article.jsx';
 import { SourceContext, useSourceState } from './source-notes.jsx';
@@ -308,8 +310,15 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
   const panelRef = useRef(null),
     graph = useRef(null);
   const by = useMemo(() => new Map(map.nodes.map((d) => [d.id, d])), [map]);
-  const slice = useMemo(() => atStep(map, by, step), [map, by, step]);
-  const tree = useMemo(() => documentOutline(slice, vertical), [slice, vertical]);
+  const slice = useMemo(() => {
+    const slice = atStep(map, by, step), branches = branchTree(slice);
+    // A map with a contents page is always open. Its topics are rows of the
+    // same map, so it needs no folded view.
+    return branches ? { ...slice, branches, views: [branches.view] } : slice;
+  }, [map, by, step]);
+  const branches = slice.branches;
+  const tree = useMemo(() => branches ? branchOutline(branches, slice.docs) : documentOutline(slice, vertical),
+    [slice, vertical]);
   // The reader owns the initial detail level, including for snapshots that
   // carry the old startFolded hint. A map with topics opens on them, also
   // before a link finds its topic. A question needs the full map, because its
@@ -388,10 +397,11 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
     return { view, document: highlight.endpoints.get(row.doc.id), ids: new Set(highlight.marked.keys()), action: 'trail' };
   }, [row, goal, highlight, view]);
   const n = by.get(view.ids.has(picked) ? picked : view.ns[0].id);
-  const currentRow = navigation?.view === view && navigation.document === n.id
+  const currentRow = branches ? (navigation?.key === '' && navigation.document === n.id ? '' : n.id)
+    : navigation?.view === view && navigation.document === n.id
     ? navigation.key : view.groups.has(n.id) ? 'group:' + n.id : n.id;
-  const stepsInTopic = !view.groups.has(n.id)
-    ? slice.views[grouped]?.groups.get(n.id) : null;
+  const stepsInTopic = branches ? tree.entries.get(n.id)?.items?.map((item) => item.id)
+    : !view.groups.has(n.id) ? slice.views[grouped]?.groups.get(n.id) : null;
   // Text on demand waits for an explicit click.
   const [opened, open] = useState(!host.lazy || !!read);
   const { content, outline, pending } = host.useArticle(model, frame, n, opened && !outside);
@@ -546,6 +556,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
   }
   // Open the topic that holds the article. In the full map stay there.
   function reveal(id) {
+    if (branches) return visit(id, 'reading', { document: id });
     if (grouped > 0 && view !== slice.views[0])
       return visit(tree.entries.get(id).parents.at(-1) ?? id, 'reading', { document: id });
     if (!view.ids.has(id)) resetView(0);
@@ -780,7 +791,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
     }
     if (!target || (target.question && !path)) return unavailable();
     const { kind, key, section } = target;
-    const entry = kind === 'topic' ? 'group:' + key : key;
+    const entry = kind === 'topic' && !branches ? 'group:' + key : key;
     const item = tree.entries.get(entry);
     if ((kind === 'article' || kind === 'topic') && !item) return unavailable();
     let heading;
@@ -811,6 +822,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
     setSide('right', false);
     const topic = kind === 'topic' ? entry : path && questionTopic(tree, path.members);
     if (topic) visit(topic, 'fit');
+    else if (branches) visit('', 'fit', path && { document: path.members[0] });
     else {
       const level = kind === 'home' ? start : 0;
       resetView(level);
@@ -1003,7 +1015,13 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
               onClose={() => dismiss('left')} search={search} onPick={readResult} />
           </Rail>
           <div className="outlineCanvas" ref={graph} tabIndex={-1}>
-            <Canvas
+            {branches ? <BranchCanvas slice={slice} by={by} view={view} selected={n.id} jump={openTopic} choose={choose}
+              onCounter={openCounter} highlight={highlight?.marked.size ? highlight : null} marks={goals?.marks}
+              navigation={trailCamera || navigation} readCamera={readCamera} phone={phone} sheet={sheet}
+              inspect={(wire, trigger) => {
+                setConnection({ wire, view, trigger });
+                page('connection');
+              }} /> : <Canvas
               phone={phone}
               sheet={sheet}
               desktop={desktop}
@@ -1025,7 +1043,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
               onCounter={openCounter}
               filePreview={filePreview}
               zoomTopic={autoZoom ? zoomTopic : null}
-            />
+            />}
             {goals && (
               <GoalBox goals={goals} active={goal} pos={goal ? pos : -1} goStep={goStep} open={goalsOpen}
                 setOpen={setGoalsOpen} pick={pickGoal} clear={() => setPathHistory([])} read={readGoal}

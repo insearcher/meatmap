@@ -18,7 +18,7 @@ const { width: NW, step: DX } = cardSize;
 const controls = 42;
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function Topic({ data, leaving = false }) {
+export function Topic({ data, leaving = false }) {
   const { n, related, chosen, count, h, mini, warning } = data;
   const { counts, state, total } = data.details;
   const bundle = count > 0;

@@ -9,7 +9,7 @@ Help the reader recover the goal, progress, open questions and next action in a 
 
 ## Every map, including prototypes and exports
 
-Follow the [reading direction rules](references/principles.md). Keep the shared left-to-right layout in snapshots. The reader follows the window shape, stacking four or more cards of one rank in a column in a tall panel and in a row in a wide one, and offers both directions beside zoom. Never wrap a chain into a grid. After each fold or expansion, verify that every arrow advances in the selected direction, the directed graph is acyclic and dependencies survive. Keep the last valid view if a check fails.
+Follow the [reading direction rules](references/principles.md). Keep the shared left-to-right layout in snapshots. The reader follows the window shape, stacking four or more cards of one rank in a column in a tall panel and in a row in a wide one, and offers both directions beside zoom. Never wrap a chain into a grid. A base with an index and topics is drawn as branches instead, where every level means "part of". After each fold or expansion, verify that every arrow advances in the selected direction, the directed graph is acyclic and dependencies survive. Keep the last valid view if a check fails.
 
 ## Project tab and initialization
 
@@ -45,7 +45,7 @@ Before handing off a document project, [review each changed report in isolation]
 
 For a document linked to a prompt, reply, meeting or other original, follow [Open an original](references/documents.md#open-an-original). Preserve the exact message or time reference for that edition. Keep private links out of shared projects.
 
-An OKF base takes its topics from the pages. In a `meatmap/1` project, [group existing articles in views](references/documents.md#group-a-large-map) once the map no longer fits on one screen. Keep approved originals intact. A grouped map opens on **Overview** with semantic zoom off. Readers can choose **Details** for every document or opt into **Semantic zoom** from the menu.
+An OKF base takes its topics from the pages. In a `meatmap/1` project, [group existing articles in views](references/documents.md#group-a-large-map) once the map no longer fits on one screen. Keep approved originals intact. A map whose first card lists the topics is always open as a whole. Any other grouped map opens on **Overview** with semantic zoom off. Readers can choose **Details** for every document or opt into **Semantic zoom** from the menu.
 
 ## Build locally
 

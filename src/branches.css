@@ -1,0 +1,30 @@
+/* The whole map of a base. Its cards are the usual cards at two sizes. */
+.mmDocuments .branchWrap .mapCard:not(.branchHead) {grid-template-rows:20px minmax(0,1fr) 22px;padding:10px 12px 7px;}
+.mmDocuments .branchWrap .mapCard:not(.branchHead) .short {-webkit-line-clamp:2;}
+.mmDocuments .branchHead {grid-template-rows:24px minmax(0,1fr);padding:16px 18px;border-radius:14px;}
+.mmDocuments .branchHead .cardMeta {font-size:16px;gap:7px;}
+.mmDocuments .branchHead .cardMeta svg {width:20px;height:20px;}
+.mmDocuments .branchHead .short {line-height:1.16;font-weight:620;-webkit-line-clamp:4;}
+/* From afar a card keeps its name, and then only the color of its state. */
+.mmDocuments .branchWrap[data-far] .branchHead {display:flex;justify-content:center;padding:6px 10px;}
+.mmDocuments .branchWrap[data-far] .mapCard {box-shadow:none;border-width:max(1px,calc(.8px / var(--mapScale)));}
+.mmDocuments .branchWrap[data-far] .mapCard:not(.branchHead) {--tint:var(--cardText);--part:9%;display:flex;border-color:transparent;padding:4px 12px;background:color-mix(in srgb,var(--tint) var(--part),var(--bg));}
+.mmDocuments .branchWrap[data-far] .mapCard:not(.branchHead):is([data-tone=active],[data-tone=waiting],[data-tone=review],[data-tone=pause]) {--tint:var(--stamp);--part:24%;}
+.mmDocuments .branchWrap[data-far=color] .mapCard:not(.branchHead) {--part:19%;}
+.mmDocuments .branchWrap[data-far=color] .mapCard:not(.branchHead):is([data-tone=active],[data-tone=waiting],[data-tone=review],[data-tone=pause]) {--part:82%;}
+.mmDocuments .branchWrap[data-far] .mapCard:not(.branchHead) > :is(.cardMeta,.cardFooter) {display:none;}
+.mmDocuments .branchWrap[data-far] .mapCard:not(.branchHead) .short {text-align:left;text-wrap:wrap;line-height:1.12;font-size:min(calc(9.5px / var(--mapScale)),42px);}
+.mmDocuments .branchWrap[data-far=color] .mapCard:not(.branchHead) .short {display:none;}
+.mmDocuments .branchWrap[data-far] .cardMark {
+  top:0;right:0;left:auto;height:100%;width:100px;padding:0;align-items:center;justify-content:center;border-radius:inherit;
+}
+.mmDocuments .branchWrap[data-far] .cardMark svg {width:76px;height:76px;margin:0;}
+.mmDocuments .branchWrap[data-far=name] .cardMark {width:56px;}
+.mmDocuments .branchWrap[data-far=name] .cardMark svg {width:44px;height:44px;}
+.mmDocuments .branchWrap[data-far=name] .mapCard:has(.cardMark) {padding-right:62px;}
+.mmDocuments .branchWrap[data-far] .cardMark :is(span,small) {display:none;}
+.mmDocuments .branchWrap[data-far] .mapCard:is(.chosen,.related,:hover) {outline:calc(2px / var(--mapScale)) solid var(--ring);outline-offset:calc(1px / var(--mapScale));}
+.mmDocuments .branchWrap[data-far] .mapCard:is(.related,:hover):not(.chosen) {outline-width:calc(1.4px / var(--mapScale));}
+.mmDocuments .branchWrap[data-far] .mapCard[data-path=context]:not(.chosen,:hover,:focus-within) {opacity:.34;}
+.mmDocuments[data-frame] .branchWrap[data-far] .mapCard[data-path=lit]::after {border-width:calc(1.6px / var(--mapScale));}
+.mmDocuments .branchWrap[data-far] .memberAmount {font-size:calc(11px / var(--mapScale));line-height:1.3;border-radius:1em;padding:.1em .5em;}

@@ -502,6 +502,17 @@ def goals(items, warnings):
     return result
 
 
+def contents_pages(items):
+    """Overviews under the index, and overviews with pages of their own inside those."""
+    filled={p.parent for p in items.values()}
+    def listed(p, seen=()):
+        above=items.get(p.parent)
+        if p.role!='synthesis' or above is None or p.id in seen:
+            return False
+        return above.parent is None or (p.id in filled and listed(above,(*seen,p.id)))
+    return {k for k,p in items.items() if listed(p)}
+
+
 def linearize(items):
     children = collections.defaultdict(list)
     for k, page in items.items():
@@ -577,10 +588,12 @@ def project(spec, sources, folder):
             if declared:
                 why=spec.get('parent_reason','x-nsz-parent → {parent}').replace('{parent}',declared)
             p.section = {'from':parent, 'rel':'section','why':line(p.config.get('why', why))}
+    contents=contents_pages(items)
     for p in items.values():
-        # An input from the same section already leads here. The index still sets the order.
+        # An input from the same section already leads here. The index still sets
+        # the order. The contents always link to their own areas and topics.
         near = any(q.parent==p.parent or q.id==p.parent for q in inputs(p,items))
-        if p.section and ('parent' in p.config or not near):
+        if p.section and ('parent' in p.config or p.id in contents or not near):
             p.links.append(p.section)
     attach_references(items,spec.get('references',[]),warnings)
     attach_links(items)
@@ -606,8 +619,10 @@ def project(spec, sources, folder):
         visible=order if key=='main' else walk(start)
         listed=view.get('groups',[])
         if listed=='auto':
-            # Every overview under the index folds once it has two pages of its own.
-            listed=[k for k in visible if items[k].parent==order[0] and items[k].role=='synthesis' and len(walk(k))>2]
+            # Every topic folds once it has two pages of its own. An area only
+            # holds topics, so it stays open above them.
+            areas={items[k].parent for k in contents if len(walk(k))>1}
+            listed=[k for k in visible if k in contents and k not in areas and len(walk(k))>2]
         groups=[dict(id=g,members=walk(g)[1:]) for g in listed]
         for g in groups:
             need(len(g['members'])>1,'a group needs at least two pages: '+g['id'])

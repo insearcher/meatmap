@@ -1,6 +1,6 @@
 # Keep a project base in OKF
 
-New projects start here. A base is a Git folder of Markdown pages. Topics say where the work stands today. Events record one step each. The map is built from these pages, so nobody draws it, and it opens on the topics instead of every document at once.
+New projects start here. A base is a Git folder of Markdown pages. Topics say where the work stands today. Events record one step each. The map is built from these pages, so nobody draws it. It is always open as a whole, with the topics in a row and the events of each topic below it.
 
 | Path | What it holds | When it changes |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ New projects start here. A base is a Git folder of Markdown pages. Topics say wh
 | `wiki/topics/<id>.md` | Where one line of work stands today | After every event in it |
 | `wiki/events/DATE-<id>.md` | One step, such as a task, a report or a decision | Only its `x-work-state`. A correction is a new event |
 | `wiki/index.md` | The topics in reading order | When a topic is added, renamed or moved |
-| `map.json` | Where the pages are and that topics fold | Rarely |
+| `map.json` | Where the pages are and that topics hold their events | Rarely |
 
 ## Start a base
 
@@ -22,7 +22,7 @@ python3 -IB scripts/okf.py init /work/cafe-memory --title "Cafe" --goal "How can
 
 4. Record the owner's answer with the `meatmap-goals` skill. Keep their words and mark a done sign that you wrote as your proposal.
 5. Create the first two or three topics from the work you know about and list them in `wiki/index.md`. A topic is a line of work that takes several steps and that the owner would look for by name, such as "Shorter menu" or "Suppliers". Avoid "Reports", "Week 1" and "Other".
-6. Check the base, make the first commit and [connect it](project.md#connect-without-editing-the-code-project) with `--local --okf`. Open the tab and confirm that the topics are folded.
+6. Check the base, make the first commit and [connect it](project.md#connect-without-editing-the-code-project) with `--local --okf`. Open the tab and confirm that every event hangs below its topic.
 
 ## Record a step
 
@@ -75,9 +75,17 @@ x-through: "2026-03-02T14:20:00Z"
 Service is two minutes faster with the shorter menu ([timing](../events/2026-03-02-speed.md)). The owner decides whether to run a lunch trial.
 ```
 
-`x-through` is the time of the latest event that the topic takes into account. Rewrite the text first and move `x-through` after that. The goal page sums up every topic, so its `x-through` covers all events. Add each new topic to `wiki/index.md` as a list item with a link and one sentence about it. A topic folds on the map once it has two events.
+`x-through` is the time of the latest event that the topic takes into account. Rewrite the text first and move `x-through` after that. The goal page sums up every topic, so its `x-through` covers all events. Add each new topic to `wiki/index.md` as a list item with a link and one sentence about it. A topic gets its own branch on the map once it has two events.
 
 Split a topic when its events answer different questions. Move an event by changing its `x-nsz-parent`.
+
+## Put areas above many topics
+
+Up to seven topics read well in one row. Beyond that, suggest areas to the owner, such as "Where we look for orders" above "Newspapers", "Games" and "Printing". An area joins topics that serve one purpose. Change this top level only with the owner's consent, because it is how they find their way around.
+
+An area is one more page in `wiki/topics/` with `type: "synthesis"`. Add its `x-id` as `x-nsz-parent` to each of its topics. Events stay with their topics. In `wiki/index.md` list the area before its topics.
+
+Give the area a conclusion of its own. Say how this direction is going across its topics and what comes next. Its `x-through` covers the events of all its topics. If there is nothing to say beyond the list of topics, leave the area out.
 
 ## Check and commit
 
@@ -85,7 +93,7 @@ Split a topic when its events answer different questions. Move an event by chang
 python3 -IB scripts/okf.py check /work/cafe-memory
 ```
 
-The check builds the map in a temporary folder. It names events without a topic, topics that lag behind their events, wrong file names, broken links and BB addresses in the text. Fix the findings before you commit. Exit 2 means findings and exit 1 means that the map cannot be built.
+The check builds the map in a temporary folder. It names events without a topic, topics and areas that lag behind their events, wrong file names, broken links and BB addresses in the text. Fix the findings before you commit. Exit 2 means findings and exit 1 means that the map cannot be built.
 
 The tab shows the last local commit, so commit each finished step with its topic. Commit and push only within the permissions you have. Stage files by name.
 

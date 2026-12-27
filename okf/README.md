@@ -82,7 +82,7 @@ x-materials:
 | `x-origin`, `x-textkind` | The same values as `origin` and `textKind` above. |
 | `x-uses` | Used pages by `id`, with the `edition` and `basis` seen at the time. The report warns if both differ from the `x-record-sha256` and `x-basis` now on that page. |
 
-A page gets no section link if some of its evidence comes from the same section. The index still sets its place in the reading order. A parent set in the descriptor always keeps its link. The build stops on a missing target, an unknown role or state, and a cycle. A descriptor overrides the state, origin and text kind on the page.
+A page gets no section link if some of its evidence comes from the same section. The contents are the exception. The index always links to its topics, and so does an area, a `synthesis` page that holds other topics. The index still sets its place in the reading order. A parent set in the descriptor always keeps its link. The build stops on a missing target, an unknown role or state, and a cycle. A descriptor overrides the state, origin and text kind on the page.
 
 ### Keep the goals in view
 
@@ -250,7 +250,7 @@ The descriptor also accepts the following optional keys.
 
 - `pages`, keyed by `name/path.md`, with overrides such as `id`, `parent` and `why`
 - `first` for ordered IDs
-- `views`, including `main`. List `synthesis` page IDs under `groups` to fold their pages. The map then opens in Overview. Each needs at least two pages under it. Write `"groups": "auto"` to fold every `synthesis` page right under the index as soon as it has two pages of its own
+- `views`, including `main`. List `synthesis` page IDs under `groups` to fold their pages. If the index lists them, the map stays open and hangs the pages below each topic. Otherwise it opens in Overview. Each needs at least two pages under it. Write `"groups": "auto"` to do this for every topic as soon as it has two pages of its own. A topic is a `synthesis` page under the index or under an area
 - `section_reason`, with placeholders `{parent}` and `{child}`
 - `parent_reason`, with the declared `{parent}`
 

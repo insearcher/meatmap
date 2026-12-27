@@ -190,7 +190,7 @@ for (const wide of [false, true]) {
   });
 }
 
-test('the project panel opens on topics and follows links between articles up to a heading', async t => {
+test('the project panel opens the whole map and follows links between articles up to a heading', async t => {
   const { snapshot, model } = topicFixture(t);
   const calls: string[] = [], shown: string[] = [];
   const { click, find, d } = render(t, snapshot, w => {
@@ -202,9 +202,11 @@ test('the project panel opens on topics and follows links between articles up to
       ports[0].close();
     };
   }, true, true);
-  await find('[data-view="main:fold"] [data-doc=start].chosen');
+  await find('.branchWrap [data-doc=start].chosen');
   d.defaultView!.MessageChannel = MessageChannel;
-  assert.deepEqual([...d.querySelectorAll<HTMLElement>('[data-doc]')].map(n => n.dataset.doc).sort(), ['start', 'work']);
+  assert.deepEqual([...d.querySelectorAll<HTMLElement>('[data-doc]')].map(n => n.dataset.doc).sort(), ['plan', 'result', 'start', 'work']);
+  // Nothing is folded, so there is no level to switch and no direction to choose.
+  assert.equal(d.querySelector('.level, .levelTrail, .mapDirection, [data-tool=semantic-zoom]'), null);
   await click('[data-doc=start]');
   const link = await find('.recap article[data-selected=start] a');
   assert.equal(link.getAttribute('href'), '#article/plan/');
@@ -213,8 +215,7 @@ test('the project panel opens on topics and follows links between articles up to
   assert.match(d.querySelector('.recap article')!.textContent!, /the removed note/);
   link.click();
   await find('.recap article[data-selected=plan] h1');
-  // The topic that holds the article stands for it on the map.
-  await find('[data-view="main:fold"] [data-doc=work].chosen');
+  await find('[data-doc=plan].chosen');
   await click('.recap article a');
   await find('.recap article[data-selected=result] h2');
   await t.waitFor(() => assert.deepEqual(shown, ['Scope']));
@@ -224,10 +225,13 @@ test('the project panel opens on topics and follows links between articles up to
   await find('.recap article[data-selected=start] h1');
   assert.deepEqual(calls, ['start', 'plan', 'result', 'plan', 'start']);
   assert.deepEqual(shown, ['Scope']);
-  // Inside another level a link to the start opens the card on its own level.
-  await click('[data-doc=work]');
-  await find('[data-crumb], [data-doc=plan]');
-  assert.equal(d.querySelector('[data-doc=start]'), null);
+  // The contents list the articles of a topic under it.
+  await click('.outlineToggle');
+  await click('.outlineArrow');
+  assert.deepEqual([...d.querySelectorAll<HTMLElement>('.outlineName')].map(b => b.dataset.outlineId), ['', 'start', 'work', 'plan', 'result']);
+  await click('[data-outline-id=result]');
+  await find('[data-doc=result].chosen');
+  assert.equal(d.querySelectorAll('[data-doc]').length, 4);
 });
 
 test('an article shows its pictures and opens the files and folders of the same commit', async t => {
@@ -269,37 +273,39 @@ test('an article shows its pictures and opens the files and folders of the same 
   await t.waitFor(() => assert.equal(article.querySelector('.fileList'), null));
 });
 
-test('a saved map opens the topic of a linked article, Details stays on the full map', async t => {
+test('a saved map stays whole while its articles open one after another', async t => {
   const { html } = topicFixture(t);
   const { click, find, d } = render(t, extract(html));
-  await find('[data-view="main:fold"] [data-doc=start].chosen');
+  await find('.branchWrap [data-doc=start].chosen');
   await click('article[data-selected=start] a');
   await find('article[data-selected=plan]');
   await find('[data-doc=plan].chosen');
-  assert.equal(d.querySelector('[data-doc=start]'), null);
   await click('article a');
   await find('article[data-selected=result]');
   await find('[data-doc=result].chosen');
-  await click('[data-level=overview]');
-  // The overview keeps the place the reader left.
-  await find('[data-view="main:fold"] [data-doc=start].chosen');
-  await click('[data-level=details]');
-  await click('[data-doc=start]');
-  await click('article[data-selected=start] a');
-  await find('[data-view=main] [data-doc=plan].chosen');
+  // The topic names its articles below the text.
+  await click('[data-doc=work]');
+  await find('article[data-selected=work]');
+  assert.deepEqual([...d.querySelectorAll<HTMLElement>('[data-member]')].map(b => b.dataset.member), ['plan', 'result']);
   assert.equal(d.querySelectorAll('[data-doc]').length, 4);
 });
 
-test('the project panel and a separate page follow the window and the map, a content-sized tab does not', async t => {
+test('a map without a contents page follows the window, a content-sized tab does not', async t => {
+  // One folded step of a chain leaves no card that lists the topics.
+  const flat = (snapshot: string) => {
+    const model = JSON.parse(snapshot);
+    for (const f of model.frames) f.views = f.views.filter((v: { id: string }) => v.id !== 'main:fold');
+    return JSON.stringify(model);
+  };
   const chain = topicFixture(t), broad = topicFixture(t, ['bread', 'menu', 'staff']);
   const pressed = async (page: ReturnType<typeof render>) =>
     (await page.find('.mapDirection [aria-pressed=true]')).getAttribute('aria-label');
-  const panel = (snapshot: string, wide: boolean) => render(t, snapshot, undefined, true, true, wide);
+  const panel = (snapshot: string, wide: boolean) => render(t, flat(snapshot), undefined, true, true, wide);
   assert.equal(await pressed(panel(broad.snapshot, true)), 'Top to bottom');
   assert.equal(await pressed(panel(broad.snapshot, false)), 'Left to right');
   assert.equal(await pressed(panel(chain.snapshot, true)), 'Left to right');
   assert.equal(await pressed(panel(chain.snapshot, false)), 'Top to bottom');
-  assert.equal(await pressed(render(t, extract(broad.html), undefined, false, false, false)), 'Top to bottom');
+  assert.equal(await pressed(render(t, flat(extract(broad.html)), undefined, false, false, false)), 'Top to bottom');
   const page = panel(broad.snapshot, false);
   await page.click('.mapDirection [aria-label="Top to bottom"]');
   await page.find('.mapDirection [aria-label="Top to bottom"][aria-pressed=true]');
@@ -1045,20 +1051,19 @@ test('Git history and reconstructed steps have independent scopes and navigation
   assert.equal(d.querySelector('.gitReport, [data-tool=history]'), null);
 });
 
-test('the overview leaves out a repeated arrow until its card is pointed at', async t => {
+test('the whole map draws its branches and shows other links only when a card is pointed at', async t => {
   const { snapshot } = topicFixture(t, ['bread'], 'plan');
-  const { d, find, click } = render(t, snapshot, undefined, true, true, true);
-  await find('[data-doc="work"].bundle');
+  const { d, find } = render(t, snapshot, undefined, true, true, true);
+  await find('.branchWrap [data-doc=work]');
   const lines = () => [...d.querySelectorAll('.react-flow__edge-path')].map(e => e.getAttribute('data-line')).sort();
   const node = (id: string) => d.querySelector('.react-flow__node[data-id="' + id + '"]')!;
   const send = (type: string, id: string) => node(id).dispatchEvent(
     new d.defaultView!.MouseEvent(type, { bubbles: true, relatedTarget: d.body }));
-  await t.waitFor(() => assert.deepEqual(lines(), ['start work', 'work bread']));
+  const branches = ['start bread', 'start work', 'work plan', 'work result'];
+  await t.waitFor(() => assert.deepEqual(lines(), branches));
   send('mouseover', 'bread');
-  await t.waitFor(() => assert.deepEqual(lines(), ['start bread', 'start work', 'work bread']));
+  await t.waitFor(() => assert.deepEqual(lines(), [...branches, 'plan bread'].sort()));
+  await find('.react-flow__node[data-id=plan] .related');
   send('mouseout', 'bread');
-  await t.waitFor(() => assert.deepEqual(lines(), ['start work', 'work bread']));
-  // The full map still draws every link.
-  await click('.level');
-  await t.waitFor(() => assert.ok(lines().includes('start bread')));
+  await t.waitFor(() => assert.deepEqual(lines(), branches));
 });

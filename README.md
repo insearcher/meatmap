@@ -50,9 +50,9 @@ Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/hea
 2. The two estimates start folded into one card. Choose **Details** to see the full map, then **Overview** to fold them again.
 3. Highlight **How many fares cover the boat?** to see which articles support the calculation.
 
-A map with topics opens in **Overview**. It leaves out arrows that only repeat a way through other topics. Point at a card to see all of its links. A link in the text to another article opens it on the map, and your browser’s Back button returns to the article you came from.
+A base with an index and topics opens as one whole map, and nothing is folded. Each row of large cards is a level of the contents, from the project to its areas and topics. The articles of a topic hang below it. From afar an article is a strip in the color of its state. Press a small card to come closer and a readable one to open the article. Point at a card to see its links to other branches. The example above has no such index, so it opens in **Overview** with one step folded. A link in the text to another article opens it on the map, and your browser’s Back button returns to the article you came from.
 
-The opening layout follows the window. When four or more cards share a level, they stack in a column in a tall window and form a row in a wide one. A map with smaller levels runs along the longer side. Use the arrows beside the zoom controls to choose a direction yourself. **Full map** fits the entire graph on screen. When you highlight a question, use the arrows beside the step count to read the articles in order.
+A map without an index follows the window. When four or more cards share a level, they stack in a column in a tall window and form a row in a wide one. A map with smaller levels runs along the longer side. Use the arrows beside the zoom controls to choose a direction yourself. **Full map** fits the entire graph on screen. When you highlight a question, use the arrows beside the step count to read the articles in order.
 
 Use the buttons at either end of the header to open the contents on the left or the selected article on the right. On wide screens you can keep both panels open. Press **Esc** to close a panel.
 
