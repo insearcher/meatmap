@@ -15,7 +15,7 @@ bb plugin install git:https://github.com/insearcher/meatmap.git@main --subdirect
 bb plugin source meatmap
 ```
 
-The second command shows the installed commit. To stay on one release, replace `main` with its [tag](https://github.com/insearcher/meatmap/releases), such as `v0.4.0-alpha.34`. The reader and the plugin share one version. Plugins run with the access of your BB host, so read the source before you confirm.
+The second command shows the installed commit. To stay on one release, replace `main` with its [tag](https://github.com/insearcher/meatmap/releases), such as `v0.4.0-alpha.35`. The reader and the plugin share one version. Plugins run with the access of your BB host, so read the source before you confirm.
 
 ## Open a map
 
@@ -43,7 +43,7 @@ For a repository of [OKF](https://github.com/insearcher/meatmap/blob/main/okf/RE
 
 For an existing project, the agent can [reconstruct one task from a chosen BB message](skills/meatmap/references/reconstruction.md) within an agreed scope. The helper records a starting reference with `init --message` and finds current citations and adjacent links with `trace`. Reading the relevant conversations is a separate agent action.
 
-The visible tab checks for local edits every four seconds. The host reads only the approved project and builds an on-demand index in the connecting thread. Choose **Where we left off** in the header to show or hide a summary. Select an entry or a card to highlight its recorded inputs and read the article alongside the map. **Open file in BB** opens the verified Markdown in the native preview. Use **Full map** to fit it on screen. A base with an index and topics opens as one whole map with its branches side by side. A map without an index opens near the current topic. A tall panel then stacks four or more cards of one level in a column and a wide one puts them in a row. Links between articles open in the panel and **Back** returns.
+The visible tab checks for local edits every four seconds. The host reads only the approved project and builds an on-demand index in the connecting thread. Choose **Where we left off** in the header to show or hide a summary. Select an entry or a card to highlight its recorded inputs and read the article alongside the map. **Open file in BB** opens the verified Markdown in the native preview. Use **Full map** to fit it on screen. A base with an index and topics opens as **Stories**, a panel for each topic with its articles in the order they led to one another. Choose **Tree** in the header to see the same base by its contents. A map without an index opens near the current topic. A tall panel then stacks four or more cards of one level in a column and a wide one puts them in a row. Links between articles open in the panel and **Back** returns.
 
 The tab opens on the last map saved in this browser and replaces it in place if there is a newer one. The word **Updating…** beside the title means that the check is still running. If the project folder is unavailable, the map stays with the time when it was saved. The browser keeps the index of eight recent project folders, with titles, states and links but without article text. Any other answer about the project, such as a removed connection, deletes the saved copy. The first visit in a browser waits for the host.
 

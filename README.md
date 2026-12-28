@@ -50,7 +50,11 @@ Download the [source ZIP](https://github.com/insearcher/meatmap/archive/refs/hea
 2. The two estimates start folded into one card. Choose **Details** to see the full map, then **Overview** to fold them again.
 3. Highlight **How many fares cover the boat?** to see which articles support the calculation.
 
-A base with an index and topics opens as one whole map, and nothing is folded. Each row of large cards is a level of the contents, from the project to its areas and topics. The articles of a topic hang below it. From afar an article is a strip in the color of its state. Press a small card to come closer and a readable one to open the article. Point at a card to see its links to other branches. The example above has no such index, so it opens in **Overview** with one step folded. A link in the text to another article opens it on the map, and your browser’s Back button returns to the article you came from.
+A base with an index and topics opens as **Stories**, and nothing is folded. Each topic is a panel. Its articles run from left to right, from what came first to what followed, and the lines show which article led to which. From afar you see the names of the topics. Zoom in or press a topic for the names of its articles, and closer still for their text. Point at a card to light up what led to it and what came of it. The bar in the corner highlights one kind of article or one state, such as every open question. With a keyboard, the arrow keys move between cards and **Enter** opens one.
+
+Choose **Tree** in the header to see the same base as a table of contents. Each row of large cards is a level, from the project to its areas and topics, and the articles of a topic hang below it.
+
+The ferry example has no such index, so it opens in **Overview** with one step folded. A link in the text to another article opens it on the map, and your browser’s Back button returns to the article you came from.
 
 A map without an index follows the window. When four or more cards share a level, they stack in a column in a tall window and form a row in a wide one. A map with smaller levels runs along the longer side. Use the arrows beside the zoom controls to choose a direction yourself. **Full map** fits the entire graph on screen. When you highlight a question, use the arrows beside the step count to read the articles in order.
 
