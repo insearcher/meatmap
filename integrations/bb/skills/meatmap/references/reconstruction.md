@@ -46,7 +46,7 @@ node scripts/project.mjs trace ./cafe --message '@thread:thr_example#msg=42' --j
 
 This reads the current Markdown headers. It lists all exact matches in `sources` or `materials` and their immediate recorded links, including context and sequence. A match locates candidates. Select by task and evidence. Exit 2 means the current documents have no exact citation. Check prior editions and the task before creating another ID. Exit 1 signals an error.
 
-- Use concrete questions and tasks as labels. Explain why the work continued in the article. Preserve original evidence and its edition. Keep corrections on the same ID and record a replacement decision separately.
+- Use [subjects and tasks](labels.md) as labels. Explain why the work continued in the article. Preserve original evidence and its edition. Keep corrections on the same ID and record a replacement decision separately.
 - Recheck changed sources and overlapping messages before advancing each thread's position. Handle edited, deleted or unavailable messages as changes or gaps. Never treat a missing source as proof of completion.
 - Check one finished and one open route if available. Compare the source manifest before and after an unchanged replay. Then process only authorized additions and affected documents. Check IDs, links, duplicate tasks and open decisions. Advance the saved positions only after verification. Report the cutoff, omissions and changes.
 - Check the [reading direction](principles.md), show the complete graph and provide a private fallback when requested. A saved snapshot and a live project tab are separate. A one-time import creates no subscription.

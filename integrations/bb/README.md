@@ -15,7 +15,7 @@ bb plugin install git:https://github.com/insearcher/meatmap.git@main --subdirect
 bb plugin source meatmap
 ```
 
-The second command shows the installed commit. To stay on one release, replace `main` with its [tag](https://github.com/insearcher/meatmap/releases), such as `v0.4.0-alpha.29`. The reader and the plugin share one version. Plugins run with the access of your BB host, so read the source before you confirm.
+The second command shows the installed commit. To stay on one release, replace `main` with its [tag](https://github.com/insearcher/meatmap/releases), such as `v0.4.0-alpha.33`. The reader and the plugin share one version. Plugins run with the access of your BB host, so read the source before you confirm.
 
 ## Open a map
 
@@ -24,6 +24,8 @@ Open the fixed **Meat Map** tab in the thread panel. Use the left button to brow
 **Initialize Meat Map** asks the agent in the current thread for a plan. A new project becomes [a base of OKF pages](skills/meatmap/references/okf.md) with topics that fold on the map, and the agent asks for the goals. **Connect Meat Map** requests help with an existing link. Neither action runs setup commands directly.
 
 After checking the [project link, local checkout and permissions](skills/meatmap/references/project.md), an agent connects the shared map from the project thread.
+
+Cards are named [from the general to the concrete](skills/meatmap/references/labels.md), such as “Monitoring › System load › Beszel”. To see the names of a base as a tree, run `python3 -IB scripts/okf.py labels FOLDER` from the skill directory. For clearer names on an existing map, ask the agent to rename its cards. It proposes a table and changes the pages after your consent.
 
 ```sh
 bb meatmap connect --folder /work/cafe-memory

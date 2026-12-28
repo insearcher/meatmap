@@ -3,8 +3,10 @@
 
   python3 -IB okf.py init FOLDER --title "Cafe" --goal "How can we shorten the lunch queue?" [--by NAME]
   python3 -IB okf.py check FOLDER [--json]
+  python3 -IB okf.py labels FOLDER [--json]
 
 The check reads the files as they are now. The Meat Map tab reads the last commit.
+Labels prints the names on the cards as a tree and marks the ones to review.
 Exit 0 means no findings, 2 means findings to fix, 1 means that the map cannot be built.
 """
 import argparse
@@ -18,6 +20,8 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+# A card with others below it is read from afar, an article from close up. Both limits are about two lines.
+TOPIC, ARTICLE = 28, 48
 sys.path.insert(0, str(HERE/'shared/okf'))
 try:
     import convert
@@ -93,7 +97,10 @@ def findings(sources):
                 continue
             through = when(topic['x-through'], path)
             # The goal page sums up the whole base and an area sums up its topics.
-            inside = {key, *(k for k, p in pages.items() if heads[p].get('x-nsz-parent') == key)}
+            inside, size = {key}, 0
+            while size < len(inside):
+                size = len(inside)
+                inside |= {k for k, p in pages.items() if heads[p].get('x-nsz-parent') in inside}
             late = [q for q, at in times.items() if through and at > through
                     and (topic.get('type') == 'goal' or heads[q].get('x-nsz-parent') in inside)]
             if late:
@@ -101,17 +108,72 @@ def findings(sources):
     return found
 
 
-def check(folder, as_json):
+def named(cards):
+    """Mark labels by form alone. Whether a path makes sense is for the reader to judge."""
+    marks, seen = [], {}
+    for card in cards:
+        label, reasons = card['label'], []
+        # The first card and the goal page hold the question behind the project.
+        if card['role'] != 'goal' and len(card['path']) > 1:
+            if re.search(r'[?!？！]', label):
+                reasons.append('name the subject and move the question to the article')
+            elif re.search(r'[.…。](\s|$)', label):
+                reasons.append('use a noun phrase')
+            limit = TOPIC if card['cards'] else ARTICLE
+            if len(label) > limit:
+                reasons.append(f'shorten from {len(label)} to {limit} characters')
+            if label.casefold() in seen:
+                reasons.append('tell it apart from '+seen[label.casefold()])
+        seen.setdefault(label.casefold(), card['page'])
+        if reasons:
+            marks.append({'page': card['page'], 'label': label, 'review': reasons})
+    return marks
+
+
+def convert_pages(folder, work):
+    """Build the map in a temporary folder. Return its report, its sources and its cards from the top down."""
     need((folder/'map.json').is_file(), 'expected map.json in '+str(folder))
     files = [p.relative_to(folder).as_posix() for p in sorted(folder.rglob('*'))
              if p.is_file() and not p.is_symlink() and not any(s.startswith('.') for s in p.relative_to(folder).parts)]
-    seen = []
-    read = convert.read_source
+    seen, pages = [], {}
+    read, linearize = convert.read_source, convert.projection.linearize
     convert.read_source = lambda *args: seen.append(read(*args)) or seen[-1]
+    convert.projection.linearize = lambda items: pages.update(items) or linearize(items)
+    (work/'files.json').write_text(json.dumps(files))
+    info = convert.main(folder, work/'project', work/'files.json')
+    cards = []
+
+    def walk(parent, path):
+        for key, item in pages.items():
+            if item.parent == parent:
+                cards.append(dict(page=item.path if len(seen) == 1 else item.src.name+'/'+item.path,
+                                  role=item.role, label=item.short, title=item.title, path=path+[item.short],
+                                  cards=sum(p.parent == key for p in pages.values())))
+                walk(key, path+[item.short])
+    walk(None, [])
+    return info, seen, cards
+
+
+def labels(folder, as_json):
+    with tempfile.TemporaryDirectory(prefix='meatmap-labels-') as temp:
+        _, _, cards = convert_pages(folder, Path(temp).resolve())
+    marks = named(cards)
+    if as_json:
+        print(json.dumps({'cards': cards, 'review': marks}, ensure_ascii=False, indent=2))
+        return 0
+    for card in cards:
+        print('  '*(len(card['path'])-1)+card['label']+' · '+card['page'])
+    print()
+    for mark in marks:
+        print('Review · '+mark['page']+' · '+'; '.join(mark['review']))
+    print(len(cards), 'cards ·', len(marks), 'to review. Read each path from the top. Only you can tell whether it makes sense.')
+    return 0
+
+
+def check(folder, as_json):
     with tempfile.TemporaryDirectory(prefix='meatmap-check-') as temp:
         work = Path(temp).resolve()
-        (work/'files.json').write_text(json.dumps(files))
-        info = convert.main(folder, work/'project', work/'files.json')
+        info, seen, cards = convert_pages(folder, work)
         proc = subprocess.run(['node', str(HERE/'project.mjs'), 'check', str(work/'project'), '--json'],
                               capture_output=True, text=True, timeout=100)
         # Findings about recorded inputs are reported as warnings below.
@@ -121,6 +183,9 @@ def check(folder, as_json):
     notes = []
     if 'goals' not in header:
         notes.append('No goals yet, so the map shows no goal button. Ask the owner, then record them with the meatmap-goals skill.')
+    unclear = len(named(cards))
+    if unclear:
+        notes.append(f'{unclear} card names to review. See okf.py labels.')
     status = subprocess.run(['git', '-C', str(folder), 'status', '--porcelain', '--', '.'], capture_output=True, text=True)
     if status.returncode:
         notes.append('Not a Git repository yet. The tab needs a commit.')
@@ -148,10 +213,15 @@ def main():
     test = commands.add_parser('check', help='build the map in a temporary folder and report findings')
     test.add_argument('folder', type=Path)
     test.add_argument('--json', action='store_true')
+    names = commands.add_parser('labels', help='print the names on the cards as a tree')
+    names.add_argument('folder', type=Path)
+    names.add_argument('--json', action='store_true')
     args = parser.parse_args()
     try:
         folder = args.folder.resolve()
-        return init(folder, args.title, args.goal, args.by) if args.command == 'init' else check(folder, args.json)
+        if args.command == 'init':
+            return init(folder, args.title, args.goal, args.by)
+        return (labels if args.command == 'labels' else check)(folder, args.json)
     except (Error, OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError) as exc:
         print('Stopped: '+(str(exc) if isinstance(exc, (Error, OSError)) else type(exc).__name__+' '+str(exc)), file=sys.stderr)
         return 1

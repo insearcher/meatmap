@@ -48,7 +48,7 @@ Median service time fell from eight minutes to six. The shorter menu saved two m
 We recommend a lunch trial to measure the wait directly. Ingredient costs and evening orders are still untested.
 ```
 
-Each `docs/<id>.md` needs a matching `id`, `role`, `by`, a level-one heading and a nonempty body or an explicit list of materials. Optional `short` and `tiny` labels can shorten a title on the map. Use `sources` for other references available within scope. Give each document a meaningful title that makes sense without the chat.
+Each `docs/<id>.md` needs a matching `id`, `role`, `by`, a level-one heading and a nonempty body or an explicit list of materials. Optional `short` and `tiny` labels can shorten a title on the map. Use `sources` for other references available within scope. Give each document a title that [names its subject](labels.md) and makes sense without the chat.
 
 - Use `goal` and `topic` for context. Give each commissioned action a `task` with its owner, expected result and request source.
 - Record receipt with its delivery source and exact edition, for example “Received `cafe/speed@a9c65b8a4f96` via `trial/return`.” Record separately who accepted which part, any requested corrections and what remains open. A worker's `done` reports completion. Delivery, Git links and checks cannot establish acceptance. In a reconstruction put a later review in its own report at the correct step. Editing the original assignment would show the outcome too early.
@@ -59,7 +59,7 @@ For example, the owner may accept a working prototype for desktop and defer its 
 
 ## Read a branch without the chat
 
-**On the graph**, give the reader a question, a specific subject or an action with an object. Read the title, `short`, `tiny` and any view overrides next to their neighbors. “Three checks passed” hides both the subject and the scope. “Check storage, recovery and access” tells the reader where to look even if a check fails. Keep a number when it identifies the subject, such as a software version. Let the role and state describe progress.
+**On the graph**, give the reader a specific subject or an action with an object. Follow [the naming rules](labels.md). Read the title, `short`, `tiny` and any view overrides next to their neighbors. “Three checks passed” hides both the subject and the scope. “Check storage, recovery and access” tells the reader where to look even if a check fails. Keep a number when it identifies the subject, such as a software version. Let the role and state describe progress.
 
 | Role | Visible label | Keep in the document |
 |---|---|---|
@@ -67,7 +67,7 @@ For example, the owner may accept a working prototype for desktop and defer its 
 | Report | Lunch service time | The two-minute difference, sample size and missing queue data |
 | Report | Lunch ingredient costs | Cost comparison and objection to switching menus |
 | Synthesis | Lunch menu trade-offs | Both findings, what remains undecided and who can decide |
-| Idea | Should we run a lunch trial? | Conditions for trying it, with no claim that anyone approved it |
+| Idea | Lunch trial | Conditions for trying it, with no claim that anyone approved it |
 
 **Inside the document**, give enough context to read it directly from a link. Start with the problem or request that made this worth doing. Explain the starting conditions, options considered, method and evidence. State the outcome, limitations, any decision and its rationale, then the consequences or remaining question. Use the parts supported by the record. A narrow question may take one paragraph. Preserve long reports, tables, arguments and original materials in full. An address or a status alone cannot supply that context.
 
