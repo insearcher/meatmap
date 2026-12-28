@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Handle, MarkerType, Position, ReactFlow } from '@xyflow/react';
-import { branchWires, crossLine, fillWindow } from './branches.js';
+import { branchSize, branchWires, crossLine, fillWindow } from './branches.js';
+import { articleNames, fitText, headNames } from './card-names.js';
 import { Topic } from './canvas.jsx';
 import { CardMeta } from './card.jsx';
 import { cardDetails, cardTone } from '../core/card-data.mjs';
@@ -10,10 +11,11 @@ import { Icon } from './document-icon.jsx';
 
 const controls = 42;
 const distant = 0.42; // Below this scale a card keeps only its name,
+const distantPhone = 0.65; // on a phone it needs the room for larger text,
 const remote = 0.2; // and here an article keeps only its color.
 const readable = 0.8;
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const Scale = createContext(1);
+const Scale = createContext({ scale: 1, far: false });
 
 let ink;
 // Card titles use a semibold face. Estimate the width where there is no canvas.
@@ -23,29 +25,11 @@ function widthOf(word, font) {
   ink.font = '600 100px ' + font;
   return ink.measureText(word).width / 100;
 }
-// A line can also break after a hyphen.
-const wordsOf = (text) => text.replace(/(\S-)(?=\S)/g, '$1 ').split(/\s+/);
-// The largest size at which the wrapped words stay inside the box.
-export function fitText(text, width, height, largest, measure) {
-  const words = wordsOf(text).map(measure), space = measure(' ');
-  let low = 1, high = largest;
-  for (let n = 0; n < 12; n++) {
-    const size = (low + high) / 2;
-    let lines = 1, at = 0;
-    for (const word of words) {
-      if (at && (at + space + word) * size > width) { lines++; at = 0; }
-      at += (at ? space : 0) + word;
-    }
-    if (Math.max(...words) * size <= width && lines * size * 1.18 <= height) low = size;
-    else high = size;
-  }
-  return low;
-}
 
 // A card of the contents. From afar only its name remains, as large as the
 // card allows, and names of one level share a size.
 function Head({ data }) {
-  const scale = useContext(Scale), far = scale < distant;
+  const { scale, far } = useContext(Scale);
   const { n, details, count, chosen, related, width, height, title, path, pathCount, warning, sizes } = data;
   const shown = count ? details.state : n.state, status = label(states, shown);
   const size = far ? sizes(scale) : Math.min(data.root ? 44 : 34, data.near);
@@ -102,6 +86,15 @@ export function BranchCanvas({ slice, by, view, selected, jump, choose, onCounte
   const map = useMemo(() => fillWindow(tree, { width: across - 24, height: down - 24 },
     (id) => cardMark(marks, [id]) ? 34 : 0), [tree, marks, across, down]);
   const wires = useMemo(() => branchWires(tree, slice.graph), [tree, slice]);
+  // The first drawing can come before the font. Fit the names again once it is here.
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const text = [...new Set(slice.docs.map((d) => d.short || d.title).join(''))].join('');
+    document.fonts?.load('600 16px ' + (getComputedStyle(host.current).fontFamily || 'sans-serif'), text)
+      .then(() => { if (live) setDrawn(true); }, () => {});
+    return () => { live = false; };
+  }, [slice]);
   const nodes = useMemo(() => {
     const groups = new Map([...tree.heads].map((id) => [id, tree.below(id)]).filter(([id, below]) => below.length && id !== tree.root));
     const sources = (n) => slice.sources.get(n.id).size;
@@ -109,24 +102,23 @@ export function BranchCanvas({ slice, by, view, selected, jump, choose, onCounte
     const pages = cardDetails({ ns: slice.docs, groups: new Map() }, slice.graph, by, sources, review);
     const family = getComputedStyle(host.current ?? document.body).fontFamily || 'sans-serif';
     const known = new Map(), size = (word) => known.get(word) ?? (known.set(word, widthOf(word, family)), known.get(word));
-    // Names of one row share a size. A longer name ends with an ellipsis, and
-    // only a word wider than its card makes the text smaller.
+    // Names of one row share a size. A longer name gets smaller to stay whole,
+    // and ends with an ellipsis only when it would become too small to read.
     const rows = new Map();
     for (const id of tree.heads) {
       const n = by.get(id), c = map.cells.get(id), text = n.short || n.title;
       const title = n.kind === 'goal' ? label(roles, n.kind) : text.split(' · ')[0];
-      const inside = c.width - 34, most = fitText(title, inside, c.height - 20, 400, size);
-      const word = inside / Math.max(...wordsOf(title).map(size));
       const near = fitText(text, c.width - 40, c.height - 62, 60, size);
-      rows.set(c.level, [...(rows.get(c.level) ?? []), { id, title, near, most, word }]);
+      rows.set(c.level, [...(rows.get(c.level) ?? []), { id, title, near, name: title, width: c.width - 42, height: c.height - 28 }]);
     }
     const info = new Map([...rows.values()].flatMap((row) => {
-      const usual = row.map((r) => r.most).sort((a, b) => a - b)[Math.floor(row.length * .3)];
-      return row.map((r) => [r.id, { ...r, sizes: (scale) => Math.min(r.word, usual, Math.max(34, 15 / scale)) }]);
+      const sizes = headNames(row, size);
+      return row.map(({ id, title, near }, i) => [id, { title, near, sizes: sizes[i] }]);
     }));
     return slice.docs.map((doc) => {
       const { x, y, width, height } = map.cells.get(doc.id), head = tree.heads.has(doc.id);
       const members = groups.get(doc.id) ?? [];
+      const mark = cardMark(marks, [doc.id]);
       const warning = review(doc) || (members.some((m) => review(by.get(m))) ? 'This group needs review' : '');
       return {
         id: doc.id, type: head ? 'head' : 'topic', position: { x, y }, width, height,
@@ -140,11 +132,13 @@ export function BranchCanvas({ slice, by, view, selected, jump, choose, onCounte
         data: {
           n: doc, warning, vertical: true, h: height, width, height, onCounter, root: doc.id === tree.root,
           details: (head ? heads : pages).get(doc.id), count: head ? members.length : 0, ...info.get(doc.id),
-          mark: cardMark(marks, [doc.id]),
+          mark, nameFit: head ? undefined : fitText(doc.short || doc.title, width - (mark ? 78 : 28), height - 8, 42, size),
         },
       };
     });
-  }, [tree, map, slice, by, marks, onCounter]);
+  }, [tree, map, slice, by, marks, onCounter, drawn]);
+
+  const names = useMemo(() => articleNames(nodes.flatMap((n) => n.data.nameFit ?? []), branchSize.page.height - 8), [nodes]);
 
   const lit = highlight?.marked;
   const edges = useMemo(() => {
@@ -282,14 +276,17 @@ export function BranchCanvas({ slice, by, view, selected, jump, choose, onCounte
   }
   const scale = zoomed ?? whole().zoom;
   // Text and lines follow the scale in steps, so a pinch stays smooth.
-  const step = Math.pow(1.12, Math.round(Math.log(scale) / Math.log(1.12)));
+  const step = Math.pow(1.12, Math.round(Math.log(scale) / Math.log(1.12))), far = step < (phone ? distantPhone : distant);
+  const name = names(step);
+  const seenAt = useMemo(() => ({ scale: step, far }), [step, far]);
   return (
-    <div className="canvasWrap branchWrap" style={{ '--readScale': Math.max(.38, scale), '--mapScale': step }}
-      data-far={step < remote ? 'color' : step < distant ? 'name' : undefined} data-highlight={!!highlight || undefined}>
+    <div className="canvasWrap branchWrap" style={{ '--readScale': Math.max(.38, scale), '--mapScale': step,
+      '--name': name.size + 'px', '--nameLeast': name.least + 'px', '--nameLines': name.lines }}
+      data-far={step < remote ? 'color' : far ? 'name' : undefined} data-highlight={!!highlight || undefined}>
       <div className="diagram" style={{ height: '100%' }} ref={host}
         onFocus={(e) => { if (e.target.matches('.react-flow__node:focus-visible')) point(e.target.dataset.id); }}
         onBlur={() => point(null)}>
-        <Scale.Provider value={step}>
+        <Scale.Provider value={seenAt}>
           {/* The first drawing already fits the window. */}
           {measured && <ReactFlow nodes={cards} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
             minZoom={Math.min(.05, whole().zoom * .7)} maxZoom={2}
