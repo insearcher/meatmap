@@ -40,7 +40,7 @@ export function Topic({ data, leaving = false }) {
   return (
     <div
       key={count ? 'cover' : 'document'}
-      style={{ height: h }}
+      style={{ height: h, '--nameFit': data.nameFit && data.nameFit + 'px' }}
       data-doc={leaving ? undefined : n.id}
       data-path={data.path}
       data-number={n.no} data-purpose={data.goal || undefined}

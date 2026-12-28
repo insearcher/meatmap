@@ -13,7 +13,7 @@
 .mmDocuments .branchWrap[data-far=color] .mapCard:not(.branchHead) {--part:19%;}
 .mmDocuments .branchWrap[data-far=color] .mapCard:not(.branchHead):is([data-tone=active],[data-tone=waiting],[data-tone=review],[data-tone=pause]) {--part:82%;}
 .mmDocuments .branchWrap[data-far] .mapCard:not(.branchHead) > :is(.cardMeta,.cardFooter) {display:none;}
-.mmDocuments .branchWrap[data-far] .mapCard:not(.branchHead) .short {text-align:left;text-wrap:wrap;line-height:1.12;font-size:min(calc(9.5px / var(--mapScale)),42px);}
+.mmDocuments .branchWrap[data-far] .mapCard:not(.branchHead) .short {text-align:left;text-wrap:wrap;line-height:1.12;font-size:min(var(--name),42px,max(var(--nameFit),var(--nameLeast)));-webkit-line-clamp:var(--nameLines);}
 .mmDocuments .branchWrap[data-far=color] .mapCard:not(.branchHead) .short {display:none;}
 .mmDocuments .branchWrap[data-far] .cardMark {
   top:0;right:0;left:auto;height:100%;width:100px;padding:0;align-items:center;justify-content:center;border-radius:inherit;
