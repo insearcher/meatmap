@@ -190,7 +190,7 @@ for (const wide of [false, true]) {
   });
 }
 
-test('the project panel opens the whole map and follows links between articles up to a heading', async t => {
+test('the project panel draws the whole tree and follows links between articles up to a heading', async t => {
   const { snapshot, model } = topicFixture(t);
   const calls: string[] = [], shown: string[] = [];
   const { click, find, d } = render(t, snapshot, w => {
@@ -202,6 +202,7 @@ test('the project panel opens the whole map and follows links between articles u
       ports[0].close();
     };
   }, true, true);
+  await click('.viewSwitch [aria-label=Tree]');
   await find('.branchWrap [data-doc=start].chosen');
   d.defaultView!.MessageChannel = MessageChannel;
   assert.deepEqual([...d.querySelectorAll<HTMLElement>('[data-doc]')].map(n => n.dataset.doc).sort(), ['plan', 'result', 'start', 'work']);
@@ -251,10 +252,9 @@ test('an article shows its pictures and opens the files and folders of the same 
       ports?.[0]?.close();
     };
   }, true, true);
-  await find('[data-doc=start].chosen');
+  await find('.storyCard[data-doc=plan]');
   d.defaultView!.MessageChannel = MessageChannel;
-  await click('[data-doc=start]');
-  await click('.recap article a');
+  await click('.storyCard[data-doc=plan]');
   const picture = await find('.recap .picture img');
   assert.equal(picture.getAttribute('src'), 'data:image/png;base64,AA==');
   assert.equal(picture.getAttribute('alt'), 'Plate');
@@ -273,9 +273,26 @@ test('an article shows its pictures and opens the files and folders of the same 
   await t.waitFor(() => assert.equal(article.querySelector('.fileList'), null));
 });
 
-test('a saved map stays whole while its articles open one after another', async t => {
+test('a map with topics opens as stories, and its links lead from card to card', async t => {
   const { html } = topicFixture(t);
   const { click, find, d } = render(t, extract(html));
+  await find('.storyWrap');
+  assert.equal((await find('.viewSwitch [aria-pressed=true]')).getAttribute('aria-label'), 'Stories');
+  const cards = () => [...d.querySelectorAll<HTMLElement>('.storyCard')].map(n => n.dataset.doc).sort();
+  await t.waitFor(() => assert.deepEqual(cards(), ['plan', 'result']));
+  await click('article[data-selected=start] a');
+  await find('article[data-selected=plan]');
+  await find('.storyCard[data-doc=plan][data-chosen]');
+  await click('article a');
+  await find('article[data-selected=result]');
+  await find('.storyCard[data-doc=result][data-chosen]');
+  assert.deepEqual(cards(), ['plan', 'result']);
+});
+
+test('a saved map drawn as a tree stays whole while its articles open one after another', async t => {
+  const { html } = topicFixture(t);
+  const { click, find, d } = render(t, extract(html));
+  await click('.viewSwitch [aria-label=Tree]');
   await find('.branchWrap [data-doc=start].chosen');
   await click('article[data-selected=start] a');
   await find('article[data-selected=plan]');
@@ -1051,9 +1068,10 @@ test('Git history and reconstructed steps have independent scopes and navigation
   assert.equal(d.querySelector('.gitReport, [data-tool=history]'), null);
 });
 
-test('the whole map draws its branches and shows other links only when a card is pointed at', async t => {
+test('the tree draws its branches and shows other links only when a card is pointed at', async t => {
   const { snapshot } = topicFixture(t, ['bread'], 'plan');
-  const { d, find } = render(t, snapshot, undefined, true, true, true);
+  const { d, find, click } = render(t, snapshot, undefined, true, true, true);
+  await click('.viewSwitch [aria-label=Tree]');
   await find('.branchWrap [data-doc=work]');
   const lines = () => [...d.querySelectorAll('.react-flow__edge-path')].map(e => e.getAttribute('data-line')).sort();
   const node = (id: string) => d.querySelector('.react-flow__node[data-id="' + id + '"]')!;

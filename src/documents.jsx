@@ -954,7 +954,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
           )}
           {branches && (
             <div className="viewSwitch" role="group" aria-label="Map view">
-              {[[false, 'Tree', Network], [true, 'Stories', Workflow]].map(([on, name, Kind]) => (
+              {[[true, 'Stories', Workflow], [false, 'Tree', Network]].map(([on, name, Kind]) => (
                 <button key={name} type="button" title={name} aria-label={name} aria-pressed={stories === on}
                   onClick={() => { if (stories !== on) navigate(null); setStories(on); }}>
                   <Kind aria-hidden="true" /><span>{name}</span>
