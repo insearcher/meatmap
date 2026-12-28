@@ -45,9 +45,13 @@
 .mmDocuments .storyBar i {font-style:normal;font-variant-numeric:tabular-nums;opacity:.76;}
 .mmDocuments .storyWrap hr {flex:none;width:1px;height:16px;margin:0 5px;border:0;background:var(--line);}
 .mmDocuments .storyBar .storyLinks {margin-left:auto;}
+.mmDocuments .storyBar:is([data-tight="4"],[data-tight="5"]) {flex-wrap:wrap;overflow:visible;}
+.mmDocuments .storyBar:is([data-tight="4"],[data-tight="5"]) hr {width:100%;height:0;margin:0;}
+.mmDocuments .storyBar:is([data-tight="4"],[data-tight="5"]) button {gap:3px;padding:0 4px;}
+.mmDocuments .storyBar[data-tight="5"] :is([data-value=goal],[data-value=topic]) {display:none;}
 .mmDocuments .storyBar:not([data-tight="0"]) .storyLinks .storyWord span,
-.mmDocuments .storyBar:is([data-tight="2"],[data-tight="3"]) [data-group=state] .storyWord,
-.mmDocuments .storyBar[data-tight="3"] .storyWord {display:none;}
+.mmDocuments .storyBar:is([data-tight="2"],[data-tight="3"],[data-tight="4"],[data-tight="5"]) [data-group=state] .storyWord,
+.mmDocuments .storyBar:is([data-tight="3"],[data-tight="4"],[data-tight="5"]) .storyWord {display:none;}
 
 .mmDocuments .storyFloat {border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--bg) 96%,var(--ink));box-shadow:0 1px 3px #0000001f;}
 .mmDocuments .storyTrail {position:absolute;left:12px;top:10px;z-index:4;display:flex;align-items:center;max-width:calc(100% - 60px);padding:2px;overflow:hidden;}
@@ -60,8 +64,8 @@
 .mmDocuments .storyTip span {color:var(--soft);}
 
 /* The goals and the zoom buttons of a phone stand below the legend. */
-.mmDocuments .outlineCanvas:has(.storyWrap) .goalBox {top:calc(var(--control-height) + 17px);max-height:calc(100% - var(--control-height) - 30px);}
-.mmDocuments[data-phone] .storyWrap .zoomTools {top:calc(var(--control-height) + 15px);}
+.mmDocuments .outlineCanvas:has(.storyWrap) .goalBox {top:calc(var(--legend) + 8px);max-height:calc(100% - var(--legend) - 21px);}
+.mmDocuments[data-phone] .storyWrap .zoomTools {top:calc(var(--legend) + 6px);}
 
 /* Names of topics keep one size on the screen while they fit above the cards. */
 .mmDocuments .storyPanel {width:100%;height:100%;border:var(--rim) solid var(--edge);border-radius:var(--turn);background:var(--panel);}
@@ -75,21 +79,24 @@
 
 .mmDocuments .storyCard {position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:10px 12px;overflow:hidden;border:var(--rim) solid var(--edge);border-radius:12px;background:var(--paperCard);color:var(--ink);}
 .mmDocuments .storyCard:hover {border-color:var(--arrow);}
-.mmDocuments .storyMeta {display:flex;align-items:center;gap:7px;color:var(--soft);font-size:12px;line-height:20px;}
+.mmDocuments .storyMeta {display:flex;align-items:center;gap:7px;color:var(--soft);font-size:max(12px,11.5px / var(--mapScale));line-height:20px;}
 .mmDocuments .storyMeta .storyState {margin-left:auto;}
 .mmDocuments .storyMeta :is(.storyState svg,.storyWarning) {width:13px;height:13px;}
-.mmDocuments .storyName {margin-top:6px;font-size:14px;font-weight:600;line-height:1.24;overflow-wrap:break-word;}
-.mmDocuments .storyText {display:-webkit-box;margin-top:3px;overflow:hidden;color:var(--soft);font-size:12px;line-height:1.35;-webkit-box-orient:vertical;}
+/* A name grows with the map until it is easy to read, and then keeps its size on the screen. */
+.mmDocuments .storyName {margin-top:5px;font-size:max(14px,min(var(--mid),13.5px / var(--mapScale)));font-weight:600;line-height:1.16;overflow-wrap:break-word;}
+.mmDocuments .storyText {display:-webkit-box;margin-top:3px;overflow:hidden;color:var(--soft);font-size:max(12px,11.6px / var(--mapScale));line-height:1.3;-webkit-box-orient:vertical;}
 .mmDocuments .storyWrap .cardMark {top:calc(100% - 8px);}
 
-.mmDocuments .storyWrap[data-stage=mid] :is(.storyText,.storyKind,.storyMeta .storyState span,.storyLine text) {display:none;}
-.mmDocuments .storyWrap[data-stage=mid] .storyName {margin-top:5px;font-size:var(--mid);line-height:1.13;}
-.mmDocuments .storyWrap[data-stage=mid] .storyMeta .storyTile {width:28px;height:28px;border-radius:8px;}
-.mmDocuments .storyWrap[data-stage=mid] .storyMeta .storyTile svg {width:19px;height:19px;}
-.mmDocuments .storyWrap[data-stage=mid] .storyMeta :is(.storyState svg,.storyWarning) {width:26px;height:26px;}
+.mmDocuments .storyWrap[data-stage=mid] :is(.storyKind,.storyMeta .storyState span),
+.mmDocuments .storyWrap:not([data-words]) .storyText,.mmDocuments .storyWrap[data-stage=mid] .storyText:not([data-early]),
+.mmDocuments .storyWrap:not([data-words]) .storyLine text {display:none;}
+.mmDocuments .storyWrap[data-stage=mid] .storyMeta {--mark:clamp(20px,18px / var(--mapScale),28px);}
+.mmDocuments .storyWrap[data-stage=mid] .storyMeta .storyTile {width:var(--mark);height:var(--mark);border-radius:29%;}
+.mmDocuments .storyWrap[data-stage=mid] .storyMeta .storyTile svg {width:68%;height:68%;}
+.mmDocuments .storyWrap[data-stage=mid] .storyMeta :is(.storyState svg,.storyWarning) {width:calc(var(--mark) * .92);height:calc(var(--mark) * .92);}
 
 /* From afar a card is a tile. A report is common, so it goes without an icon. */
-.mmDocuments .storyWrap[data-stage=far] :is(.storyName,.storyText,.storyKind,.storyMeta .storyState,.storyWarning,.storyLine text) {display:none;}
+.mmDocuments .storyWrap[data-stage=far] :is(.storyName,.storyText,.storyKind,.storyMeta .storyState,.storyWarning) {display:none;}
 .mmDocuments .storyWrap[data-stage=far] .storyCard {align-items:center;justify-content:center;border:0;border-radius:32px;background:var(--kind);}
 .mmDocuments .storyWrap[data-stage=far] .storyCard .storyTile {background:none;}
 .mmDocuments .storyWrap[data-stage=far] .storyCard:is([data-kind=report],[data-kind=result]) .storyTile {display:none;}
@@ -101,6 +108,8 @@
 
 .mmDocuments .storyWrap[data-light] .storyCard:not([data-lit]) {opacity:.3;}
 .mmDocuments .storyWrap[data-light][data-stage=far] .storyCard:not([data-lit]) {opacity:.2;}
+/* The rest of the story stays in sight, but behind the nearest steps. */
+.mmDocuments .storyWrap[data-light] .storyCard[data-lit=by] {opacity:.6;}
 .mmDocuments .storyWrap .storyCard:is([data-lit=at],[data-chosen]) {opacity:1;border-color:var(--hot);box-shadow:0 0 0 var(--rim) var(--hot);}
 .mmDocuments .storyWrap[data-highlight] .storyCard[data-lit] {border-color:var(--hot);}
 .mmDocuments .storyWrap[data-stage=far] :is(.storyCard:is(:hover,[data-lit=at],[data-chosen]),.react-flow__node:focus-visible .storyCard) {opacity:1;box-shadow:0 0 0 18px var(--panel),0 0 0 34px var(--hot);}
@@ -112,14 +121,13 @@
 .mmDocuments .storyArrows {position:absolute;width:0;height:0;}
 .mmDocuments #story-cold path {fill:var(--arrow);}
 .mmDocuments #story-hot path {fill:var(--hot);}
-.mmDocuments .storyLine .react-flow__edge-path {stroke:var(--arrow);stroke-width:1.6;}
-.mmDocuments .storyLine text {fill:var(--soft);font-size:11.5px;text-anchor:middle;paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round;pointer-events:none;}
-.mmDocuments .storyWrap[data-stage=mid] .storyLine .react-flow__edge-path {stroke-width:3;}
+.mmDocuments .storyLine .react-flow__edge-path {stroke:var(--arrow);stroke-width:clamp(1.6px,1.7px / var(--mapScale),3px);}
+.mmDocuments .storyLine text {fill:var(--soft);font-size:max(11.5px,10.5px / var(--mapScale));text-anchor:middle;paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round;pointer-events:none;}
 .mmDocuments .storyWrap[data-stage=far] .storyLine .react-flow__edge-path {stroke-width:10;marker-end:none;}
 .mmDocuments .storyWrap[data-light] .storyLine:not([data-lit],[data-across]) {opacity:.25;}
-.mmDocuments .storyLine:is([data-lit],[data-across]) .react-flow__edge-path {stroke:var(--hot);stroke-dasharray:7 5;animation:storyRun .7s linear infinite;--run:-12;}
-.mmDocuments .storyWrap[data-stage=mid] .storyLine:is([data-lit],[data-across]) .react-flow__edge-path {stroke-width:3.6;stroke-dasharray:14 10;--run:-24;}
-.mmDocuments .storyWrap[data-stage=far] .storyLine:is([data-lit],[data-across]) .react-flow__edge-path {stroke-width:14;stroke-dasharray:50 34;--run:-84;}
+.mmDocuments .storyLine:is([data-lit=on],[data-across]) .react-flow__edge-path {stroke:var(--hot);stroke-dasharray:7 5;animation:storyRun .7s linear infinite;--run:-12;}
+.mmDocuments .storyWrap[data-stage=mid] .storyLine:is([data-lit=on],[data-across]) .react-flow__edge-path {stroke-width:clamp(1.9px,2px / var(--mapScale),3.6px);stroke-dasharray:14 10;--run:-24;}
+.mmDocuments .storyWrap[data-stage=far] .storyLine:is([data-lit=on],[data-across]) .react-flow__edge-path {stroke-width:14;stroke-dasharray:50 34;--run:-84;}
 .mmDocuments .storyWrap .react-flow__edge:is(:hover,:focus-visible) .react-flow__edge-path {stroke:var(--hot) !important;stroke-width:calc(2.4px / var(--mapScale)) !important;}
 @keyframes storyRun {to {stroke-dashoffset:var(--run);}}
 .mmDocuments .storyBridges {position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
