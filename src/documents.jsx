@@ -2,11 +2,11 @@ import { goalPaths, marksPath } from '../core/goals.mjs';
 import { GoalBox, PathSteps } from './goals.jsx';
 import { useRails, ArticleToggle, Rail } from './rails.jsx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { PanelRight } from 'lucide-react';
+import { Network, PanelRight, Workflow } from 'lucide-react';
 import { marked } from 'marked';
 import { sourceLink } from './links.js';
 import { layoutView } from '../core/overview.mjs';
-import { SemanticZoomSwitch, useVertical } from './direction.jsx';
+import { SemanticZoomSwitch, useStories, useVertical } from './direction.jsx';
 import { cardSize } from '../core/card-data.mjs';
 import { documentOutline, outlineTarget } from './map-outline.js';
 import { LevelTrail, MapOutline, OutlineToggle } from './map-outline.jsx';
@@ -21,6 +21,7 @@ import { Icon } from './document-icon.jsx';
 import { ArticleSheet, usePhone } from './mobile-sheet.jsx';
 import { Canvas } from './canvas.jsx';
 import { BranchCanvas } from './branch-canvas.jsx';
+import { StoryCanvas } from './story-canvas.jsx';
 import { branchOutline, branchTree } from './branches.js';
 import { atStep, cardFor, foldedView } from './stage.js';
 import { readArticle, ArticleLinks, Materials } from './article.jsx';
@@ -274,6 +275,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
   const { frames } = model;
   const map = frames[frame];
   const vertical = useVertical();
+  const [stories, setStories] = useStories();
   // The host shows articles in its own panel or as files. Otherwise they open
   // beside the map, or over it on a phone.
   const filePreview = !!host.preview;
@@ -916,6 +918,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
       </article>}
     </div>
   );
+  const WholeMap = stories ? StoryCanvas : BranchCanvas;
   return (
     <section className="mmDocuments" data-dock="" data-phone={phone || undefined} data-wide={desktop || undefined} data-frame={map.key} data-view={view.id} data-step={step}>
       <div className="scroll" ref={root}>
@@ -944,6 +947,16 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
               <Icon name={showOverview ? 'fold' : 'unfold'} />
               {showOverview ? 'Overview' : 'Details'}
             </button>
+          )}
+          {branches && (
+            <div className="viewSwitch" role="group" aria-label="Map view">
+              {[[false, 'Tree', Network], [true, 'Stories', Workflow]].map(([on, name, Kind]) => (
+                <button key={name} type="button" title={name} aria-label={name} aria-pressed={stories === on}
+                  onClick={() => { if (stories !== on) navigate(null); setStories(on); }}>
+                  <Kind aria-hidden="true" /><span>{name}</span>
+                </button>
+              ))}
+            </div>
           )}
           <button
             type="button"
@@ -1015,7 +1028,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
               onClose={() => dismiss('left')} search={search} onPick={readResult} />
           </Rail>
           <div className="outlineCanvas" ref={graph} tabIndex={-1}>
-            {branches ? <BranchCanvas slice={slice} by={by} view={view} selected={n.id} jump={openTopic} choose={choose}
+            {branches ? <WholeMap slice={slice} by={by} view={view} selected={n.id} jump={openTopic} choose={choose}
               onCounter={openCounter} highlight={highlight?.marked.size ? highlight : null} marks={goals?.marks}
               navigation={trailCamera || navigation} readCamera={readCamera} phone={phone} sheet={sheet}
               inspect={(wire, trigger) => {

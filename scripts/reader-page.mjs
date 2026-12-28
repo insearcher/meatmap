@@ -12,7 +12,7 @@ const packages = ['react', 'react-dom', 'lucide-react', 'marked/lib/marked.esm.j
   .map(path => '--alias:' + path.split('/')[0] + '=./node_modules/' + path);
 
 export const sharedStyles = ['src/viewer.css', 'src/documents.css', 'src/controls.css', 'src/map-outline.css',
-  'src/mobile-sheet.css', 'src/rails.css', 'src/reading.css', 'src/goals.css', 'src/branches.css'];
+  'src/mobile-sheet.css', 'src/rails.css', 'src/reading.css', 'src/goals.css', 'src/branches.css', 'src/stories.css'];
 
 // Run from the repository root.
 export function readerPage({ entry, styles = sharedStyles, generator, data }) {

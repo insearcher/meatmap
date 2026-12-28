@@ -5,7 +5,7 @@ import {
   MessageCircleQuestion, Paperclip, SquareCheckBig, Target, TriangleAlert, UserRound,
 } from 'lucide-react';
 
-const kinds = {
+export const kinds = {
   topic: FolderOpen,
   question: MessageCircleQuestion,
   goal: Target,
@@ -16,7 +16,7 @@ const kinds = {
   result: FileText,
   task: SquareCheckBig,
 };
-const states = {
+export const states = {
   active: Clock3,
   done: CircleCheck,
   pause: CirclePause,
