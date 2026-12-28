@@ -394,6 +394,10 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
   // A goal stays lit while its articles open one after another in the panel.
   const highlight = useMemo(() => markPath(goal || activeTrail || readingPath, view, slice.graph),
     [goal, activeTrail, readingPath, view, slice.graph]);
+  // A story already lights the path of the opened article. Only a goal or a
+  // question changes what is lit there.
+  const storyLight = useMemo(() => stories && activeTrail && !goal ? markPath(readingPath, view, slice.graph) : highlight,
+    [stories, activeTrail, goal, readingPath, highlight, view, slice.graph]);
   const trailCamera = useMemo(() => {
     if (!row || goal || !highlight?.marked.size) return null;
     return { view, document: highlight.endpoints.get(row.doc.id), ids: new Set(highlight.marked.keys()), action: 'trail' };
@@ -1029,7 +1033,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
           </Rail>
           <div className="outlineCanvas" ref={graph} tabIndex={-1}>
             {branches ? <WholeMap slice={slice} by={by} view={view} selected={n.id} jump={openTopic} choose={choose}
-              onCounter={openCounter} highlight={highlight?.marked.size ? highlight : null} marks={goals?.marks}
+              onCounter={openCounter} highlight={storyLight?.marked.size ? storyLight : null} marks={goals?.marks} calm={projectPanel && !row}
               navigation={trailCamera || navigation} readCamera={readCamera} phone={phone} sheet={sheet}
               inspect={(wire, trigger) => {
                 setConnection({ wire, view, trigger });

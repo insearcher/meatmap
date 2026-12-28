@@ -155,7 +155,7 @@ export function BranchCanvas({ slice, by, view, selected, jump, choose, onCounte
     const zoom = Math.min(readable, (room.width - 32) / c.width);
     return { zoom, x: area.width / 2 - (c.x + c.width / 2) * zoom, y: top + 16 - c.y * zoom };
   }
-  const { scale, move, zoomBy, follow } = useCamera({ rf, space, map, whole, closeTo, distant, selected, navigation, readCamera });
+  const { scale, move, fly, zoomBy, follow } = useCamera({ rf, space, map, whole, closeTo, distant, selected, navigation, readCamera });
   function activate(id) {
     const v = rf?.getViewport();
     if (!v || v.zoom >= distant) return jump(id);
@@ -163,7 +163,8 @@ export function BranchCanvas({ slice, by, view, selected, jump, choose, onCounte
     const next = closeTo(id);
     if (id !== tree.root && v.zoom >= next.zoom * .95) return jump(id);
     choose(id);
-    move(next, id !== tree.root);
+    if (id === tree.root) move(next, false);
+    else fly(id);
   }
 
   function keyDown(e) {

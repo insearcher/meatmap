@@ -52,6 +52,8 @@
 .mmDocuments .storyFloat {border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--bg) 96%,var(--ink));box-shadow:0 1px 3px #0000001f;}
 .mmDocuments .storyTrail {position:absolute;left:12px;top:10px;z-index:4;display:flex;align-items:center;max-width:calc(100% - 60px);padding:2px;overflow:hidden;}
 .mmDocuments .storyTrail > svg {flex:none;width:14px;height:14px;color:var(--soft);}
+.mmDocuments .storyTrail button {display:block;flex:0 1 auto;min-width:28px;overflow:hidden;text-overflow:ellipsis;}
+.mmDocuments .storyTrail :is(button:first-child,hr + button) {flex:none;}
 .mmDocuments .storyTrail b {color:var(--ink);font-weight:600;}
 .mmDocuments .storyTip {position:absolute;z-index:5;display:flex;flex-direction:column;width:max-content;max-width:260px;padding:6px 10px;font-size:13px;line-height:1.35;pointer-events:none;}
 .mmDocuments .storyTip b {font-weight:600;}

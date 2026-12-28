@@ -185,7 +185,8 @@ const blank = { cells: new Map(), lines: [], panels: [], titles: [], frame: stor
 // The full map of a base as stories. A topic is a panel, and an article stands
 // to the right of what led to it. From afar articles are tiles in the color of
 // their role, closer they get names, and up close the text of their question.
-export function StoryCanvas({ slice, by, selected, jump, choose, highlight, marks: goalMarks, navigation, inspect, readCamera, phone = false, sheet = 'closed' }) {
+// `calm` turns off the path of the opened article after the reader clears it.
+export function StoryCanvas({ slice, by, selected, jump, choose, highlight, marks: goalMarks, navigation, inspect, readCamera, phone = false, sheet = 'closed', calm = false }) {
   const tree = slice.branches;
   const [rf, connect] = useState(null);
   const [light] = useState(createLight);
@@ -257,13 +258,13 @@ export function StoryCanvas({ slice, by, selected, jump, choose, highlight, mark
 
   // What is lit: a question or a goal, the opened article, the card under the
   // pointer, the chosen kind or state, and the topic under the pointer.
-  const follow = at ?? pointed;
+  const opened = calm ? null : at, follow = opened ?? pointed;
   const pairs = story.wires.bridges;
   const lit = useMemo(() => {
     const { home, inside, across } = story.wires, homes = (cards) => new Set([...cards].map((id) => home.get(id)));
     if (highlight) {
       const cards = new Set(highlight.marked.keys()), on = (wire) => wire.raw.some((i) => highlight.sources.has(i));
-      return { at, cards, topics: cards, homes: homes(cards), lines: new Set([...inside, ...across].filter(on)) };
+      return { at: opened, cards, topics: cards, homes: homes(cards), lines: new Set([...inside, ...across].filter(on)) };
     }
     if (follow) return { at: follow, ...storyPath(follow, story.wires) };
     if (filter) {
@@ -276,7 +277,7 @@ export function StoryCanvas({ slice, by, selected, jump, choose, highlight, mark
       return { cards: new Set([...home].filter(([, topic]) => near.has(topic)).map(([id]) => id)), lines: new Set(inside.filter((w) => near.has(home.get(w.a)))) };
     }
     return null;
-  }, [highlight, at, follow, filter, aimed, story, by]);
+  }, [highlight, opened, follow, filter, aimed, story, by]);
   useLayoutEffect(() => light.set({ chosen: selected, ...lit }), [light, lit, selected]);
   // An article without links has no path, so the rest of the map stays bright.
   const faded = lit && !(follow && !highlight && lit.cards.size === 1);
@@ -316,7 +317,7 @@ export function StoryCanvas({ slice, by, selected, jump, choose, highlight, mark
 
   const rest = () => { setAt(null); point(null); aim(null); };
   function full() { rest(); setHere(null); move(whole(), false); }
-  function visit(id) { rest(); setHere(id); fly(id); }
+  function visit(id) { rest(); setHere(id); fly(id, 450); }
   function activate(id) {
     if (id.startsWith('area ')) return visit(id);
     if (!isCard(id)) {
@@ -328,7 +329,7 @@ export function StoryCanvas({ slice, by, selected, jump, choose, highlight, mark
     point(null);
     setAt(id);
     setHere(placeOf(id));
-    if (stage === 'far') fly(id);
+    if (stage === 'far') fly(id, 450);
     jump(id);
   }
   function press(event, node) {
