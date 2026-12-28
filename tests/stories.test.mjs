@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { branchTree } from '../src/branches.js';
-import { mainBridges, storyBlocks, storyCard, storyMap, storyPath, storyShapes, storyWires } from '../src/stories.js';
+import { acrossCurve, mainBridges, storyBlocks, storyCard, storyMap, storyPath, storyShapes, storyStep, storyWires } from '../src/stories.js';
 import { layoutView } from '../core/overview.mjs';
 import { cardSize } from '../core/card-data.mjs';
 
@@ -89,12 +89,35 @@ test('a link between topics leaves every card in its place', () => {
   assert.deepEqual(busy.wires.bridges, [['press', 'rules', 2], ['games', 'lamps', 1]]);
 });
 
-test('a path holds what led to an article and what came out of it', () => {
+test('a path tells the nearest steps from the rest of the story', () => {
   const { wires } = draw(base({ orders: { press: 4 }, work: { rules: 4 } }, { more: [link('press-1', 'press-3'), link('press-1', 'rules-2')] }));
-  const { cards, lines } = storyPath('press-1', wires);
+  const { cards, lines, more } = storyPath('press-1', wires);
   assert.deepEqual([...cards].sort(), ['press-0', 'press-1', 'press-2', 'press-3', 'rules-2']);
-  assert.equal(lines.size, 5);
-  assert.deepEqual([...storyPath('rules-0', wires).cards].sort(), pages('rules', 4));
+  assert.equal(lines.size, 4);
+  assert.deepEqual([[...more.cards], more.lines.size], [[], 1]);
+  const first = storyPath('rules-0', wires);
+  assert.deepEqual([[...first.cards], [...first.more.cards]], [['rules-0', 'rules-1'], ['rules-2', 'rules-3']]);
+});
+
+test('the arrow keys reach every card of a topic and every topic', () => {
+  const { map, blocks } = draw(base(large)), panels = new Map(map.panels.map((p) => [p.id, p]));
+  for (const cells of [panels, ...blocks.blocks.map((b) => new Map(b.cards.map((id) => [id, map.cells.get(id)])))]) {
+    const seen = new Set([cells.keys().next().value]);
+    for (const id of seen) for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+      const next = storyStep(id, key, cells);
+      if (next) seen.add(next);
+    }
+    assert.equal(seen.size, cells.size);
+  }
+  const row = new Map([['a', { x: 0, y: 0, width: 10, height: 10 }], ['b', { x: 20, y: 2, width: 10, height: 10 }], ['c', { x: 14, y: 60, width: 10, height: 10 }]]);
+  assert.deepEqual(['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].map((key) => storyStep('a', key, row)), ['b', undefined, 'c', undefined]);
+});
+
+test('a line to another topic faces the other card', () => {
+  const at = (x, y) => ({ x, y, width: 100, height: 50 }), ends = (a, b) => { const c = acrossCurve(a, b); return [c[0], c[3]]; };
+  assert.deepEqual(ends(at(0, 0), at(500, 40)), [[100, 25], [500, 65]]);
+  assert.deepEqual(ends(at(500, 40), at(0, 0)), [[500, 65], [100, 25]]);
+  assert.deepEqual(ends(at(0, 0), at(60, 700)), [[50, 50], [110, 700]]);
 });
 
 test('only the strongest links between topics are drawn together', () => {

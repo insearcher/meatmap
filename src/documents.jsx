@@ -1033,7 +1033,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
           </Rail>
           <div className="outlineCanvas" ref={graph} tabIndex={-1}>
             {branches ? <WholeMap slice={slice} by={by} view={view} selected={n.id} jump={openTopic} choose={choose}
-              onCounter={openCounter} highlight={storyLight?.marked.size ? storyLight : null} marks={goals?.marks} calm={projectPanel && !row}
+              onCounter={openCounter} highlight={storyLight?.marked.size ? storyLight : null} marks={goals?.marks} calm={projectPanel && !row} unlight={() => setPathHistory([])}
               navigation={trailCamera || navigation} readCamera={readCamera} phone={phone} sheet={sheet}
               inspect={(wire, trigger) => {
                 setConnection({ wire, view, trigger });

@@ -59,16 +59,46 @@ export function storyWires({ blocks }, graph) {
   return { home, inside, across, bridges: [...bridges].map(([key, count]) => [...JSON.parse(key), count]) };
 }
 
-// Everything inside the topic that led to an article or came out of it, and its
-// neighbors in other topics.
+// What led straight to an article and what came straight out of it, here and in
+// other topics. `more` holds the rest of its story inside the topic.
 export function storyPath(id, { inside, across }) {
-  const cards = new Set([id]), lines = new Set();
+  const cards = new Set([id]), lines = new Set(), more = { cards: new Set(), lines: new Set() };
+  for (const wire of [...inside, ...across]) if (wire.a === id || wire.b === id) { lines.add(wire); cards.add(wire.a).add(wire.b); }
   for (const [from, to] of [['a', 'b'], ['b', 'a']]) {
     const seen = new Set([id]);
-    for (const at of seen) for (const wire of inside) if (wire[from] === at) { lines.add(wire); cards.add(wire[to]); seen.add(wire[to]); }
+    for (const at of seen) for (const wire of inside) if (wire[from] === at) {
+      seen.add(wire[to]);
+      if (!lines.has(wire)) more.lines.add(wire);
+      if (!cards.has(wire[to])) more.cards.add(wire[to]);
+    }
   }
-  for (const wire of across) if (wire.a === id || wire.b === id) { lines.add(wire); cards.add(wire.a).add(wire.b); }
-  return { cards, lines };
+  return { cards, lines, more };
+}
+
+// The nearest box in the direction of an arrow key.
+export function storyStep(id, key, cells) {
+  const from = cells.get(id), flat = key === 'ArrowLeft' || key === 'ArrowRight', sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
+  const span = (c, along) => along === flat ? [c.x, c.x + c.width] : [c.y, c.y + c.height];
+  const [near, far] = span(from, true), [low, high] = span(from, false);
+  let best = null;
+  for (const [other, c] of cells) {
+    if (other === id) continue;
+    const [start, end] = span(c, true), [left, right] = span(c, false), gap = sign > 0 ? start - far : near - end;
+    if (gap < -1) continue;
+    const aside = Math.max(0, left - high, low - right), cost = gap + aside * 3 + Math.abs(left + right - low - high) * .1;
+    if (!best || cost < best.cost) best = { id: other, cost };
+  }
+  return best?.id;
+}
+
+// A line to another topic leaves a card on the side that faces the other end.
+export function acrossCurve(a, b) {
+  const mid = (c) => [c.x + c.width / 2, c.y + c.height / 2], [ax, ay] = mid(a), [bx, by] = mid(b);
+  const flat = Math.abs(bx - ax) - a.width > Math.abs(by - ay) - a.height, way = Math.sign(flat ? bx - ax : by - ay) || 1;
+  const [x, y] = flat ? [ax + way * a.width / 2, ay] : [ax, ay + way * a.height / 2];
+  const [X, Y] = flat ? [bx - way * b.width / 2, by] : [bx, by - way * b.height / 2];
+  const pull = way * Math.max(50, Math.abs(flat ? X - x : Y - y) * .4), [u, v] = flat ? [pull, 0] : [0, pull];
+  return [[x, y], [x + u, y + v], [X - u, Y - v], [X, Y]];
 }
 
 // The strongest links between topics. More than twenty would hide the map.
