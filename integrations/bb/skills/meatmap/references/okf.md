@@ -31,7 +31,7 @@ Create `wiki/events/2026-03-02-speed.md`. The date is the UTC date in `generated
 ```md
 ---
 type: "report"
-title: "How does menu length affect lunch service time?"
+title: "Lunch service time by menu length"
 x-id: "speed"
 x-nsz-short: "Lunch service time"
 x-nsz-parent: "menu"
@@ -43,9 +43,9 @@ x-evidence:
 x-materials:
   - {"kind": "report", "label": "Timing results", "ref": "@thread:thr_example#msg=42"}
 ---
-# How does menu length affect lunch service time?
+# Lunch service time by menu length
 
-We timed ten orders with each menu during lunch. Median service time fell from eight minutes to six. We did not measure how long people waited in line.
+A long menu can slow the kitchen down. How much time does a shorter one save? We timed ten orders with each menu during lunch. Median service time fell from eight minutes to six. We did not measure how long people waited in line.
 ```
 
 - `type` is `task`, `report`, `decision`, `question`, `idea` or `synthesis`. Only an explicit choice by the owner is a `decision`.
@@ -53,7 +53,7 @@ We timed ten orders with each menu during lunch. Median service time fell from e
 - `x-evidence` draws the arrows. Name the earlier page, its `role` and a reason that makes sense without the chat. Choose `answers`, `follows`, `input`, `reviews`, `supports`, `opposes` or `disputes`. Leave out links to the event's own topic, because the topic already holds it.
 - `x-work-state` is `active`, `done`, `me` (waiting for the owner), `them` (waiting for others), `pause`, `cancel` or `idea`. When a task ends, change its state and write the result as a separate event.
 - Put BB addresses only in `x-materials`. Mention the label in the text.
-- Keep the full report. The [writing rules](documents.md#read-a-branch-without-the-chat) for labels and articles apply here too.
+- Keep the full report. Name the card by [the naming rules](labels.md) and write the article by [the writing rules](documents.md#read-a-branch-without-the-chat).
 
 ## Bring the topic up to date
 
@@ -62,7 +62,7 @@ A topic is an overview with `type: "synthesis"`. A reader should understand the 
 ```md
 ---
 type: "synthesis"
-title: "Will a shorter menu reduce the lunch queue?"
+title: "Shorter lunch menu"
 x-id: "menu"
 x-nsz-short: "Shorter menu"
 x-editor: "Cafe coordinator"
@@ -70,18 +70,20 @@ x-work-state: "me"
 generated: {"by": "agent:coordinator", "at": "2026-03-02T15:00:00Z"}
 x-through: "2026-03-02T14:20:00Z"
 ---
-# Will a shorter menu reduce the lunch queue?
+# Shorter lunch menu
 
-Service is two minutes faster with the shorter menu ([timing](../events/2026-03-02-speed.md)). The owner decides whether to run a lunch trial.
+A shorter menu may cut the lunch queue. Service is two minutes faster with the shorter menu ([timing](../events/2026-03-02-speed.md)). The owner decides whether to run a lunch trial.
 ```
 
 `x-through` is the time of the latest event that the topic takes into account. Rewrite the text first and move `x-through` after that. The goal page sums up every topic, so its `x-through` covers all events. Add each new topic to `wiki/index.md` as a list item with a link and one sentence about it. A topic gets its own branch on the map once it has two events.
+
+`x-nsz-short` is the name on the card. Place the topic so that its path goes [from the general to the concrete](labels.md#go-from-the-general-to-the-concrete). A topic can hang under another topic through `x-nsz-parent`.
 
 Split a topic when its events answer different questions. Move an event by changing its `x-nsz-parent`.
 
 ## Put areas above many topics
 
-Up to seven topics read well in one row. Beyond that, suggest areas to the owner, such as "Where we look for orders" above "Newspapers", "Games" and "Printing". An area joins topics that serve one purpose. Change this top level only with the owner's consent, because it is how they find their way around.
+Up to seven topics read well in one row. Beyond that, suggest areas to the owner, such as "Sources of orders" above "Newspapers", "Games" and "Printing". An area joins topics that serve one purpose. Change this top level only with the owner's consent, because it is how they find their way around.
 
 An area is one more page in `wiki/topics/` with `type: "synthesis"`. Add its `x-id` as `x-nsz-parent` to each of its topics. Events stay with their topics. In `wiki/index.md` list the area before its topics.
 
@@ -92,6 +94,8 @@ Give the area a conclusion of its own. Say how this direction is going across it
 ```sh
 python3 -IB scripts/okf.py check /work/cafe-memory
 ```
+
+Read the names on the cards as a tree with `python3 -IB scripts/okf.py labels /work/cafe-memory`.
 
 The check builds the map in a temporary folder. It names events without a topic, topics and areas that lag behind their events, wrong file names, broken links and BB addresses in the text. Fix the findings before you commit. Exit 2 means findings and exit 1 means that the map cannot be built.
 

@@ -12,7 +12,7 @@ The coordinator records each independent request or question and its source. Giv
 
 Use the original report address for `answer` and the assignment and delivery notice for `source`. If the full report only exists in the delivery message, link to that message. Use exact BB message links when available. Keep raw conversation and command logs out.
 
-Use a specific question, topic or task as the heading of each new note, including results and decisions. Check that the titles distinguish neighboring steps even if the answer changes. Preserve received originals. In the body give the starting context, what was tried, the result, why a choice was made and what followed where known. Cite relevant predecessors with `refs`. Keep `uses` for versioned inputs. Mark a reconstruction or summary in the text. If only the sequence is known, leave the reason open. Distinguish the last accepted outcome from any open tests, owners or proposals. Keep the existing flat header format.
+Use a specific subject or task as the heading of each new note, including results and decisions. Follow [the naming rules](labels.md). Check that the titles distinguish neighboring steps even if the answer changes. Preserve received originals. In the body give the starting context, what was tried, the result, why a choice was made and what followed where known. Cite relevant predecessors with `refs`. Keep `uses` for versioned inputs. Mark a reconstruction or summary in the text. If only the sequence is known, leave the reason open. Distinguish the last accepted outcome from any open tests, owners or proposals. Keep the existing flat header format.
 
 ## Record a step
 
