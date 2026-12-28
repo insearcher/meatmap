@@ -67,7 +67,7 @@ export function useCamera({ rf, space, map, whole, closeTo, distant, selected, n
   }
   // An article can open beside the map during a flight. The flight then ends at
   // the same card in the smaller window.
-  function fly(id, duration = 450) {
+  function fly(id, duration = 280) {
     if (reducedMotion()) duration = 0;
     move(closeTo(id), true, duration);
     flight.current = { id, until: performance.now() + duration + 300 };
@@ -78,7 +78,7 @@ export function useCamera({ rf, space, map, whole, closeTo, distant, selected, n
     if (!v || !c) return;
     const x = v.x + c.x * v.zoom, y = v.y + c.y * v.zoom;
     if (v.zoom >= distant && x >= 0 && y >= top && x + c.width * v.zoom <= area.width && y + c.height * v.zoom <= top + room.height) return;
-    move(closeTo(id));
+    fly(id);
   }
 
   useLayoutEffect(() => {
@@ -95,7 +95,7 @@ export function useCamera({ rf, space, map, whole, closeTo, distant, selected, n
     last.current = { map, ...area };
     if (!old || !moved.current) return move(whole(), false, 0);
     const going = flight.current;
-    if (going && performance.now() < going.until) return fly(going.id, 280);
+    if (going && performance.now() < going.until) return fly(going.id);
     const v = rf.getViewport();
     let { x, y } = v;
     const sees = (c) => c && x + c.x * v.zoom < old.width && x + (c.x + c.width) * v.zoom > 0 && y + c.y * v.zoom < old.height && y + (c.y + c.height) * v.zoom > 0;
@@ -123,7 +123,7 @@ export function useCamera({ rf, space, map, whole, closeTo, distant, selected, n
     if (!rf || !navigation || seen.current.has(navigation)) return;
     seen.current.add(navigation);
     const { key, action, document: id } = navigation;
-    if (action === 'fit') return move(key ? closeTo(key) : whole(), !!key);
+    if (action === 'fit') return key ? fly(key) : move(whole(), false);
     if (id) show(id);
   }, [rf, navigation]);
 
