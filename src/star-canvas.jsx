@@ -1,4 +1,4 @@
-import React, { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ReactFlow, ViewportPortal, useStore } from '@xyflow/react';
 import { ChevronRight } from 'lucide-react';
 import { Bridges, Dots, Filters, Light, State, Tile, createLight, hovers, nameOf, stateOf, useLight } from './story-canvas.jsx';
@@ -27,18 +27,18 @@ function wrap(text, size, most, measure, limit = 9) {
 
 const Dot = memo(function Dot({ id, data: { doc, state, name } }) {
   const lit = useLight((l) => l.at === id ? 'at' : l.cards?.has(id) ? 'on' : l.more?.cards.has(id) ? 'by' : undefined);
-  const chosen = useLight((l) => l.chosen === id), side = useLight((l) => l.names?.get(id));
+  const hint = useLight((l) => l.hint?.cards.has(id)), chosen = useLight((l) => l.chosen === id), side = useLight((l) => l.names?.get(id));
   return (
-    <div className="starDot" data-doc={id} data-kind={doc.kind} data-state={state} data-lit={lit} data-chosen={chosen || undefined}>
+    <div className="starDot" data-doc={id} data-kind={doc.kind} data-state={state} data-lit={lit} data-hint={hint || undefined} data-chosen={chosen || undefined}>
       <span className="starMark"><Tile kind={doc.kind} /></span>
       {side && <span className="starName" data-side={side}>{name.lines.map((line, i) => <span key={i}>{line}</span>)}</span>}
     </div>
   );
 });
 const Name = memo(function Name({ id, data: { doc, state, name, kind, most } }) {
-  const lit = useLight((l) => l.limbs?.has(id) ? 'on' : undefined);
+  const lit = useLight((l) => l.limbs?.has(id) ? 'on' : undefined), hint = useLight((l) => l.hint?.limbs.has(id));
   return (
-    <div className="starHead" data-type={kind} data-lit={lit} style={{ '--size': type[kind][0] + 'px', '--most': most + 'px' }}>
+    <div className="starHead" data-type={kind} data-lit={lit} data-hint={hint || undefined} style={{ '--size': type[kind][0] + 'px', '--most': most + 'px' }}>
       <span>{name.lines.map((line, i) => <span key={i}>{line}</span>)}</span>{doc && <State of={state} />}
     </div>
   );
@@ -46,15 +46,15 @@ const Name = memo(function Name({ id, data: { doc, state, name, kind, most } }) 
 const nodeTypes = { dot: Dot, name: Name };
 
 const Limb = memo(function Limb({ id, path, kind }) {
-  const lit = useLight((l) => l.limbs?.has(id) ? 'on' : l.more?.limbs?.has(id) ? 'by' : undefined);
-  return <path d={path} data-lit={lit} style={{ '--w': weights[kind] + 'px' }} />;
+  const lit = useLight((l) => l.limbs?.has(id) ? 'on' : l.more?.limbs?.has(id) ? 'by' : undefined), hint = useLight((l) => l.hint?.limbs.has(id));
+  return <path d={path} data-lit={lit} data-hint={hint || undefined} style={{ '--w': weights[kind] + 'px' }} />;
 });
 // The other links of a story and the links between topics.
 const Tie = memo(function Tie({ wire, a, b, across }) {
-  const lit = useLight((l) => l.lines?.has(wire) ? 'on' : l.more?.lines.has(wire) ? 'by' : undefined);
-  if (across && lit !== 'on') return null;
+  const lit = useLight((l) => l.lines?.has(wire) ? 'on' : l.more?.lines.has(wire) ? 'by' : undefined), hint = useLight((l) => l.hint?.lines?.has(wire));
+  if (across && lit !== 'on' && !hint) return null;
   const dx = b.x - a.x, dy = b.y - a.y, bend = across ? .16 : .1;
-  return <path className="starTie" data-across={across || undefined} data-lit={lit}
+  return <path className="starTie" data-across={across || undefined} data-lit={lit} data-hint={hint || undefined}
     d={`M ${a.x} ${a.y} Q ${(a.x + b.x) / 2 - dy * bend} ${(a.y + b.y) / 2 + dx * bend} ${b.x} ${b.y}`} />;
 });
 function Tip({ doc, topic, cell }) {
@@ -79,7 +79,13 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
   // The branch that the reader pressed stays lit. During the flight the pointer
   // passes over other cards, and they must not take the light.
   const [held, hold] = useState(null);
-  const quiet = useRef(0), aimed = over ?? held;
+  const quiet = useRef(0), later = useRef(0);
+  // The pointer has to stop for a moment, so a sweep across the map stays calm.
+  function hover(card, branch) {
+    clearTimeout(later.current);
+    later.current = setTimeout(() => { point(card); aim(branch); }, 90);
+  }
+  useEffect(() => () => clearTimeout(later.current), []);
   const [filter, setFilter] = useState(null);
   const [links, setLinks] = useState(false);
   const [rays, setRays] = useState('topics');
@@ -164,32 +170,40 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
     return [...story.wires.inside.filter((w) => seen(w) && star.get(w.b).parent !== w.a).map(draw(false)), ...story.wires.across.filter(seen).map(draw(true))];
   }, [map, story]);
 
-  const opened = calm ? null : at, follow = filter ? null : opened ?? pointed;
+  // A question, the opened article, a kind or a state and the pressed branch
+  // light up their part of the map and dim the rest. The pointer only marks its
+  // path on top of that, so nothing else on the map changes while it moves.
+  const opened = calm ? null : at;
+  const roots = (id) => { const out = []; for (; id && star.has(id); id = star.get(id).parent) out.push(id); return out; };
   const lit = useMemo(() => {
-    const roots = (id) => { const out = []; for (; id && star.has(id); id = star.get(id).parent) out.push(id); return out; };
     // A branch lights up from the middle to every card that is lit.
     const reach = (cards) => new Set([...cards].flatMap(roots));
     if (highlight) {
       const cards = new Set(highlight.marked.keys()), { inside, across } = story.wires;
       return { at: opened, cards, limbs: reach(cards), lines: new Set([...inside, ...across].filter((w) => w.raw.some((i) => highlight.sources.has(i)))) };
     }
-    if (follow && isDot(follow)) {
-      const path = storyPath(follow, story.wires), up = roots(follow), limbs = new Set([...up, ...[...path.cards].filter((id) => path.cards.has(star.get(id)?.parent))]);
-      const more = { ...path.more, cards: new Set([...(path.more?.cards ?? []), ...up]), lines: path.more?.lines ?? new Set() };
-      more.limbs = new Set([...more.cards].filter((id) => more.cards.has(star.get(id)?.parent) || path.cards.has(star.get(id)?.parent)));
-      return { at: follow, cards: path.cards, lines: path.lines, limbs, more };
-    }
     if (filter) {
       const [key, value] = filter, cards = new Set(slice.docs.filter((d) => star.has(d.id) && (key === 'kind' ? d.kind : stateOf(d)) === value).map((d) => d.id));
       return { at: opened, cards, limbs: reach(cards) };
     }
-    if (aimed && star.has(aimed)) {
-      const near = over && star.get(aimed).doc && rays === 'topics' ? story.wires.bridges.filter((p) => p[0] === aimed || p[1] === aimed).flatMap((p) => p.slice(0, 2)) : [];
-      const cards = new Set([aimed, ...near].flatMap((id) => star.has(id) ? below(id) : [])); return { cards, limbs: new Set([...cards, ...[...cards].flatMap(roots)]) };
+    if (opened && isDot(opened)) {
+      const path = storyPath(opened, story.wires), up = roots(opened), limbs = new Set([...up, ...[...path.cards].filter((id) => path.cards.has(star.get(id)?.parent))]);
+      const more = { ...path.more, cards: new Set([...(path.more?.cards ?? []), ...up]), lines: path.more?.lines ?? new Set() };
+      more.limbs = new Set([...more.cards].filter((id) => more.cards.has(star.get(id)?.parent) || path.cards.has(star.get(id)?.parent)));
+      return { at: opened, cards: path.cards, lines: path.lines, limbs, more };
     }
+    if (held && star.has(held)) { const cards = new Set(below(held)); return { cards, limbs: new Set([...cards, ...roots(held)]) }; }
     return null;
-  }, [highlight, opened, follow, filter, aimed, over, story, star, by]);
-  const faded = lit && !(follow && !highlight && lit.cards.size === 1);
+  }, [highlight, opened, filter, held, story, star, by]);
+  const hint = useMemo(() => {
+    if (pointed && isDot(pointed)) {
+      const { cards, lines } = storyPath(pointed, story.wires);
+      return { cards, lines, limbs: new Set([...roots(pointed), ...[...cards].filter((id) => cards.has(star.get(id)?.parent))]) };
+    }
+    if (over && star.has(over)) { const cards = new Set(below(over)); return { cards, limbs: new Set([...cards, ...roots(over)]) }; }
+    return null;
+  }, [pointed, over, story, star]);
+  const faded = !!lit;
 
   const whole = () => {
     const zoom = Math.min(nearest, (room.width - edge * 2) / plan.width, (room.height - 64) / plan.height);
@@ -211,6 +225,7 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
   const size = Math.pow(1.09, Math.round(Math.log(scale) / Math.log(1.09)));
 
   // Which names fit at this scale. A lit path gets its names first.
+  const before = useRef({});
   const shown = useMemo(() => {
     // On a small screen the topics come first.
     if (!map || (map.tight && !faded && size < whole().zoom * 1.6)) return null;
@@ -222,18 +237,21 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
       const k = Math.min(1, size / map.zoom) * Math.max(1, Math.min(1.25, size * 1.25)), b = map.cells.get(n.id), w = b.width * map.zoom * k / 2, h = b.height * map.zoom * k / 2;
       return { l: x - w, r: x + w, t: y - h, b: y + h };
     });
-    return starNames(map.spots, order, (id) => names.get(id), solid, size, size <= whole().zoom * 1.08 ? room.width * .47 : Infinity);
+    const key = faded ? lit : null, old = before.current;
+    const found = starNames(map.spots, order, (id) => names.get(id), solid, size, size <= whole().zoom * 1.08 ? room.width * .47 : Infinity, old.map === map && old.key === key ? old.found : undefined);
+    before.current = { map, key, found };
+    return found;
   }, [map, size, names, faded ? lit : null]);
-  useLayoutEffect(() => light.set({ chosen: selected, ...lit, names: shown }), [light, lit, selected, shown]);
+  useLayoutEffect(() => light.set({ chosen: selected, ...lit, hint, names: shown }), [light, lit, hint, selected, shown]);
 
-  const rest = () => { setAt(null); point(null); aim(null); hold(null); };
+  const rest = () => { clearTimeout(later.current); setAt(null); point(null); aim(null); hold(null); };
   function full() { rest(); setHere(null); move(whole(), false); }
   function visit(id) { rest(); hold(id); setHere(id); quiet.current = performance.now() + 700; fly(id, 450); }
   function press(event, { id }) {
     if (id === tree.root) { if (!here) jump(id); return full(); }
     if (isDot(id)) {
       if (scale < .4 && (phone || event.nativeEvent?.pointerType === 'touch')) { rest(); setHere(headOf(id)); return fly(id, 450); }
-      point(null); setAt(id); setHere(headOf(id));
+      clearTimeout(later.current); point(null); setAt(id); setHere(headOf(id));
       return jump(id);
     }
     const doc = star.get(id).doc;
@@ -245,9 +263,8 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
   const trail = [];
   for (let id = here; id && id !== tree.root && star.has(id); id = star.get(id).parent) trail.unshift(id);
   const nameFor = (id) => { const n = star.get(id); return n.doc ? nameOf(by.get(n.doc)) : label(states, n.group); };
-  // Links between topics show as a few strong lines, or as the lines of one topic.
-  const pairs = story.wires.bridges, about = over && star.get(over)?.type === 'topic' && star.get(over).doc;
-  const bridges = rays === 'states' || follow || highlight || filter ? [] : about ? pairs.filter((p) => p[0] === about || p[1] === about) : links ? mainBridges(pairs) : [];
+  // Links between topics show as a few strong lines.
+  const bridges = links && rays === 'topics' && !lit ? mainBridges(story.wires.bridges) : [];
   const tip = pointed && isDot(pointed) && (!phone || hovers?.matches);
   return (
     <div className="canvasWrap storyWrap starWrap" style={{ '--mapScale': size }} data-light={faded ? 'path' : undefined} data-highlight={!!highlight || undefined} data-stage={size < .42 ? 'far' : 'near'}>
@@ -262,10 +279,10 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
             onNodeClick={press} onPaneClick={() => { rest(); setFilter(null); }}
             onNodeMouseMove={(e, { id }) => {
               if (performance.now() < quiet.current || (!e.movementX && !e.movementY)) return;
-              if (isDot(id)) { point(id); aim(null); } else { point(null); aim(id === tree.root ? null : id); }
+              if (isDot(id)) hover(id, null); else hover(null, id === tree.root ? null : id);
             }}
-            onPaneMouseMove={() => { if (pointed) point(null); if (over) aim(null); }}
-            onNodeMouseLeave={() => { point(null); aim(null); }}
+            onPaneMouseMove={() => hover(null, null)}
+            onNodeMouseLeave={() => hover(null, null)}
             onKeyDown={(e) => {
               const id = e.target.closest('.react-flow__node')?.dataset.id;
               if (e.key === 'Escape') full();

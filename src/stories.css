@@ -159,6 +159,7 @@
 .mmDocuments .starMark .storyTile {width:100%;height:100%;border-radius:50%;background:none;}
 .mmDocuments .starMark .storyTile svg {width:54%;height:54%;}
 .mmDocuments .starDot[data-state] .starMark {outline:calc(1.6px / var(--mapScale)) solid var(--ink);outline-offset:calc(1.4px / var(--mapScale));}
+.mmDocuments .starDot[data-hint] .starMark {outline:calc(1.3px / var(--mapScale)) solid var(--ink);outline-offset:calc(1.2px / var(--mapScale));}
 .mmDocuments .starDot:hover .starMark,.mmDocuments .starDot:is([data-lit=at],[data-chosen]) .starMark {outline:calc(2.4px / var(--mapScale)) solid var(--hot);outline-offset:calc(2px / var(--mapScale));}
 .mmDocuments .starWrap[data-light] .starDot:not([data-lit],[data-chosen]) {opacity:.22;}
 .mmDocuments .starWrap[data-light] .starDot[data-lit=by] {opacity:.65;}
@@ -179,3 +180,6 @@
 .mmDocuments .starWrap[data-stage=far] :is([data-kind=report],[data-kind=result],[data-kind=topic]) .storyTile svg {display:none;}
 .mmDocuments .starWrap[data-light] .starHead:not([data-lit],[data-type=root]) .storyState {opacity:.4;}
 .mmDocuments[data-phone] .starWrap .storyTrail {left:auto;right:12px;top:7px;max-width:calc(100% - 140px);}
+.mmDocuments .starWrap .starLines path[data-hint] {opacity:1;stroke:var(--hot);}
+.mmDocuments .starWrap[data-light] :is(.starDot,.starHead)[data-hint] {opacity:1;color:var(--ink);}
+.mmDocuments .starWrap .starHead[data-hint]:not([data-type=root]) {border-color:var(--ink);}
