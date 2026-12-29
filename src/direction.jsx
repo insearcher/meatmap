@@ -19,7 +19,7 @@ export function DirectionProvider({ children, views, sized = true }) {
   // A live update can add cards. Keep the map from turning while it is open.
   const [opening] = useState(views);
   const vertical = chosen ?? (!sized || opensDown(tall, opening));
-  // A map with topics has three drawings. The prototype opens as a star.
+  // A map with topics has three drawings and opens as a star.
   const [drawing, setDrawing] = useState('star');
   const state = useMemo(() => [vertical, choose, drawing, setDrawing], [vertical, drawing]);
   return <Direction.Provider value={state}>{children}</Direction.Provider>;

@@ -252,9 +252,9 @@ test('an article shows its pictures and opens the files and folders of the same 
       ports?.[0]?.close();
     };
   }, true, true);
-  await find('.storyCard[data-doc=plan]');
+  await find('.starDot[data-doc=plan]');
   d.defaultView!.MessageChannel = MessageChannel;
-  await click('.storyCard[data-doc=plan]');
+  await click('.starDot[data-doc=plan]');
   const picture = await find('.recap .picture img');
   assert.equal(picture.getAttribute('src'), 'data:image/png;base64,AA==');
   assert.equal(picture.getAttribute('alt'), 'Plate');
@@ -273,10 +273,45 @@ test('an article shows its pictures and opens the files and folders of the same 
   await t.waitFor(() => assert.equal(article.querySelector('.fileList'), null));
 });
 
-test('a map with topics opens as stories, and its links lead from card to card', async t => {
+test('a map with topics opens as a star, and the keyboard walks over it', async t => {
   const { html } = topicFixture(t);
   const { click, find, d } = render(t, extract(html));
-  await find('.storyWrap');
+  await find('.starWrap');
+  assert.equal((await find('.viewSwitch [aria-pressed=true]')).getAttribute('aria-label'), 'Star');
+  const list = (selector: string) => [...d.querySelectorAll<HTMLElement>(selector)];
+  await t.waitFor(() => assert.deepEqual(list('.starDot').map(n => n.dataset.doc).sort(), ['plan', 'result']));
+  assert.deepEqual(list('.starHead').map(n => n.dataset.type), ['root', 'topic']);
+  await click('article[data-selected=start] a');
+  await find('article[data-selected=plan]');
+  await find('.starDot[data-doc=plan][data-chosen]');
+  await click('article a');
+  await find('article[data-selected=result]');
+  await find('.starDot[data-doc=result][data-chosen]');
+  // Tab reaches one card, and the other keys go on from there. jsdom has no CSS.escape.
+  Object.assign(d.defaultView!, { CSS: { escape: (id: string) => id } });
+  const reached = () => list('.react-flow__node[tabindex="0"]').map(n => n.dataset.id);
+  await t.waitFor(() => assert.deepEqual(reached(), ['result']));
+  const key = (name: string) => d.activeElement!.dispatchEvent(new d.defaultView!.KeyboardEvent('keydown', { bubbles: true, key: name }));
+  list('.react-flow__node[data-id=result]')[0].focus();
+  key('Escape');
+  await t.waitFor(() => assert.equal((d.activeElement as HTMLElement).dataset.id, 'work'));
+  assert.deepEqual(reached(), ['work']);
+  // The articles stand on one side of their topic.
+  const names = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+  for (const name of names) if ((d.activeElement as HTMLElement).dataset.id === 'work') {
+    key(name);
+    await new Promise(done => setTimeout(done, 60));
+  }
+  const next = (d.activeElement as HTMLElement).dataset.id;
+  assert.notEqual(next, 'work');
+  assert.deepEqual(reached(), [next]);
+});
+
+test('stories show a map with topics too, and its links lead from card to card', async t => {
+  const { html } = topicFixture(t);
+  const { click, find, d } = render(t, extract(html));
+  await click('.viewSwitch [aria-label=Stories]');
+  await find('.storyWrap:not(.starWrap)');
   assert.equal((await find('.viewSwitch [aria-pressed=true]')).getAttribute('aria-label'), 'Stories');
   const cards = () => [...d.querySelectorAll<HTMLElement>('.storyCard')].map(n => n.dataset.doc).sort();
   await t.waitFor(() => assert.deepEqual(cards(), ['plan', 'result']));

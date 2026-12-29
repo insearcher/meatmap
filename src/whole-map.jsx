@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './document-icon.jsx';
 
-// What both drawings of a whole base share: the room for the map, its camera
+// What the drawings of a whole base share: the room for the map, its camera
 // and the zoom buttons.
 export const controls = 42;
 export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -52,8 +52,9 @@ export function useRoom(phone, sheet) {
 }
 
 // `whole` and `closeTo` give the camera for the full map and for one card.
-// Below the `distant` scale a card is too small to read.
-export function useCamera({ rf, space, map, whole, closeTo, distant, selected, navigation, readCamera }) {
+// Below the `distant` scale a card is too small to read. With `keepWhole` a map
+// that was in sight as a whole stays so when an article opens beside it.
+export function useCamera({ rf, space, map, whole, closeTo, distant, keepWhole = false, selected, navigation, readCamera }) {
   const { area, top, bottom, room, settle } = space;
   const [zoomed, setScale] = useState(null);
   const moved = useRef(false);
@@ -92,8 +93,9 @@ export function useCamera({ rf, space, map, whole, closeTo, distant, selected, n
   useLayoutEffect(() => {
     if (!rf) return;
     const old = last.current;
-    last.current = { map, ...area };
+    last.current = { map, ...area, whole: whole() };
     if (!old || !moved.current) return move(whole(), false, 0);
+    if (keepWhole && ['x', 'y'].every((k) => Math.abs(rf.getViewport()[k] - old.whole[k]) < 3) && Math.abs(rf.getViewport().zoom / old.whole.zoom - 1) < .01) return move(whole(), false, 0);
     const going = flight.current;
     if (going && performance.now() < going.until) return fly(going.id);
     const v = rf.getViewport();
@@ -130,7 +132,7 @@ export function useCamera({ rf, space, map, whole, closeTo, distant, selected, n
   function zoomBy(factor) {
     const v = rf?.getViewport();
     if (!v) return;
-    const zoom = Math.min(2, Math.max(.02, v.zoom * factor)), x = area.width / 2, y = top + room.height / 2;
+    const zoom = Math.min(2, Math.max(Math.min(.02, whole().zoom * .7), v.zoom * factor)), x = area.width / 2, y = top + room.height / 2;
     move({ zoom, x: x - (x - v.x) * zoom / v.zoom, y: y - (y - v.y) * zoom / v.zoom }, true, reducedMotion() ? 0 : 110);
   }
   const follow = {

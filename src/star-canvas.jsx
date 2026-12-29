@@ -2,7 +2,7 @@ import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ReactFlow, ViewportPortal, useStore } from '@xyflow/react';
 import { ChevronRight } from 'lucide-react';
 import { Bridges, Dots, Filters, Light, State, Tile, createLight, hovers, nameOf, stateOf, useLight } from './story-canvas.jsx';
-import { mainBridges, storyBlocks, storyPath, storyWires } from './stories.js';
+import { mainBridges, storyBlocks, storyPath, storyStep, storyWires } from './stories.js';
 import { starLine, starMap, starNames, starSize, starTree } from './star.js';
 import { roles, states, label, provenance, review } from './document-labels.js';
 import { MapControls, useCamera, useFont, useRoom, widthOf } from './whole-map.jsx';
@@ -10,6 +10,7 @@ import { MapControls, useCamera, useFont, useRoom, widthOf } from './whole-map.j
 const nearest = .9, D = starSize.dot;
 // The size and the longest line of a name on the screen, in pixels.
 const type = { root: [16, 170, 650], area: [14, 150, 650], topic: [12.5, 122, 500], dot: [11.5, 118, 500] };
+const guide = { 'node.a11yDescription.default': 'Use the arrow keys to move over the map. Press Enter to open an article or to bring a topic closer, and Escape to go back.' };
 const weights = { area: 3.6, topic: 2.2, dot: 1.3 };
 // Among names that compete for room, open work goes first.
 const worth = { question: 5, idea: 5, decision: 4, task: 3, synthesis: 2 };
@@ -43,7 +44,7 @@ const Name = memo(function Name({ id, data: { doc, state, name, kind, most } }) 
     </div>
   );
 });
-const nodeTypes = { dot: Dot, name: Name };
+const nodeTypes = { dot: Dot, name: Name }, none = [];
 
 const Limb = memo(function Limb({ id, path, kind }) {
   const lit = useLight((l) => l.limbs?.has(id) ? 'on' : l.more?.limbs?.has(id) ? 'by' : undefined), hint = useLight((l) => l.hint?.limbs.has(id));
@@ -92,6 +93,9 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
   const [seen, setSeen] = useState(selected);
   const [at, setAt] = useState(null);
   const [here, setHere] = useState(null);
+  // The only card that the Tab key reaches. The arrow keys move it.
+  const [cursor, setCursor] = useState(null);
+  const wanted = useRef(null);
   const space = useRoom(phone, sheet), { host, area, top, room } = space;
   const drawn = useFont(host, slice.docs);
 
@@ -133,21 +137,28 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
     if (!space.measured) return null;
     const ratio = room.width / room.height, old = kept.current;
     if (old?.names === names && old.ratio / ratio < 1.75 && ratio / old.ratio < 1.75) return old.map;
-    const pad = (n) => {
-      if (n.type === 'dot') return null;
+    // Names of many topics need more room than a phone has. Draw the star larger
+    // there and let the reader come closer. The project and its parts shrink less.
+    const w = room.width - edge * 2, h = room.height - 80;
+    const plain = (n) => {
       const { width, height } = names.get(n.id);
       return { width: width + 20 + (stateOf(by.get(n.doc) ?? {}) && n.type !== 'root' ? type[n.type][0] * 1.4 : 0), height: height + 10 };
     };
-    // Names of many topics need more room than a phone has. Draw the star larger
-    // there and let the reader come closer.
-    const w = room.width - edge * 2, h = room.height - 80, k = Math.max(1, Math.sqrt(star.size * 1700 / (w * h)));
+    const ink = [...star.values()].reduce((sum, n) => { if (n.type === 'dot') return sum; const s = plain(n); return sum + s.width * s.height; }, 0);
+    const k = Math.max(1, Math.sqrt(Math.max(star.size * 1700, ink * 3.4) / (w * h)));
+    const grown = (n) => n.type === 'topic' ? 1 : Math.max(1, k * .8);
+    const pad = (n) => {
+      if (n.type === 'dot') return null;
+      const { width, height } = plain(n), g = grown(n);
+      return { width: width * g, height: height * g };
+    };
     const made = starMap(star, pad, { width: w * k, height: h * k });
     // The camera works with boxes, and the drawing with the middles.
     const cells = new Map([...made.cells].map(([id, c]) => {
       const size = pad(star.get(id)), w = size ? size.width / made.zoom : D, h = size ? size.height / made.zoom : D;
       return [id, { x: c.x - w / 2, y: c.y - h / 2, width: w, height: h }];
     }));
-    const map = { ...made, spots: made.cells, cells, tight: k > 1.15 };
+    const map = { ...made, spots: made.cells, cells, grown, tight: k > 1.15 };
     kept.current = { names, ratio, map };
     return map;
   }, [star, names, !!space.measured, room.width, room.height]);
@@ -157,7 +168,7 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
     const c = map.cells.get(n.id), doc = by.get(n.doc), state = doc && stateOf(doc), dot = n.type === 'dot';
     return { id: n.id, type: dot ? 'dot' : 'name', position: { x: c.x, y: c.y }, width: c.width, height: c.height, zIndex: dot ? 1 : 2, ariaRole: 'button',
       ariaLabel: [doc?.title ?? label(states, n.group), doc && (dot ? label(roles, doc.kind) : 'Topic'), doc && dot && provenance(doc), state && label(states, state), doc && review(doc)].filter(Boolean).join(' · '),
-      data: { doc, state, name: names.get(n.id), kind: n.type, most: type[n.type][0] / map.zoom } };
+      data: { doc, state, name: names.get(n.id), kind: n.type, most: type[n.type][0] * map.grown(n) / map.zoom } };
   }) : [], [map, by]);
   const limbs = useMemo(() => map ? [...star.values()].filter((n) => n.parent).map((n) => {
     const p = star.get(n.parent), spot = (id) => map.spots.get(id);
@@ -216,12 +227,14 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
       const c = plan.spots.get(id), zoom = Math.max(rf?.getViewport().zoom ?? 0, .85);
       return { zoom, x: area.width / 2 - c.x * zoom, y: mid - c.y * zoom };
     }
-    const boxes = below(id).map((k) => plan.cells.get(k)), l = Math.min(...boxes.map((c) => c.x)), t = Math.min(...boxes.map((c) => c.y));
+    // On a small screen a part of the project shows its topics at a readable size.
+    const small = plan.tight && star.get(id).type === 'area';
+    const boxes = below(id).filter((k) => !small || !isDot(k)).map((k) => plan.cells.get(k)), l = Math.min(...boxes.map((c) => c.x)), t = Math.min(...boxes.map((c) => c.y));
     const w = Math.max(...boxes.map((c) => c.x + c.width)) - l, h = Math.max(...boxes.map((c) => c.y + c.height)) - t;
-    const zoom = Math.min(1.1, (room.width - 150) / w, (room.height - 110) / h);
+    const zoom = Math.max(small ? plan.zoom * .85 : 0, Math.min(1.1, (room.width - (small ? 30 : 150)) / w, (room.height - 110) / h));
     return { zoom, x: area.width / 2 - (l + w / 2) * zoom, y: mid + 12 - (t + h / 2) * zoom };
   }
-  const { scale, move, fly, zoomBy, follow: moves } = useCamera({ rf, space, map: plan, whole, closeTo, distant: 0, selected, navigation, readCamera });
+  const { scale, move, fly, zoomBy, follow: moves } = useCamera({ rf, space, map: plan, whole, closeTo, distant: 0, keepWhole: true, selected, navigation, readCamera });
   const size = Math.pow(1.09, Math.round(Math.log(scale) / Math.log(1.09)));
 
   // Which names fit at this scale. A lit path gets its names first.
@@ -231,23 +244,58 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
     if (!map || (map.tight && !faded && size < whole().zoom * 1.6)) return null;
     const dots = [...star.values()].filter((n) => n.type === 'dot').map((n) => n.id), rank = (id) => (stateOf(by.get(id)) ? 6 : 0) + (worth[by.get(id).kind] ?? 0);
     const order = faded ? dots.filter((id) => lit.cards.has(id)).sort((a, b) => (b === lit.at) - (a === lit.at) || rank(b) - rank(a)) : dots.sort((a, b) => rank(b) - rank(a));
-    const r = Math.max(D * size, Math.min(13, 92 * size)) / 2, solid = [...star.values()].map((n) => {
+    // The name of a lit article may cover pale dots.
+    const r = Math.max(D * size, Math.min(13, 92 * size)) / 2, solid = [...star.values()].filter((n) => !faded || n.type !== 'dot' || lit.cards.has(n.id)).map((n) => {
       const c = map.spots.get(n.id), x = c.x * size, y = c.y * size;
       if (n.type === 'dot') return { l: x - r, r: x + r, t: y - r, b: y + r };
-      const k = Math.min(1, size / map.zoom) * Math.max(1, Math.min(1.25, size * 1.25)), b = map.cells.get(n.id), w = b.width * map.zoom * k / 2, h = b.height * map.zoom * k / 2;
+      const g = map.grown(n), k = Math.min(1 / g, size / map.zoom) * Math.max(1, Math.min(1.25, size * 1.25)), b = map.cells.get(n.id), w = b.width * map.zoom * k / 2, h = b.height * map.zoom * k / 2;
       return { l: x - w, r: x + w, t: y - h, b: y + h };
     });
     const key = faded ? lit : null, old = before.current;
-    const found = starNames(map.spots, order, (id) => names.get(id), solid, size, size <= whole().zoom * 1.08 ? room.width * .47 : Infinity, old.map === map && old.key === key ? old.found : undefined);
+    const found = starNames(map.spots, order, (id) => names.get(id), solid, size, size <= whole().zoom * 1.08 ? room.width * .49 : Infinity, old.map === map && old.key === key ? old.found : undefined, lit?.at);
     before.current = { map, key, found };
     return found;
   }, [map, size, names, faded ? lit : null]);
   useLayoutEffect(() => light.set({ chosen: selected, ...lit, hint, names: shown }), [light, lit, hint, selected, shown]);
 
+  // Too small to read, the name of a topic gives way to a ring.
+  const rings = !!map && type.topic[0] * size / map.zoom < (phone ? 8.5 : 7.5);
+
+  const tab = star.has(cursor) ? cursor : at ?? here ?? tree.root;
+  const reachable = useMemo(() => nodes.map((n) => n.id === tab ? { ...n, focusable: true } : n), [nodes, tab]);
+  function step(id) { wanted.current = id; setCursor(id); }
+  useEffect(() => {
+    if (!wanted.current) return;
+    // The map draws the new card after this effect.
+    const frame = requestAnimationFrame(() => {
+      host.current?.querySelector('.react-flow__node[data-id="' + CSS.escape(wanted.current) + '"]')?.focus({ preventScroll: true });
+      wanted.current = null;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [cursor]);
+  function keyDown(e) {
+    const id = e.target.closest('.react-flow__node')?.dataset.id;
+    if (e.key === 'Escape') {
+      // One step back: from an article to its topic, and so on to the full map.
+      setFilter(null);
+      if (!id) return rest();
+      const back = isDot(id) ? headOf(id) : star.get(id).parent;
+      if (!back || back === tree.root) full(); else if (isDot(id)) rest(); else visit(back);
+      return step(back ?? id);
+    }
+    if (!id) return;
+    if (e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      const next = storyStep(id, e.key, plan.cells);
+      if (next) step(next);
+    } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(e, { id }); }
+  }
+
   const rest = () => { clearTimeout(later.current); setAt(null); point(null); aim(null); hold(null); };
   function full() { rest(); setHere(null); move(whole(), false); }
   function visit(id) { rest(); hold(id); setHere(id); quiet.current = performance.now() + 700; fly(id, 450); }
   function press(event, { id }) {
+    setCursor(id);
     if (id === tree.root) { if (!here) jump(id); return full(); }
     if (isDot(id)) {
       if (scale < .4 && (phone || event.nativeEvent?.pointerType === 'touch')) { rest(); setHere(headOf(id)); return fly(id, 450); }
@@ -267,14 +315,16 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
   const bridges = links && rays === 'topics' && !lit ? mainBridges(story.wires.bridges) : [];
   const tip = pointed && isDot(pointed) && (!phone || hovers?.matches);
   return (
-    <div className="canvasWrap storyWrap starWrap" style={{ '--mapScale': size }} data-light={faded ? 'path' : undefined} data-highlight={!!highlight || undefined} data-stage={size < .42 ? 'far' : 'near'}>
+    <div className="canvasWrap storyWrap starWrap" style={{ '--mapScale': size }} data-light={faded ? 'path' : undefined} data-highlight={!!highlight || undefined} data-stage={size < .42 ? 'far' : 'near'} data-rings={rings || undefined}>
       <Filters docs={by} blocks={story.blocks} room={area.width} filter={filter} pick={(next) => { rest(); setLinks(false); unlight?.(); setFilter(next); }}
         bridges={story.wires.across.length ? links : null} toggle={() => { rest(); setFilter(null); setLinks(!links); }} />
-      <div className="diagram" ref={host}>
+      <div className="diagram" ref={host}
+        onFocus={(e) => { if (e.target.matches('.react-flow__node:focus-visible')) point(e.target.dataset.id); }}
+        onBlur={() => point(null)}>
         <Light.Provider value={light}>
-          {map && <ReactFlow nodes={nodes} edges={[]} nodeTypes={nodeTypes}
+          {map && <ReactFlow nodes={reachable} edges={none} nodeTypes={nodeTypes}
             minZoom={whole().zoom * .7} maxZoom={2} onInit={connect} defaultViewport={whole()} {...moves}
-            nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} nodesFocusable elementsSelectable={false}
+            nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} nodesFocusable={false} elementsSelectable={false} ariaLabelConfig={guide}
             zoomOnScroll zoomOnDoubleClick={false} zoomOnPinch panOnDrag preventScrolling selectionKeyCode={null} deleteKeyCode={null} panActivationKeyCode={null}
             onNodeClick={press} onPaneClick={() => { rest(); setFilter(null); }}
             onNodeMouseMove={(e, { id }) => {
@@ -283,11 +333,7 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
             }}
             onPaneMouseMove={() => hover(null, null)}
             onNodeMouseLeave={() => hover(null, null)}
-            onKeyDown={(e) => {
-              const id = e.target.closest('.react-flow__node')?.dataset.id;
-              if (e.key === 'Escape') full();
-              else if (id && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); press(e, { id }); }
-            }} aria-label="Star map">
+            onKeyDown={keyDown} aria-label="Star map">
             <Dots />
             <ViewportPortal><svg className="starLines" width="1" height="1" aria-hidden="true">{ties}{limbs}</svg></ViewportPortal>
             {map && bridges.length > 0 && <Bridges map={map} list={bridges.filter(([a, b]) => map.cells.has(a) && map.cells.has(b))} />}
