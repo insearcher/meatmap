@@ -301,8 +301,16 @@ export function StoryCanvas({ slice, by, selected, jump, choose, highlight, mark
     return null;
   }, [highlight, opened, follow, filter, aimed, story, by]);
   useLayoutEffect(() => light.set({ chosen: selected, ...lit }), [light, lit, selected]);
+  const later = useRef(0);
+  // The pointer has to stop for a moment, so a sweep across the map stays calm.
+  function hover(card, topic) {
+    clearTimeout(later.current);
+    later.current = setTimeout(() => { point(card); aim(topic); }, 90);
+  }
+  useEffect(() => () => clearTimeout(later.current), []);
   // An article without links has no path, so the rest of the map stays bright.
-  const faded = lit && !(follow && !highlight && lit.cards.size === 1);
+  // The pointer alone never dims the map, or it would blink with every move.
+  const faded = lit && (highlight || filter || opened) && !(opened && !highlight && !filter && lit.cards.size === 1);
 
   const edge = useMemo(() => {
     const said = (wire) => [...new Set(wire.raw.map((i) => slice.graph[i].rel).filter((rel) => !quiet.has(rel)))].map((rel) => label(words, rel)).join(' · ');
@@ -358,7 +366,7 @@ export function StoryCanvas({ slice, by, selected, jump, choose, highlight, mark
     return () => cancelAnimationFrame(frame);
   }, [cursor]);
 
-  const rest = () => { setAt(null); point(null); aim(null); };
+  const rest = () => { clearTimeout(later.current); setAt(null); point(null); aim(null); };
   function full() { rest(); setHere(null); move(whole(), false); }
   function visit(id) { rest(); setHere(id); fly(id, 450); }
   function activate(id) {
@@ -369,6 +377,7 @@ export function StoryCanvas({ slice, by, selected, jump, choose, highlight, mark
       choose(id);
       return visit(id);
     }
+    clearTimeout(later.current);
     point(null);
     setAt(id);
     setHere(placeOf(id));
@@ -426,7 +435,7 @@ export function StoryCanvas({ slice, by, selected, jump, choose, highlight, mark
   const tip = pointed && (!phone || hovers?.matches) && by.get(pointed);
   return (
     <div className="canvasWrap storyWrap" style={{ '--mapScale': size }} data-stage={stage} data-words={scale >= labeled ? '' : undefined} data-light={faded ? (lit.mark ? 'mark' : 'path') : undefined}
-      data-dim={lit?.homes ? '' : undefined} data-highlight={!!highlight || undefined}>
+      data-dim={faded && lit.homes ? '' : undefined} data-highlight={!!highlight || undefined}>
       <Filters docs={by} blocks={story.blocks} room={area.width} filter={filter} pick={(next) => { rest(); setBridges(false); unlight?.(); setFilter(next); }}
         bridges={pairs.length ? bridges : null} toggle={() => { rest(); setFilter(null); if (!bridges) full(); setBridges(!bridges); }} />
       <div className="diagram" ref={host}
@@ -443,10 +452,10 @@ export function StoryCanvas({ slice, by, selected, jump, choose, highlight, mark
             selectionKeyCode={null} deleteKeyCode={null} panActivationKeyCode={null}
             onNodeClick={press} onPaneClick={rest}
             onNodeMouseMove={(e, node) => {
-              if (node.type === 'story') { point(node.id); aim(null); }
-              else aim(stage === 'far' && node.type === 'panel' && e.target.closest('.storyTitle > span') ? node.id : null);
+              if (node.type === 'story') hover(node.id, null);
+              else hover(null, stage === 'far' && node.type === 'panel' && e.target.closest('.storyTitle > span') ? node.id : null);
             }}
-            onNodeMouseLeave={() => { point(null); aim(null); }}
+            onNodeMouseLeave={() => hover(null, null)}
             onEdgeClick={pressLine}
             onKeyDown={keyDown} aria-label="Story map">
             <Dots /><Arrows /><Small map={map} />

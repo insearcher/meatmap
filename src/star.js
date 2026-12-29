@@ -147,17 +147,21 @@ export function starLine(before, a, b) {
 
 // Names appear as soon as there is room for them, the important ones first.
 // Everything is measured on the screen at one scale.
-// `half` is the half of the window while all of the star is in sight.
-export function starNames(cells, order, sizeOf, solid, zoom, half = Infinity) {
+// `half` is the half of the window while all of the star is in sight. Names that
+// are already `shown` keep their place while it is free, so zooming stays calm.
+export function starNames(cells, order, sizeOf, solid, zoom, half = Infinity, shown = new Map()) {
   const taken = new Map(), size = 90, out = new Map(), middle = Math.max(...[...cells.values()].map((c) => c.x + c.w / 2)) / 2 * zoom;
   const spots = (b) => { const list = []; for (let i = Math.floor(b.l / size); i <= b.r / size; i++) for (let j = Math.floor(b.t / size); j <= b.b / size; j++) list.push(i + ' ' + j); return list; };
   const put = (b) => spots(b).forEach((k) => taken.has(k) ? taken.get(k).push(b) : taken.set(k, [b]));
   const free = (b) => spots(b).every((k) => (taken.get(k) ?? []).every((o) => b.r <= o.l || b.l >= o.r || b.b <= o.t || b.t >= o.b));
   for (const b of solid) put(b);
   const r = Math.max(starSize.dot * zoom, 13) / 2 + 3;
-  for (const id of order) {
+  const first = order.filter((id) => shown.has(id));
+  for (const id of [...first, ...order.filter((id) => !shown.has(id))]) {
     const c = cells.get(id), x = c.x * zoom, y = c.y * zoom, s = sizeOf(id), mid = y - s.height / 2;
-    for (const [side, l, t] of [['down', x - s.width / 2, y + r], ['right', x + r + 1, mid], ['left', x - r - 1 - s.width, mid], ['up', x - s.width / 2, y - r - s.height]]) {
+    const sides = [['down', x - s.width / 2, y + r], ['right', x + r + 1, mid], ['left', x - r - 1 - s.width, mid], ['up', x - s.width / 2, y - r - s.height]];
+    if (shown.has(id)) sides.sort((a, b) => (b[0] === shown.get(id)) - (a[0] === shown.get(id)));
+    for (const [side, l, t] of sides) {
       const b = { l, t, r: l + s.width, b: t + s.height };
       if (b.l < middle - half || b.r > middle + half || !free(b)) continue;
       put(b); out.set(id, side);
