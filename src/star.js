@@ -134,8 +134,10 @@ function layOut(nodes, sizeOf, window, { from: start = 0, cut = 400, pull = .02,
     }
   }
   measure();
+  // A very large base gets fewer rounds, so the map still opens in about a second.
+  const pace = Math.min(1, 500 / n);
   for (const [ticks, heat] of [[150, 1], [70, .5], [50, .35], [40, .25]]) {
-    settle(ticks, heat);
+    settle(Math.ceil(ticks * pace), heat);
     let box = bounds();
     // Stretch the star towards the shape of the window before the next round.
     const k = Math.min(1.8, Math.max(.55, box.width / box.height / wide)) ** (.5 * stretch);
@@ -204,24 +206,22 @@ function starBend(before, a, b) {
 // Everything is measured on the screen at one scale.
 // `half` is the half of the window while all of the star is in sight. Names that
 // are already `shown` keep their place while it is free, so zooming stays calm.
-export function starNames(cells, order, sizeOf, solid, zoom, half = Infinity, shown = new Map()) {
+// `must` is the opened article. Its name comes first and always finds a place.
+export function starNames(cells, order, sizeOf, solid, zoom, half = Infinity, shown = new Map(), must) {
   const taken = new Map(), size = 90, out = new Map(), middle = Math.max(...[...cells.values()].map((c) => c.x + c.w / 2)) / 2 * zoom;
   const spots = (b) => { const list = []; for (let i = Math.floor(b.l / size); i <= b.r / size; i++) for (let j = Math.floor(b.t / size); j <= b.b / size; j++) list.push(i + ' ' + j); return list; };
   const put = (b) => spots(b).forEach((k) => taken.has(k) ? taken.get(k).push(b) : taken.set(k, [b]));
   const free = (b) => spots(b).every((k) => (taken.get(k) ?? []).every((o) => b.r <= o.l || b.l >= o.r || b.b <= o.t || b.t >= o.b));
   for (const b of solid) put(b);
   const r = Math.max(starSize.dot * zoom, 13) / 2 + 3;
-  const first = order.filter((id) => shown.has(id));
-  for (const id of [...first, ...order.filter((id) => !shown.has(id))]) {
+  const rank = (id) => id === must ? 0 : shown.has(id) ? 1 : 2;
+  for (const id of [...order].sort((a, b) => rank(a) - rank(b))) {
     const c = cells.get(id), x = c.x * zoom, y = c.y * zoom, s = sizeOf(id), mid = y - s.height / 2;
     const sides = [['down', x - s.width / 2, y + r], ['right', x + r + 1, mid], ['left', x - r - 1 - s.width, mid], ['up', x - s.width / 2, y - r - s.height]];
     if (shown.has(id)) sides.sort((a, b) => (b[0] === shown.get(id)) - (a[0] === shown.get(id)));
-    for (const [side, l, t] of sides) {
-      const b = { l, t, r: l + s.width, b: t + s.height };
-      if (b.l < middle - half || b.r > middle + half || !free(b)) continue;
-      put(b); out.set(id, side);
-      break;
-    }
+    const boxes = sides.map(([side, l, t]) => ({ side, l, t, r: l + s.width, b: t + s.height })).filter((b) => b.l >= middle - half && b.r <= middle + half);
+    const box = boxes.find(free) ?? (id === must ? boxes[0] : null);
+    if (box) { put(box); out.set(id, box.side); }
   }
   return out;
 }

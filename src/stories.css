@@ -183,3 +183,9 @@
 .mmDocuments .starWrap .starLines path[data-hint] {opacity:1;stroke:var(--hot);}
 .mmDocuments .starWrap[data-light] :is(.starDot,.starHead)[data-hint] {opacity:1;color:var(--ink);}
 .mmDocuments .starWrap .starHead[data-hint]:not([data-type=root]) {border-color:var(--ink);}
+.mmDocuments .starWrap[data-rings] .starHead[data-type=topic] {gap:0;width:calc(11px / var(--mapScale));height:calc(11px / var(--mapScale));padding:0;border:calc(1.6px / var(--mapScale)) solid color-mix(in srgb,var(--ink) 62%,var(--bg));border-radius:50%;}
+.mmDocuments .starWrap[data-rings] .starHead[data-type=topic] > span {display:none;}
+.mmDocuments .starWrap .react-flow__node:focus-visible {outline:none;}
+.mmDocuments .starWrap .react-flow__node:focus-visible .starMark {outline:calc(2.4px / var(--mapScale)) solid var(--hot);outline-offset:calc(2px / var(--mapScale));}
+.mmDocuments .starWrap .react-flow__node:focus-visible .starHead {outline:calc(2px / var(--mapScale)) solid var(--hot);outline-offset:calc(2px / var(--mapScale));}
+.mmDocuments .starWrap .react-flow__node:has(.starDot[data-lit=at]) {z-index:3 !important;}

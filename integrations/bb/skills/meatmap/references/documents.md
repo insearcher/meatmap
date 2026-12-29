@@ -186,7 +186,7 @@ groups: [{"id":"overview","members":["speed","price"]}]
 # Cafe menu
 ```
 
-If the first card links to most of the groups with `section`, the map is always open as a whole. It opens as **Stories**, with each group as a panel around its articles. **Tree** in the header puts the articles of a group below its card. Any other grouped map opens on **Overview**, one card for each group. Click a group to reveal its steps. **Details** shows the full map. Keep existing `startFolded` metadata intact in old projects. This reader ignores that legacy hint. Omit it from new views. Zoom normally scales the current graph without changing labels or groups.
+If the first card links to most of the groups with `section`, the map is always open as a whole. It opens as a **Star**, with each group as a branch and its articles as dots along it. In the header, **Stories** shows each group as a panel around its articles, and **Tree** puts them below its card. Any other grouped map opens on **Overview**, one card for each group. Click a group to reveal its steps. **Details** shows the full map. Keep existing `startFolded` metadata intact in old projects. This reader ignores that legacy hint. Omit it from new views. Zoom normally scales the current graph without changing labels or groups.
 
 Link to another article of the same map as `[its title](#article/ID/)`, or `#article/ID/?section=heading-words` for a heading. The reader opens it in place and **Back** returns. An address that is not on the map stays plain text.
 
