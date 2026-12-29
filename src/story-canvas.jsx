@@ -21,19 +21,19 @@ const words = { ...relations, input: relations.uses };
 // A plain arrow already says that one article led to the next.
 const quiet = new Set(['follows', 'refs', 'section']);
 // A finished article needs no mark, and an idea already has the icon of its kind.
-const stateOf = (doc) => Object.hasOwn(marks, doc.state) && doc.state !== 'done' && doc.state !== doc.kind ? doc.state : undefined;
-const nameOf = (doc) => doc.short || doc.title;
-const hovers = globalThis.matchMedia?.('(hover: hover)');
+export const stateOf = (doc) => Object.hasOwn(marks, doc.state) && doc.state !== 'done' && doc.state !== doc.kind ? doc.state : undefined;
+export const nameOf = (doc) => doc.short || doc.title;
+export const hovers = globalThis.matchMedia?.('(hover: hover)');
 const guide = {
   'node.a11yDescription.default': 'Use the arrow keys to move between cards. Press Enter to open one and Escape to go back.',
   'edge.a11yDescription.default': 'Press Enter to read why these articles are linked.',
 };
 
-function Tile({ kind }) {
+export function Tile({ kind }) {
   const Kind = Object.hasOwn(kinds, kind) ? kinds[kind] : FileText;
   return <span className="storyTile" data-kind={kind}><Kind aria-hidden="true" /></span>;
 }
-function State({ of, children }) {
+export function State({ of, children }) {
   if (!of) return null;
   const Mark = marks[of], name = label(states, of);
   return <span className="storyState" data-state={of} title={name}><Mark role="img" aria-label={name} />{children && <span aria-hidden="true">{name}</span>}</span>;
@@ -41,7 +41,7 @@ function State({ of, children }) {
 
 // Cards read the highlight from here, so only those that light up are drawn
 // again. The rest fade through the style sheet.
-function createLight() {
+export function createLight() {
   let now = {};
   const heard = new Set();
   return {
@@ -50,8 +50,8 @@ function createLight() {
     subscribe(f) { heard.add(f); return () => heard.delete(f); },
   };
 }
-const Light = createContext(createLight());
-function useLight(read) {
+export const Light = createContext(createLight());
+export function useLight(read) {
   const light = useContext(Light);
   return useSyncExternalStore(light.subscribe, () => read(light.get()));
 }
@@ -107,7 +107,7 @@ const Arrows = () => (
   ))}</defs></svg>
 );
 
-function Dots() {
+export function Dots() {
   const gap = useStore((s) => 18 * 2 ** Math.max(0, Math.ceil(Math.log2(.75 / s.transform[2]))));
   return <Background gap={gap} size={1.3 * gap / 18} />;
 }
@@ -122,7 +122,7 @@ function Small({ map }) {
     nodeClassName={(n) => 'storyMini' + (n.type === 'story' ? ' storyKind-' + n.data.doc.kind : n.type === 'panel' ? ' storyMiniPanel' : ' storyMiniArea')} />;
 }
 // The number of links between topics. A line gets thicker with it.
-function Bridges({ map, list }) {
+export function Bridges({ map, list }) {
   const zoom = useStore((s) => Math.round(Math.log2(s.transform[2]) * 4) / 4), px = 1 / 2 ** zoom;
   const mid = (id) => { const c = map.cells.get(id); return [c.x + c.width / 2, c.y + c.height / 2]; };
   return (
@@ -155,7 +155,7 @@ function Tip({ doc, cell }) {
 // Names in the legend give way to icons, one group after another, until it fits.
 // In a narrow window the states take a line of their own, and on a phone the
 // first page and the pages without a role step aside.
-function Filters({ docs, blocks, filter, pick, bridges, toggle, room }) {
+export function Filters({ docs, blocks, filter, pick, bridges, toggle, room }) {
   const bar = useRef(null);
   useLayoutEffect(() => {
     const el = bar.current;

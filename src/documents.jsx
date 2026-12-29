@@ -2,11 +2,11 @@ import { goalPaths, marksPath } from '../core/goals.mjs';
 import { GoalBox, PathSteps } from './goals.jsx';
 import { useRails, ArticleToggle, Rail } from './rails.jsx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Network, PanelRight, Workflow } from 'lucide-react';
+import { Network, PanelRight, Workflow, Asterisk } from 'lucide-react';
 import { marked } from 'marked';
 import { sourceLink } from './links.js';
 import { layoutView } from '../core/overview.mjs';
-import { SemanticZoomSwitch, useStories, useVertical } from './direction.jsx';
+import { SemanticZoomSwitch, useDrawing, useVertical } from './direction.jsx';
 import { cardSize } from '../core/card-data.mjs';
 import { documentOutline, outlineTarget } from './map-outline.js';
 import { LevelTrail, MapOutline, OutlineToggle } from './map-outline.jsx';
@@ -22,6 +22,7 @@ import { ArticleSheet, usePhone } from './mobile-sheet.jsx';
 import { Canvas } from './canvas.jsx';
 import { BranchCanvas } from './branch-canvas.jsx';
 import { StoryCanvas } from './story-canvas.jsx';
+import { StarCanvas } from './star-canvas.jsx';
 import { branchOutline, branchTree } from './branches.js';
 import { atStep, cardFor, foldedView } from './stage.js';
 import { readArticle, ArticleLinks, Materials } from './article.jsx';
@@ -275,7 +276,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
   const { frames } = model;
   const map = frames[frame];
   const vertical = useVertical();
-  const [stories, setStories] = useStories();
+  const [drawing, setDrawing] = useDrawing(), stories = drawing !== 'tree';
   // The host shows articles in its own panel or as files. Otherwise they open
   // beside the map, or over it on a phone.
   const filePreview = !!host.preview;
@@ -922,7 +923,7 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
       </article>}
     </div>
   );
-  const WholeMap = stories ? StoryCanvas : BranchCanvas;
+  const WholeMap = { star: StarCanvas, stories: StoryCanvas, tree: BranchCanvas }[drawing];
   return (
     <section className="mmDocuments" data-dock="" data-phone={phone || undefined} data-wide={desktop || undefined} data-frame={map.key} data-view={view.id} data-step={step}>
       <div className="scroll" ref={root}>
@@ -954,9 +955,9 @@ export function DocumentReader({ model, frame = 0, focus, read, changeFrame, hos
           )}
           {branches && (
             <div className="viewSwitch" role="group" aria-label="Map view">
-              {[[true, 'Stories', Workflow], [false, 'Tree', Network]].map(([on, name, Kind]) => (
-                <button key={name} type="button" title={name} aria-label={name} aria-pressed={stories === on}
-                  onClick={() => { if (stories !== on) navigate(null); setStories(on); }}>
+              {[['star', 'Star', Asterisk], ['stories', 'Stories', Workflow], ['tree', 'Tree', Network]].map(([key, name, Kind]) => (
+                <button key={key} type="button" title={name} aria-label={name} aria-pressed={drawing === key}
+                  onClick={() => { if (drawing !== key) navigate(null); setDrawing(key); }}>
                   <Kind aria-hidden="true" /><span>{name}</span>
                 </button>
               ))}

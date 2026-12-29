@@ -1,0 +1,168 @@
+// A base as a star. The project stands in the middle, its parts leave in every
+// direction, and a story grows outwards, so a later step is farther away.
+
+export const starSize = { dot: 34, step: 118 };
+
+// Who stands on whom. `rays` picks what the directions mean: the topics of the
+// contents, the states or the kinds. `groupOf` names the ray of an article.
+export function starTree(tree, docs, groupOf) {
+  const { root, parents, heads } = tree, nodes = new Map([[root, { id: root, type: 'root', doc: root }]]);
+  const place = docs.map(({ id }) => id);
+  if (!groupOf) {
+    const inner = new Set([...heads].map((id) => parents.get(id)).filter((id) => id && id !== root));
+    const add = (id) => {
+      if (nodes.has(id)) return;
+      const parent = parents.get(id);
+      add(parent);
+      nodes.set(id, { id, parent, doc: id, type: !heads.has(id) ? 'dot' : inner.has(id) ? 'area' : 'topic' });
+    };
+    place.forEach(add);
+    return nodes;
+  }
+  const topicOf = (id) => { while (!heads.has(id)) id = parents.get(id); return id; };
+  for (const id of place) {
+    const group = id !== root && groupOf(id);
+    if (!group) continue;
+    const ray = 'ray ' + group, topic = topicOf(id), stand = ray + ' ' + topic;
+    if (!nodes.has(ray)) nodes.set(ray, { id: ray, parent: root, type: 'area', group });
+    if (!nodes.has(stand)) nodes.set(stand, { id: stand, parent: ray, type: 'topic', doc: topic });
+    if (heads.has(id)) continue;
+    // The closest earlier step of the same ray, or else the topic itself.
+    let before = parents.get(id);
+    while (!heads.has(before) && groupOf(before) !== group) before = parents.get(before);
+    nodes.set(id, { id, parent: heads.has(before) ? stand : before, doc: id, type: 'dot' });
+  }
+  return nodes;
+}
+
+// Let the branches push each other apart until every name and every article has
+// room. The start is a plain fan, so branches keep their order and the same
+// base always gives the same star. `sizeOf` tells the size of a name on the
+// screen, and `zoom` the scale at which the whole star is seen.
+export function starMap(nodes, sizeOf, window, { cut = 400, pull = .05, wind = .6, push = .35, big = 10, share: power = 1, tie = 1.4 } = {}) {
+  const list = [...nodes.values()], index = new Map(list.map((n, i) => [n.id, i])), n = list.length;
+  const kids = list.map(() => []), up = list.map((a) => index.get(a.parent) ?? -1);
+  up.forEach((p, i) => { if (p >= 0) kids[p].push(i); });
+  const mass = new Float64Array(n).fill(1), level = new Uint16Array(n);
+  const seen = [];
+  (function walk(i, l) { level[i] = l; seen.push(i); for (const k of kids[i]) { walk(k, l + 1); mass[i] += mass[k]; } })(0, 0);
+  const { step } = starSize, x = new Float64Array(n), y = new Float64Array(n), vx = new Float64Array(n), vy = new Float64Array(n);
+  const wide = window.width / window.height, sx = Math.sqrt(wide), sy = 1 / sx;
+  let tilt = 1;
+  // The fan: a branch gets a sector by its size.
+  (function fan(i, from, to) {
+    const share = (k) => mass[k] ** power, all = kids[i].reduce((s, k) => s + share(k), 0);
+    let at = from;
+    for (const k of kids[i]) {
+      const end = at + (to - from) * share(k) / all, turn = (at + end) / 2, r = level[k] * step * 2.4;
+      x[k] = Math.cos(turn) * r * sx; y[k] = Math.sin(turn) * r * sy;
+      fan(k, at, end);
+      at = end;
+    }
+  })(0, -Math.PI / 2, Math.PI * 1.5);
+
+  const boxes = list.map(sizeOf), w = new Float64Array(n), h = new Float64Array(n);
+  let zoom = Math.min(.9, Math.sqrt(window.width * window.height * .3 / (n * step * step)));
+  const measure = () => list.forEach((_, i) => {
+    w[i] = boxes[i] ? boxes[i].width / zoom + 26 : step * .86;
+    h[i] = boxes[i] ? boxes[i].height / zoom + 26 : step * .86;
+  });
+  const bounds = () => {
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    for (let i = 0; i < n; i++) { l = Math.min(l, x[i] - w[i] / 2); r = Math.max(r, x[i] + w[i] / 2); t = Math.min(t, y[i] - h[i] / 2); b = Math.max(b, y[i] + h[i] / 2); }
+    return { l, t, width: r - l, height: b - t };
+  };
+  const part = () => {
+    let hits = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const dx = x[j] - x[i], dy = y[j] - y[i], ox = (w[i] + w[j]) / 2 - Math.abs(dx), oy = (h[i] + h[j]) / 2 - Math.abs(dy);
+      if (ox <= 1 || oy <= 1) continue;
+      hits++;
+      const li = i ? mass[j] / (mass[i] + mass[j]) : 0, lj = i ? 1 - li : 1;
+      if (ox * sy < oy * sx) { const s = dx < 0 ? -ox : ox; x[i] -= s * li * .5; x[j] += s * lj * .5; }
+      else { const s = dy < 0 ? -oy : oy; y[i] -= s * li * .5; y[j] += s * lj * .5; }
+    }
+    return hits;
+  };
+  function settle(ticks, heat) {
+    for (let t = 0; t < ticks; t++) {
+      const a = heat * (1 - t / ticks);
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const dx = x[j] - x[i], dy = y[j] - y[i], d = Math.max(900, dx * dx + dy * dy);
+        if (d > cut * cut * (boxes[i] || boxes[j] ? 4 : 1)) continue;
+        const f = a * step * step * push / d, fi = boxes[j] ? f * big : f, fj = boxes[i] ? f * big : f;
+        vx[i] -= dx * fi; vy[i] -= dy * fi; vx[j] += dx * fj; vy[j] += dy * fj;
+      }
+      for (let i = 1; i < n; i++) {
+        const p = up[i], dx = x[i] - x[p], dy = y[i] - y[p], d = Math.hypot(dx, dy) || 1;
+        // A name needs a longer line than an article does.
+        const ux = Math.abs(dx) / d, reach = (boxes[i] || boxes[p]) ? (w[i] + w[p]) / 2 * ux + (h[i] + h[p]) / 2 * (1 - ux) + step * .15 : step;
+        const f = (d - reach) / d * a * tie, back = kids[i].length + 1, fore = kids[p].length + 1, s = fore / (back + fore);
+        vx[i] -= dx * f * s; vy[i] -= dy * f * s;
+        if (p) { vx[p] += dx * f * (1 - s); vy[p] += dy * f * (1 - s); }
+      }
+      for (let i = 1; i < n; i++) {
+        // An article keeps to the outer side of what it grew from.
+        const far = Math.hypot(x[i] * sy, y[i] * sx) || 1, out = boxes[i] ? 0 : a * step * wind;
+        vx[i] += x[i] * sy / far * out - x[i] * a * pull * sy * sy * tilt; vy[i] += y[i] * sx / far * out - y[i] * a * pull * sx * sx / tilt;
+        x[i] += vx[i] *= .6; y[i] += vy[i] *= .6;
+      }
+      part();
+    }
+  }
+  measure();
+  for (const [ticks, heat] of [[150, 1], [70, .5], [50, .35], [40, .25]]) {
+    settle(ticks, heat);
+    let box = bounds();
+    // Stretch the star towards the shape of the window before the next round.
+    const k = Math.min(1.8, Math.max(.55, box.width / box.height / wide)) ** .5;
+    for (let i = 0; i < n; i++) { x[i] /= k; y[i] *= k; }
+    tilt *= k;
+    box = bounds();
+    zoom = Math.min(.9, window.width / box.width, window.height / box.height);
+    measure();
+  }
+  for (let round = 0; round < 6; round++) {
+    for (let t = 0; t < 90; t++) if (!part()) break;
+    const box = bounds();
+    zoom = Math.min(.9, window.width / box.width, window.height / box.height);
+    measure();
+  }
+  const box = bounds(), cells = new Map();
+  list.forEach((node, i) => cells.set(node.id, { x: x[i] - box.l, y: y[i] - box.t, w: w[i], h: h[i] }));
+  return { cells, width: box.width, height: box.height, zoom: Math.min(.9, window.width / box.width, window.height / box.height) };
+}
+
+// A line keeps the direction it came with, so a story bends instead of breaking.
+export function starLine(before, a, b) {
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  let dx = b.x - a.x, dy = b.y - a.y;
+  if (before) {
+    const back = Math.hypot(a.x - before.x, a.y - before.y) || 1;
+    dx = dx / len + (a.x - before.x) / back * .8; dy = dy / len + (a.y - before.y) / back * .8;
+  }
+  const d = Math.hypot(dx, dy) || 1, r = len * .38;
+  return `M ${a.x} ${a.y} Q ${a.x + dx / d * r} ${a.y + dy / d * r} ${b.x} ${b.y}`;
+}
+
+// Names appear as soon as there is room for them, the important ones first.
+// Everything is measured on the screen at one scale.
+// `half` is the half of the window while all of the star is in sight.
+export function starNames(cells, order, sizeOf, solid, zoom, half = Infinity) {
+  const taken = new Map(), size = 90, out = new Map(), middle = Math.max(...[...cells.values()].map((c) => c.x + c.w / 2)) / 2 * zoom;
+  const spots = (b) => { const list = []; for (let i = Math.floor(b.l / size); i <= b.r / size; i++) for (let j = Math.floor(b.t / size); j <= b.b / size; j++) list.push(i + ' ' + j); return list; };
+  const put = (b) => spots(b).forEach((k) => taken.has(k) ? taken.get(k).push(b) : taken.set(k, [b]));
+  const free = (b) => spots(b).every((k) => (taken.get(k) ?? []).every((o) => b.r <= o.l || b.l >= o.r || b.b <= o.t || b.t >= o.b));
+  for (const b of solid) put(b);
+  const r = Math.max(starSize.dot * zoom, 13) / 2 + 3;
+  for (const id of order) {
+    const c = cells.get(id), x = c.x * zoom, y = c.y * zoom, s = sizeOf(id), mid = y - s.height / 2;
+    for (const [side, l, t] of [['down', x - s.width / 2, y + r], ['right', x + r + 1, mid], ['left', x - r - 1 - s.width, mid], ['up', x - s.width / 2, y - r - s.height]]) {
+      const b = { l, t, r: l + s.width, b: t + s.height };
+      if (b.l < middle - half || b.r > middle + half || !free(b)) continue;
+      put(b); out.set(id, side);
+      break;
+    }
+  }
+  return out;
+}
