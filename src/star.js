@@ -41,7 +41,7 @@ export function starTree(tree, docs, groupOf) {
 // screen, and `zoom` the scale at which the whole star is seen. `apart` keeps
 // branches away from each other, `pull` holds the star together, and `limb` and
 // `air` are the length of a line to a name and the gap around it on the screen.
-function layOut(nodes, sizeOf, window, { from: start = 0, cut = 400, pull = .02, wind = .9, push = .35, big = 10, share: power = 1, tie = 1.4, apart = 3, limb = 40, air = 8, stretch = .6 } = {}) {
+function layOut(nodes, sizeOf, window, { from: start = 0, cut = 400, pull = .02, wind = .9, push = .35, big = 10, share: power = 1, tie = 1.4, apart = 3, limb = 40, air = 8, stretch = .6, slackness = 1.3 } = {}) {
   const list = [...nodes.values()], index = new Map(list.map((n, i) => [n.id, i])), n = list.length;
   const kids = list.map(() => []), up = list.map((a) => index.get(a.parent) ?? -1);
   up.forEach((p, i) => { if (p >= 0) kids[p].push(i); });
@@ -101,6 +101,19 @@ function layOut(nodes, sizeOf, window, { from: start = 0, cut = 400, pull = .02,
     }
     return hits;
   };
+  // How long the line from a card to what it grew from has to be.
+  const reachOf = (i, ux) => {
+    const p = up[i];
+    return boxes[i] || boxes[p] ? (w[i] + w[p]) / 2 * ux + (h[i] + h[p]) / 2 * (1 - ux) + step * .15 + (boxes[i] ? limb / zoom : 0) : step;
+  };
+  // A heavy branch drifts away on one long line. Bring it back as a whole.
+  const gather = () => {
+    for (const i of seen) if (i) {
+      const p = up[i], dx = x[i] - x[p], dy = y[i] - y[p], d = Math.hypot(dx, dy) || 1, extra = d - reachOf(i, Math.abs(dx) / d) * slackness;
+      if (extra <= 0) continue;
+      (function shift(k) { x[k] -= dx / d * extra; y[k] -= dy / d * extra; kids[k].forEach(shift); })(i);
+    }
+  };
   function settle(ticks, heat) {
     for (let t = 0; t < ticks; t++) {
       const a = heat * (1 - t / ticks);
@@ -119,7 +132,7 @@ function layOut(nodes, sizeOf, window, { from: start = 0, cut = 400, pull = .02,
       for (let i = 1; i < n; i++) {
         const p = up[i], dx = x[i] - x[p], dy = y[i] - y[p], d = Math.hypot(dx, dy) || 1;
         // A name needs a longer line than an article does.
-        const ux = Math.abs(dx) / d, reach = (boxes[i] || boxes[p]) ? (w[i] + w[p]) / 2 * ux + (h[i] + h[p]) / 2 * (1 - ux) + step * .15 + (boxes[i] ? limb / zoom : 0) : step;
+        const reach = reachOf(i, Math.abs(dx) / d);
         const f = (d - reach) / d * a * tie, back = kids[i].length + 1, fore = kids[p].length + 1, s = fore / (back + fore);
         vx[i] -= dx * f * s; vy[i] -= dy * f * s;
         if (p) { vx[p] += dx * f * (1 - s); vy[p] += dy * f * (1 - s); }
@@ -148,6 +161,7 @@ function layOut(nodes, sizeOf, window, { from: start = 0, cut = 400, pull = .02,
     measure();
   }
   for (let round = 0; round < 6; round++) {
+    if (round < 3) gather();
     for (let t = 0; t < 90; t++) if (!part()) break;
     const box = bounds();
     zoom = Math.min(.9, window.width / box.width, window.height / box.height);
