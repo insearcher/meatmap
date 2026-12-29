@@ -140,7 +140,7 @@ export function StarCanvas({ slice, by, selected, jump, choose, highlight, navig
     };
     // Names of many topics need more room than a phone has. Draw the star larger
     // there and let the reader come closer.
-    const w = room.width - edge * 2, h = room.height - 80, k = Math.max(1, Math.sqrt(star.size * 1300 / (w * h)));
+    const w = room.width - edge * 2, h = room.height - 80, k = Math.max(1, Math.sqrt(star.size * 1700 / (w * h)));
     const made = starMap(star, pad, { width: w * k, height: h * k });
     // The camera works with boxes, and the drawing with the middles.
     const cells = new Map([...made.cells].map(([id, c]) => {
