@@ -15,7 +15,7 @@ bb plugin install git:https://github.com/insearcher/meatmap.git@main --subdirect
 bb plugin source meatmap
 ```
 
-The second command shows the installed commit. To stay on one release, replace `main` with its [tag](https://github.com/insearcher/meatmap/releases), such as `v0.4.0-alpha.36`. The reader and the plugin share one version. Plugins run with the access of your BB host, so read the source before you confirm.
+The second command shows the installed commit. To stay on one release, replace `main` with its [tag](https://github.com/insearcher/meatmap/releases), such as `v0.4.0-alpha.37`. The reader and the plugin share one version. Plugins run with the access of your BB host, so read the source before you confirm.
 
 ## Open a map
 
@@ -39,7 +39,7 @@ bb meatmap connect --local --folder /work/cafe-memory --repository https://githu
 
 For an approved standalone export, add `--standalone` to the local command. This mode reads only the document graph in `docs/index.html` at the local branch's HEAD. Rebuild and commit the export to update it. It ignores uncommitted edits and cannot be combined with `--history`. The plugin uses its own reader and never runs scripts from the export.
 
-For a repository of [OKF](https://github.com/insearcher/meatmap/blob/main/okf/README.md) pages, add `--okf` instead. New projects use this form. The host converts the pages named in `map.json` at the local branch's HEAD, so the repository needs no exported map. This mode needs Python 3 with PyYAML on the machine that holds the checkout. Articles show their pictures and open the other files they link to. The host copies those files from the same commit into the connecting thread's storage, up to 10 MB each and 64 MB per map. Hidden files, symlinks and files that no page links to stay in the repository. BB opens text files in an editor, but a saved change stays in the copy. The map restores the committed text on its next check and leaves the edit next to it as `edited-…`.
+For a repository of [OKF](https://github.com/insearcher/meatmap/blob/main/okf/README.md) pages, add `--okf` instead. New projects use this form. The host converts the pages named in `map.json` at the local branch's HEAD, so the repository needs no exported map. This mode needs Python 3 with PyYAML on the machine that holds the checkout. The host uses the first `python3` on its PATH that has PyYAML. Articles show their pictures and open the other files they link to. The host copies those files from the same commit into the connecting thread's storage, up to 10 MB each and 64 MB per map. Hidden files, symlinks and files that no page links to stay in the repository. BB opens text files in an editor, but a saved change stays in the copy. The map restores the committed text on its next check and leaves the edit next to it as `edited-…`.
 
 For an existing project, the agent can [reconstruct one task from a chosen BB message](skills/meatmap/references/reconstruction.md) within an agreed scope. The helper records a starting reference with `init --message` and finds current citations and adjacent links with `trace`. Reading the relevant conversations is a separate agent action.
 

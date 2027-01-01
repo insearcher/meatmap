@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, dirname, isAbsolute, join, parse } from 'node:path';
+import { basename, delimiter, dirname, isAbsolute, join, parse } from 'node:path';
 import { marked } from 'marked';
 import converter from './assets/okf.json';
 import { articleLimit, articlePath, extractIndex, fileLimit, filePath, limit, searchScope, standaloneMap } from './snapshot';
@@ -50,6 +50,18 @@ function committedMap(folder: string, head: string) {
   if (!match || Number(match[2]) > maxBytes) throw Error('Missing or oversized standalone map');
   const html = readGit(folder, maxBytes)('--no-replace-objects', 'cat-file', 'blob', match[1]);
   return standaloneMap(html, head);
+}
+
+// The first python3 on PATH may lack PyYAML, as the one in /usr/bin on macOS does.
+function pythonWithYaml(env: NodeJS.ProcessEnv) {
+  for (const folder of (env.PATH ?? '').split(delimiter).filter(isAbsolute)) {
+    const python = join(folder, 'python3');
+    try {
+      execFileSync(python, ['-IB', '-c', 'import yaml'], { stdio: 'ignore', timeout: 5000, env });
+      return python;
+    } catch {}
+  }
+  throw Error('Expected Python 3 with PyYAML');
 }
 
 // Convert the committed OKF pages. The descriptor and the Markdown in the
@@ -102,9 +114,9 @@ function committedPages(folder: string, head: string) {
     for (const { path, body } of [descriptor, ...read(pages)]) put('base/' + path, body);
     const listing = join(work, 'files.json');
     put('files.json', JSON.stringify(tree.map(({ path }) => path)));
-    execFileSync('python3', ['-IB', join(work, 'code/convert.py'), join(work, 'base'), join(work, 'project'), listing], {
-      cwd: work, stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000, maxBuffer: 1 << 20,
-      env: { PATH: process.env.PATH, LC_ALL: 'C.UTF-8' },
+    const env = { PATH: process.env.PATH, LC_ALL: 'C.UTF-8' };
+    execFileSync(pythonWithYaml(env), ['-IB', join(work, 'code/convert.py'), join(work, 'base'), join(work, 'project'), listing], {
+      cwd: work, stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000, maxBuffer: 1 << 20, env,
     });
     const story = documentStory(join(work, 'project'), {});
     const [frame] = story.frames;
