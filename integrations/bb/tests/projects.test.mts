@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, lstatSync, readFileSync, readdirSync, rmSync, mkdirSync, symlinkSync, writeFileSync, unlinkSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createFakePluginHost } from '@get-bb/plugin-sdk/testing';
 import plugin from '../server.ts';
@@ -423,6 +423,18 @@ test('OKF mode reads committed pages, keeps message links and ignores drafts', {
   assert.notEqual(next.revision, first.revision);
   assert.ok(!readdirSync(tmpdir()).some(name => name.startsWith('meatmap-okf-')));
   assert.equal(h.sent.length, 0);
+});
+
+test('OKF mode skips a Python without PyYAML at the start of PATH', { skip: !yaml }, async t => {
+  const h = await setup(t);
+  prepareWiki(h);
+  const bin = join(dirname(h.folder), 'bin'), path = process.env.PATH;
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'python3'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  t.after(() => { process.env.PATH = path; });
+  process.env.PATH = bin + delimiter + path;
+  assert.equal((await h.connect(...okf)).exitCode, 0);
+  assert.equal((await h.query()).status, 'ready');
 });
 
 test('OKF pages open the files they link to and nothing else in the repository', { skip: !yaml }, async t => {
